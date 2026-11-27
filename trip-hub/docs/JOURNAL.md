@@ -8,6 +8,7 @@
 | 2026-11-27 | Pivot: GitHub Models retired, use Ollama | Provider-agnostic OpenAI-compatible client, local Ollama default |
 | 2026-11-27 | Task 3: Provider interfaces and LLM client | Layered backend: transport, caching, schema validation with retry |
 | 2026-11-27 | Task 4: Extract stage | One LLM call per source; place schema with confidence and verbatim mention |
+| 2026-11-27 | Task 5: Geocode stage | Deterministic tool call with DB cache; ambiguity flagged, never silently chosen |
 
 ---
 
@@ -188,3 +189,39 @@
 3. How do you handle hallucinated places? - Geocoding must find them, low confidence is flagged, and users review flagged items.
 
 **Next steps:** Task 5: geocode stage with cache and ambiguity flags.
+
+---
+
+## [2026-11-27] Task 5: Geocode stage
+
+**What was done:** `providers/nominatim.py` (Nominatim client, User-Agent, 1 req/s lock+throttle), `providers/geocode_cache.py` (DB cache wrapper), `models/geocode_cache.py` + migration `0002`, and `pipeline/geocode.py` (`geocode_place`, returns `ok` / `needs_review` / `not_found` plus candidates).
+
+**Why (problem / goal):** Stage 3: turn place names into coordinates. Names like "Central Station" exist in many cities, so a wrong silent guess would corrupt the map.
+
+**Expected output:** One candidate -> ok. Several distinct candidates -> disambiguate by proximity to neighbouring stops, else by a clear prominence margin, else `needs_review` listing all candidates. Repeat queries hit the cache, not the network.
+
+**Actual outcome:** 32 backend tests pass (11 new): parsing and User-Agent, HTTP error, rate limit, cache hit, single/none/near-duplicate results, "Central Station" flagged, neighbour disambiguation, prominence. Migration applied on SQLite. Limit: fixtures are hand-written Nominatim-shaped rows; the live API and Postgres were not exercised. Real accuracy: Not yet verified (Task 7).
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Ask the LLM for coordinates | No extra service | Hallucinated coordinates; not verifiable |
+| Google Places | Best quality | Paid, key needed |
+| Nominatim + cache (chosen) | Free, real map data, auditable | 1 req/s, weaker POI coverage |
+
+**Why this path:** Geocoding is a tool call, not LLM reasoning: coordinates must come from real data. The provider is an interface, so Google can be swapped in. Flagging ambiguity keeps a human in the loop where the system is unsure.
+
+**Trade-offs / risks:** Thresholds (1 km same-place, 30 km neighbour radius, 0.15 importance margin) are untuned guesses until the eval. The cache has no expiry. Cache is shared across users (public data).
+
+**Evidence:** `tests/test_geocode.py`, `app/pipeline/geocode.py`.
+
+**AI concepts demonstrated:** Tool use / grounding instead of generation; human-in-the-loop on low confidence; caching and rate limiting external APIs.
+
+**Interview talking point:** "I never let the LLM invent coordinates; it extracts names, a real geocoder resolves them, and ambiguous results are surfaced for review instead of guessed."
+
+**Likely follow-up questions:**
+1. How do you handle "Central Station"? - Neighbouring stops and country hints disambiguate; otherwise it is flagged with all candidates.
+2. How is accuracy measured? - Within 500 m of gold labels in the Task 7 eval.
+3. Why cache in the DB? - Respect the 1 req/s policy and make eval runs repeatable.
+
+**Next steps:** Task 6: merge and dedupe across sources.

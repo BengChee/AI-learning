@@ -1,0 +1,7 @@
+{
+  "description": "Hand-written Nominatim-shaped rows for 'Central Station' (not a recorded live response).",
+  "rows": [
+    {"osm_type": "node", "osm_id": 1, "display_name": "Central Station, Sydney, Australia", "lat": "-33.8832", "lon": "151.2064", "importance": 0.55, "address": {"country_code": "au"}},
+    {"osm_type": "node", "osm_id": 2, "display_name": "Central Station, Amsterdam, Netherlands", "lat": "52.3791", "lon": "4.9003", "importance": 0.52, "address": {"country_code": "nl"}}
+  ]
+}

@@ -44,7 +44,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 3
   - Files: `pipeline/extract.py`, `pipeline/prompts.py`, `schemas/place.py`, `tests/test_extract.py`
 
-- [ ] **Task 5: Geocode stage with cache and ambiguity flags** (M)
+- [x] **Task 5: Geocode stage with cache and ambiguity flags** (M)  _(hand-written Nominatim-shaped fixtures; live API not yet called)_
   - Acceptance:
     - Nominatim client with User-Agent, 1 req/s limiter, DB cache.
     - Trip context (country, neighboring stops) disambiguates; multiple plausible candidates produce `needs_review` with the candidates listed.
