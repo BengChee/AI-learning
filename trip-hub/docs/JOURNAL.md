@@ -13,6 +13,7 @@
 | 2026-11-27 | Task 7: Eval harness (partial) | Gold dataset + metrics + oracle plumbing check; live baseline pending |
 | 2026-11-27 | Task 8: Import flow API and review UI | Pipeline behind one endpoint; ambiguity resolved by the user; every run recorded |
 | 2026-11-27 | Task 9: Map view | react-leaflet CircleMarkers coloured by day; flagged places get a bigger dashed black ring |
+| 2026-11-27 | Task 10: Transport recommendations | ORS for drive/walk/cycle, transit estimated and marked approximate; rule-based recommendation |
 
 ---
 
@@ -362,3 +363,26 @@
 **Trade-offs / risks:** Only 7 day colours (cycle after); colour is not the only flag signal (size, dash) but accessibility is not audited. Tiles need network.
 
 **Evidence:** `frontend/src/components/TripMap.tsx`, `TripMap.test.tsx`, `pages/Trip.tsx`.
+
+## [2026-11-27] Task 10: Transport recommendations
+
+**What was done:** `providers/ors.py` (OpenRouteService client for driving-car, foot-walking, cycling-regular), `providers/route_cache.py` + `route_cache` table and migration 0004 (shared cache keyed by profile and 5-decimal coordinates, "no route" cached too), `pipeline/transport.py` (options, cost estimates, recommendation rules), `GET /trips/{id}/legs` (consecutive located places in itinerary order), and the UI: `api/transport.ts`, `components/Legs.tsx`, wired into `pages/Trip.tsx`. `ORS_API_KEY` is read from settings; without it the endpoint returns 502 and the UI shows a hint.
+
+**Why (problem / goal):** Show how to get between consecutive stops with distance, duration, cost and one recommended option.
+
+**Expected output:** Per leg: walk/cycle/drive/transit options and a short rationale.
+
+**Actual outcome:** Backend 78 passed, 1 skipped; ruff and mypy clean. Frontend 12 tests pass; lint and build clean. A real ORS call: Not yet verified (no API key used). Costs are rough constants (drive 0.15 USD/km, transit 1.5 USD + 0.10 USD/km), not quotes.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| LLM writes the recommendation | Flexible wording | Non-deterministic, costs tokens, hard to test |
+| Rules (chosen) | Deterministic, testable | Thresholds are guesses |
+| Real transit API | Accurate | Needs another provider; ORS has no transit profile |
+
+**Why this path:** Routing is a deterministic tool call, so the recommendation is rule-based and unit-testable. Transit is derived from the drive leg (1.6x time plus 10 min wait) and flagged approximate.
+
+**Trade-offs / risks:** Legs are fetched on each places change (cached after the first call, but 3 ORS requests per new leg; free tier has rate limits). Legs link consecutive places across days. Thresholds (walk 20 min, cycle 30 min and 8 km) untuned. Costs are in USD, not the trip's home currency.
+
+**Evidence:** `backend/tests/test_transport.py`, `frontend/src/components/Legs.test.tsx`.

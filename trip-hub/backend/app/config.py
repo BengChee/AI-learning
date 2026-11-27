@@ -13,5 +13,8 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_cache_dir: str = ".cache/llm"
 
+    # OpenRouteService key (free from openrouteservice.org); empty disables routing.
+    ors_api_key: str = ""
+
 
 settings = Settings()
