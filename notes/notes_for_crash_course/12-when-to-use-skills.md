@@ -72,7 +72,7 @@ Three levers, from least to most reliable:
 
 ### Draft lines for `ideas\.github\copilot-instructions.md`
 
-The file currently contains only the `project-journal` rule. Suggested additions (not yet applied; the file lives outside this repo, so apply it by hand if you agree):
+The file originally contained only the `project-journal` rule. The lines below were applied on 2026-11-27 to `C:\Users\bengchee\AI_learning\ideas\.github\copilot-instructions.md` (outside this repo and not under git, so there is no commit for it):
 
 ```markdown
 ## Skills to apply
