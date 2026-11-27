@@ -1,0 +1,14 @@
+{
+  "_comment": "Static, approximate rates for planning only. Units of each currency per 1 USD.",
+  "as_of": "2026-11-27",
+  "per_usd": {
+    "USD": 1.0,
+    "EUR": 0.92,
+    "GBP": 0.79,
+    "MYR": 4.5,
+    "SGD": 1.35,
+    "JPY": 150.0,
+    "THB": 36.0,
+    "AUD": 1.5
+  }
+}

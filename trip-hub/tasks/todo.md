@@ -106,7 +106,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 3, 8
   - Files: `pipeline/bookings.py`, `models/booking.py`, `api/bookings.py`, `frontend/src/pages/Bookings.tsx`
 
-- [ ] **Task 12: Expenses tab** (M)
+- [x] **Task 12: Expenses tab** (M)  _(hand-calc on test data; static illustrative FX rates)_
   - Acceptance:
     - Manual expenses plus booking costs; totals by category, day and currency; converted to home currency using a static rates file.
   - Verify: unit tests for totals and conversion (matches a hand calculation on the seed trip); Vitest for the table.
@@ -134,6 +134,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.
+
 
 
 

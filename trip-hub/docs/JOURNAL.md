@@ -15,6 +15,7 @@
 | 2026-11-27 | Task 9: Map view | react-leaflet CircleMarkers coloured by day; flagged places get a bigger dashed black ring |
 | 2026-11-27 | Task 10: Transport recommendations | ORS for drive/walk/cycle, transit estimated and marked approximate; rule-based recommendation |
 | 2026-11-27 | Task 11: Booking parsing | One LLM call per confirmation into a typed schema; text and PDF supported, images rejected; edits mark a booking human-checked |
+| 2026-11-27 | Task 12: Expenses tab | Booking costs merged with manual expenses at read time; static USD-based rates; unknown currencies excluded and flagged |
 
 ---
 
@@ -410,3 +411,26 @@
 **Trade-offs / risks:** Spec acceptance mentions images; this is a known gap to close with a vision model or OCR. Dates without a year depend on the model. Only a handful of fields are editable in the UI (provider, dates, cost, currency). Booking costs are not yet converted to the home currency (Task 12).
 
 **Evidence:** `backend/tests/test_bookings.py`, `frontend/src/pages/Bookings.test.tsx`.
+
+## [2026-11-27] Task 12: Expenses tab
+
+**What was done:** `models/expense.py` plus migration 0006, `app/data/fx_rates.json` (static, approximate, per-USD), `lib/fx.py` (convert via USD), `lib/summary.py` (totals), `api/expenses.py` (create, list, delete, `GET /summary`), and `pages/Expenses.tsx` (form, table, totals) on the trip page. Bookings with a cost appear in the summary as read-only items (flight to transport, hotel to lodging) on their start date, computed at read time rather than copied.
+
+**Why (problem / goal):** One place to see trip spend by category, day and currency in the home currency.
+
+**Expected output:** Totals match a hand calculation; items in a currency without a rate are shown but excluded from totals.
+
+**Actual outcome:** Backend 93 passed, 1 skipped; ruff and mypy clean. A test checks the seed-style trip against a hand calculation (EUR 187.40 to MYR = 916.63; total 3486.63 MYR). Frontend 17 tests pass; lint and build clean. Real exchange rates: Not applicable, the file is static and illustrative (as of 2026-11-27) and is not live data. The spec's real seed trip (Task 13) does not exist yet, so the hand calculation uses test data.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Copy booking costs into expenses | Simple queries | Edits to a booking drift out of sync |
+| Merge at read time (chosen) | Single source of truth | Slightly more query logic |
+| Live FX API | Accurate | Network dependency, not reproducible in tests |
+
+**Why this path:** Reproducible totals and no duplicated data matter more than rate accuracy for a demo.
+
+**Trade-offs / risks:** Only 8 currencies in the rates file. Floating-point money (rounded to 2 dp at output; a Decimal column would be more correct). "By day" groups by calendar date, not trip day number. The Expenses section does not refresh when a booking is added in the Bookings section until it reloads.
+
+**Evidence:** `backend/tests/test_expenses.py`, `frontend/src/pages/Expenses.test.tsx`.

@@ -5,6 +5,7 @@ import type { Trip as TripType } from '../api/trips'
 import Legs from '../components/Legs'
 import TripMap from '../components/TripMap'
 import Bookings from './Bookings'
+import Expenses from './Expenses'
 import Import from './Import'
 
 export default function Trip({ trip }: { trip: TripType }) {
@@ -37,6 +38,7 @@ export default function Trip({ trip }: { trip: TripType }) {
       <Legs places={places} legs={canRoute ? legs : []} />
       <Import trip={trip} onPlacesChange={setPlaces} />
       <Bookings trip={trip} />
+      <Expenses trip={trip} />
     </>
   )
 }
