@@ -1,0 +1,136 @@
+# Task List: Trip Hub V1
+
+Plan: `plan.md` · Spec: `../SPEC.md`
+
+## Phase 1: Foundation
+
+- [x] **Task 1: Project scaffold and Docker Compose** (M)  _(verified natively; Docker Compose pending Docker install)_
+  - Acceptance:
+    - `docker compose up --build` starts `db`, `api`, `web`.
+    - `GET /health` returns 200; web page loads and shows API status.
+    - `.env.example` exists; `.env` is gitignored.
+  - Verify: `docker compose up --build`, then `curl localhost:8000/health`; `docker compose run --rm api pytest -q` passes (one health test).
+  - Dependencies: none
+  - Files: `docker-compose.yml`, `Makefile`, `.env.example`, `.gitignore`, `backend/app/main.py`, `backend/Dockerfile`, `frontend/*` (scaffold)
+
+- [x] **Task 2: Trips CRUD, API and UI** (M)  _(verified on SQLite and mocked fetch; Postgres pending Docker)_
+  - Acceptance:
+    - Alembic migration creates `trips` (user-scoped via `user_id`).
+    - Create, list, delete trips via API and a React page.
+    - React note: components, props, state, `fetch` in an effect.
+  - Verify: pytest API tests; `npm test` for the trip list component; manual create/delete in browser.
+  - Dependencies: 1
+  - Files: `backend/app/models/trip.py`, `backend/app/api/trips.py`, `alembic/versions/*`, `frontend/src/pages/Trips.tsx`, `frontend/src/api/trips.ts`
+
+### Checkpoint: Foundation
+- [ ] Compose runs clean; tests and lint pass; trips flow works end to end; review with human.
+
+## Phase 2: AI pipeline
+
+- [ ] **Task 3: Provider interfaces and GitHub Models LLM client** (M)
+  - Acceptance:
+    - `LLMProvider.structured(prompt, input, schema)` returns validated Pydantic objects, retrying with validation errors fed back (max 2).
+    - GitHub Models client configured via env (`GITHUB_TOKEN`, `LLM_MODEL`); responses cached by prompt hash; usage and latency recorded.
+    - A fake provider for tests; model catalog listed and default model chosen (resolves open question).
+  - Verify: unit tests with fake and recorded responses; opt-in live smoke test.
+  - Dependencies: 1
+  - Files: `providers/llm.py`, `providers/github_models.py`, `providers/fakes.py`, `tests/test_llm_provider.py`
+
+- [ ] **Task 4: Extract stage** (M)
+  - Acceptance:
+    - `extract_places(source)` returns `PlaceCandidate` list with confidence; handles bullet lists, prose, tables and typos on the fixture samples.
+    - Invalid LLM output triggers retry, then a clear error.
+  - Verify: unit tests against recorded fixtures for 5 sample itineraries.
+  - Dependencies: 3
+  - Files: `pipeline/extract.py`, `pipeline/prompts.py`, `schemas/place.py`, `tests/test_extract.py`
+
+- [ ] **Task 5: Geocode stage with cache and ambiguity flags** (M)
+  - Acceptance:
+    - Nominatim client with User-Agent, 1 req/s limiter, DB cache.
+    - Trip context (country, neighboring stops) disambiguates; multiple plausible candidates produce `needs_review` with the candidates listed.
+  - Verify: unit tests with recorded Nominatim responses; cache-hit test; ambiguity test ("Central Station").
+  - Dependencies: 3, 2 (DB)
+  - Files: `providers/nominatim.py`, `pipeline/geocode.py`, `models/geocode_cache.py`, `tests/test_geocode.py`
+
+- [ ] **Task 6: Merge and dedupe stage** (M)
+  - Acceptance:
+    - Dedupes across sources by geo distance + name similarity; borderline pairs go to LLM adjudication.
+    - Output keeps provenance per source and flags day conflicts.
+  - Verify: unit tests for exact dupes, near dupes, different places with similar names, and conflicts.
+  - Dependencies: 4, 5
+  - Files: `pipeline/merge.py`, `tests/test_merge.py`
+
+- [ ] **Task 7: Eval harness, dataset and baseline** (M)
+  - Acceptance:
+    - 15-25 labeled itineraries with gold places and coordinates.
+    - `make eval` computes extraction F1, geocode accuracy (500 m), merge pairwise F1, schema-valid rate, cost and latency; writes a Markdown report to `evals/results/`.
+    - Supports comparing two models via config.
+  - Verify: `make eval` runs on fixtures without keys; baseline report committed with an error analysis.
+  - Dependencies: 4, 5, 6
+  - Files: `evals/data/*`, `evals/run.py`, `evals/metrics.py`, `evals/results/baseline.md`, `Makefile`
+
+### Checkpoint: Pipeline
+- [ ] Pipeline runs end to end on fixtures; baseline eval reported; targets met or gaps documented; review with human.
+
+## Phase 3: Product features
+
+- [ ] **Task 8: Import flow API and review UI** (M)
+  - Acceptance:
+    - `POST /trips/{id}/import` accepts N sources and runs the pipeline; saves places and a run record.
+    - UI: paste sources, see merged list grouped by day, resolve flagged ambiguities, save.
+    - React note: controlled inputs, lifting state up.
+  - Verify: integration test with fixtures; Vitest test for ambiguity resolution; manual flow.
+  - Dependencies: 6, 2
+  - Files: `api/imports.py`, `models/place.py`, `frontend/src/pages/Import.tsx`, `frontend/src/components/PlaceList.tsx`
+
+- [ ] **Task 9: Map view** (S)
+  - Acceptance: Leaflet map shows saved places with day-coloured markers and detail popups; flagged places are visually distinct.
+  - Verify: Vitest render test; manual check on seed trip.
+  - Dependencies: 8
+  - Files: `frontend/src/components/TripMap.tsx`, `frontend/src/pages/Trip.tsx`
+
+- [ ] **Task 10: Transport recommendations** (M)
+  - Acceptance:
+    - OpenRouteService client (driving/walking/cycling) with cache.
+    - For consecutive stops: options with distance, duration and estimated cost; one recommended with a short rationale; transit marked approximate.
+    - Shown in the UI between stops.
+  - Verify: unit tests with recorded responses; Vitest for the display.
+  - Dependencies: 9
+  - Files: `providers/ors.py`, `api/transport.py`, `frontend/src/components/Legs.tsx`
+
+- [ ] **Task 11: Booking parsing** (M)
+  - Acceptance:
+    - Paste or upload (text, PDF, image) a flight or hotel confirmation; extractor returns a structured booking (type, provider, dates, locations, code, cost).
+    - Bookings appear on the trip timeline; bad parses are editable.
+  - Verify: unit tests on 4 sample confirmations; upload integration test.
+  - Dependencies: 3, 8
+  - Files: `pipeline/bookings.py`, `models/booking.py`, `api/bookings.py`, `frontend/src/pages/Bookings.tsx`
+
+- [ ] **Task 12: Expenses tab** (M)
+  - Acceptance:
+    - Manual expenses plus booking costs; totals by category, day and currency; converted to home currency using a static rates file.
+  - Verify: unit tests for totals and conversion (matches a hand calculation on the seed trip); Vitest for the table.
+  - Dependencies: 11
+  - Files: `models/expense.py`, `api/expenses.py`, `lib/fx.py`, `frontend/src/pages/Expenses.tsx`
+
+### Checkpoint: Features
+- [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human.
+
+## Phase 4: Showcase
+
+- [ ] **Task 13: Seed data and run records view** (S)
+  - Acceptance: first start loads a sample trip with itineraries and bookings; a page lists pipeline runs with model, tokens, latency and cost.
+  - Verify: fresh `docker compose up` shows the seeded trip; run page renders.
+  - Dependencies: 12
+  - Files: `backend/app/seed.py`, `frontend/src/pages/Runs.tsx`
+
+- [ ] **Task 14: README, architecture diagram, CI, demo** (M)
+  - Acceptance:
+    - README: quickstart, architecture diagram, eval table, cost per import, design decisions, demo video link.
+    - GitHub Actions runs backend and frontend tests and lint, the fixture eval with a regression threshold, and a secret scan.
+  - Verify: CI green on a PR; clean clone follows README successfully.
+  - Dependencies: 13
+  - Files: `README.md`, `docs/architecture.md`, `.github/workflows/ci.yml`
+
+### Checkpoint: Complete
+- [ ] All spec success criteria met; no secrets in the repo; ready to publish.
