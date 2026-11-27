@@ -14,6 +14,7 @@
 | 2026-11-27 | Task 8: Import flow API and review UI | Pipeline behind one endpoint; ambiguity resolved by the user; every run recorded |
 | 2026-11-27 | Task 9: Map view | react-leaflet CircleMarkers coloured by day; flagged places get a bigger dashed black ring |
 | 2026-11-27 | Task 10: Transport recommendations | ORS for drive/walk/cycle, transit estimated and marked approximate; rule-based recommendation |
+| 2026-11-27 | Task 11: Booking parsing | One LLM call per confirmation into a typed schema; text and PDF supported, images rejected; edits mark a booking human-checked |
 
 ---
 
@@ -386,3 +387,26 @@
 **Trade-offs / risks:** Legs are fetched on each places change (cached after the first call, but 3 ORS requests per new leg; free tier has rate limits). Legs link consecutive places across days. Thresholds (walk 20 min, cycle 30 min and 8 km) untuned. Costs are in USD, not the trip's home currency.
 
 **Evidence:** `backend/tests/test_transport.py`, `frontend/src/components/Legs.test.tsx`.
+
+## [2026-11-27] Task 11: Booking parsing
+
+**What was done:** `schemas/booking.py` (extraction, update and read models), `models/booking.py` plus migration 0005, `pipeline/bookings.py` (prompt, `extract_booking`, PDF text via pypdf), `api/bookings.py` (paste, upload, list in timeline order, PATCH, DELETE), and the UI `api/bookings.ts` and `pages/Bookings.tsx` (paste or upload, low-confidence warning, inline edit), shown on the trip page. Added `python-multipart` and `pypdf`.
+
+**Why (problem / goal):** Flight and hotel confirmations should become structured, editable trip data (and later feed expenses).
+
+**Expected output:** A pasted or uploaded confirmation becomes a booking with type, provider, dates, route, code and cost; wrong parses can be corrected.
+
+**Actual outcome:** Backend 89 passed, 1 skipped; ruff and mypy clean. Frontend 15 tests pass; lint and build clean. Tested with 4 sample confirmations using simulated model replies, so real-model parsing quality: Not yet verified. **Image uploads are not supported** (the LLM client is text-only and there is no OCR); the API returns 415 telling the user to paste text. Scanned PDFs without a text layer return 422.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Vision model for images | Handles screenshots | Needs a multimodal backend; Ollama default is text-only |
+| OCR (Tesseract) | Local | Heavy system dependency, hurts Docker simplicity |
+| Reject images with a clear message (chosen) | Honest, simple | Acceptance criterion for images unmet |
+
+**Why this path:** Keeps the pipeline text-in, schema-out like the other stages, reusing `StructuredLLM` retries.
+
+**Trade-offs / risks:** Spec acceptance mentions images; this is a known gap to close with a vision model or OCR. Dates without a year depend on the model. Only a handful of fields are editable in the UI (provider, dates, cost, currency). Booking costs are not yet converted to the home currency (Task 12).
+
+**Evidence:** `backend/tests/test_bookings.py`, `frontend/src/pages/Bookings.test.tsx`.

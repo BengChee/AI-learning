@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 from alembic import context
 from app.config import settings
 from app.db import Base
-from app.models import geocode_cache, place, route_cache, trip  # noqa: F401  (registers tables on Base.metadata)
+from app.models import booking, geocode_cache, place, route_cache, trip  # noqa: F401  (registers tables on Base.metadata)
 
 target_metadata = Base.metadata
 

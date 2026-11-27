@@ -98,7 +98,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 9
   - Files: `providers/ors.py`, `api/transport.py`, `frontend/src/components/Legs.tsx`
 
-- [ ] **Task 11: Booking parsing** (M)
+- [x] **Task 11: Booking parsing** (M)  _(text and PDF only; image upload NOT supported; simulated replies, no real LLM run)_
   - Acceptance:
     - Paste or upload (text, PDF, image) a flight or hotel confirmation; extractor returns a structured booking (type, provider, dates, locations, code, cost).
     - Bookings appear on the trip timeline; bad parses are editable.
@@ -134,5 +134,6 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.
+
 
 

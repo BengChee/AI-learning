@@ -4,6 +4,7 @@ import { listLegs, type Leg } from '../api/transport'
 import type { Trip as TripType } from '../api/trips'
 import Legs from '../components/Legs'
 import TripMap from '../components/TripMap'
+import Bookings from './Bookings'
 import Import from './Import'
 
 export default function Trip({ trip }: { trip: TripType }) {
@@ -35,6 +36,7 @@ export default function Trip({ trip }: { trip: TripType }) {
       {canRoute && legsError && <p role="alert">{legsError}</p>}
       <Legs places={places} legs={canRoute ? legs : []} />
       <Import trip={trip} onPlacesChange={setPlaces} />
+      <Bookings trip={trip} />
     </>
   )
 }
