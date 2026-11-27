@@ -1,0 +1,171 @@
+{
+  "description": "Hand-labeled itineraries. Source texts are author-written, not scraped. Gold coordinates are author-estimated from public map knowledge and should be spot-checked against OpenStreetMap before trusting small differences. Each place lists the alias used in source a and/or b (null = not mentioned).",
+  "cases": [
+    {"id": "tokyo", "country": "Japan", "city": "Tokyo", "format": "bullets+prose",
+     "sources": {
+       "a": "Tokyo 3 days\nDay 1\n- Senso-ji Temple (go early)\n- Tokyo Skytree\nDay 2\n- Meiji Shrine\n- Shibuya Crossing\n",
+       "b": "We started at the Meiji Jingu shrine, then crossed the famous Shibuya scramble. Next day we ate at Tsukiji Outer Market and finished with Tokyo Tower at night."},
+     "places": [
+       {"name": "Senso-ji Temple", "lat": 35.7148, "lng": 139.7967, "a": "Senso-ji Temple", "b": null},
+       {"name": "Tokyo Skytree", "lat": 35.7101, "lng": 139.8107, "a": "Tokyo Skytree", "b": null},
+       {"name": "Meiji Shrine", "lat": 35.6764, "lng": 139.6993, "a": "Meiji Shrine", "b": "Meiji Jingu shrine"},
+       {"name": "Shibuya Crossing", "lat": 35.6595, "lng": 139.7005, "a": "Shibuya Crossing", "b": "Shibuya scramble"},
+       {"name": "Tsukiji Outer Market", "lat": 35.6655, "lng": 139.7707, "a": null, "b": "Tsukiji Outer Market"},
+       {"name": "Tokyo Tower", "lat": 35.6586, "lng": 139.7454, "a": null, "b": "Tokyo Tower"}]},
+    {"id": "paris", "country": "France", "city": "Paris", "format": "table+bullets",
+     "sources": {
+       "a": "| Day | Place |\n|---|---|\n| 1 | Eiffel Tower |\n| 1 | Arc de Triomphe |\n| 2 | Louvre Museum |\n| 3 | Notre-Dame |",
+       "b": "* Tour Eiffel at sunset\n* Le Louvre (book tickets!)\n* Musee d'Orsay\n* Sacre-Coeur and Montmartre walk"},
+     "places": [
+       {"name": "Arc de Triomphe", "lat": 48.8738, "lng": 2.2950, "a": "Arc de Triomphe", "b": null},
+       {"name": "Notre-Dame", "lat": 48.8530, "lng": 2.3499, "a": "Notre-Dame", "b": null},
+       {"name": "Eiffel Tower", "lat": 48.8584, "lng": 2.2945, "a": "Eiffel Tower", "b": "Tour Eiffel"},
+       {"name": "Louvre Museum", "lat": 48.8606, "lng": 2.3376, "a": "Louvre Museum", "b": "Le Louvre"},
+       {"name": "Musee d'Orsay", "lat": 48.8600, "lng": 2.3266, "a": null, "b": "Musee d'Orsay"},
+       {"name": "Sacre-Coeur", "lat": 48.8867, "lng": 2.3431, "a": null, "b": "Sacre-Coeur"}]},
+    {"id": "kyoto", "country": "Japan", "city": "Kyoto", "format": "typos",
+     "sources": {
+       "a": "kyoto plan: fushimi inari (morning), kinkakuji golden pavillion, kiyomizudera temple, then Nishiki market for lunch",
+       "b": "Day 1 Arashiyama bamboo grove. Day 2 Kiyomizu-dera and Gion district in the evening. Day 3 Nishiki Market and Fushimi Inari Shrine."},
+     "places": [
+       {"name": "Fushimi Inari", "lat": 34.9671, "lng": 135.7727, "a": "fushimi inari", "b": "Fushimi Inari Shrine"},
+       {"name": "Kinkaku-ji", "lat": 35.0394, "lng": 135.7292, "a": "kinkakuji golden pavillion", "b": null},
+       {"name": "Kiyomizu-dera", "lat": 34.9949, "lng": 135.7850, "a": "kiyomizudera temple", "b": "Kiyomizu-dera"},
+       {"name": "Nishiki Market", "lat": 35.0050, "lng": 135.7649, "a": "Nishiki market", "b": "Nishiki Market"},
+       {"name": "Arashiyama Bamboo Grove", "lat": 35.0170, "lng": 135.6713, "a": null, "b": "Arashiyama bamboo grove"},
+       {"name": "Gion", "lat": 35.0037, "lng": 135.7756, "a": null, "b": "Gion district"}]},
+    {"id": "rome", "country": "Italy", "city": "Rome", "format": "prose",
+     "sources": {
+       "a": "Morning at the Colosseum, then walk through the Roman Forum. In the afternoon toss a coin in the Trevi Fountain. Last stop: Pantheon.",
+       "b": "Day one: Vatican Museums and Sistine Chapel. Day two: Colosseo, Fontana di Trevi, Spanish Steps."},
+     "places": [
+       {"name": "Roman Forum", "lat": 41.8925, "lng": 12.4853, "a": "Roman Forum", "b": null},
+       {"name": "Pantheon", "lat": 41.8986, "lng": 12.4769, "a": "Pantheon", "b": null},
+       {"name": "Colosseum", "lat": 41.8902, "lng": 12.4922, "a": "Colosseum", "b": "Colosseo"},
+       {"name": "Trevi Fountain", "lat": 41.9009, "lng": 12.4833, "a": "Trevi Fountain", "b": "Fontana di Trevi"},
+       {"name": "Vatican Museums", "lat": 41.9065, "lng": 12.4536, "a": null, "b": "Vatican Museums"},
+       {"name": "Spanish Steps", "lat": 41.9059, "lng": 12.4823, "a": null, "b": "Spanish Steps"}]},
+    {"id": "bangkok", "country": "Thailand", "city": "Bangkok", "format": "bullets",
+     "sources": {
+       "a": "Bangkok\n- Grand Palace 9am\n- Wat Pho (reclining Buddha)\n- Wat Arun at sunset\n- Chatuchak Weekend Market (Sat)",
+       "b": "- Temple of the Reclining Buddha\n- Wat Arun\n- Jim Thompson House\n- Lumphini Park jog"},
+     "places": [
+       {"name": "Grand Palace", "lat": 13.7500, "lng": 100.4913, "a": "Grand Palace", "b": null},
+       {"name": "Chatuchak Weekend Market", "lat": 13.7999, "lng": 100.5500, "a": "Chatuchak Weekend Market", "b": null},
+       {"name": "Wat Pho", "lat": 13.7465, "lng": 100.4927, "a": "Wat Pho", "b": "Temple of the Reclining Buddha"},
+       {"name": "Wat Arun", "lat": 13.7437, "lng": 100.4889, "a": "Wat Arun", "b": "Wat Arun"},
+       {"name": "Jim Thompson House", "lat": 13.7491, "lng": 100.5283, "a": null, "b": "Jim Thompson House"},
+       {"name": "Lumphini Park", "lat": 13.7314, "lng": 100.5418, "a": null, "b": "Lumphini Park"}]},
+    {"id": "seoul", "country": "South Korea", "city": "Seoul", "format": "multilingual",
+     "sources": {
+       "a": "Day 1: 경복궁 (Gyeongbokgung), 북촌한옥마을 Bukchon Hanok Village. Day 2: 명동 Myeongdong shopping, N Seoul Tower.",
+       "b": "Gyeongbokgung Palace in the morning; Changdeokgung secret garden after; evening at Dongdaemun Design Plaza and the Namsan Tower view."},
+     "places": [
+       {"name": "Bukchon Hanok Village", "lat": 37.5826, "lng": 126.9830, "a": "Bukchon Hanok Village", "b": null},
+       {"name": "Myeongdong", "lat": 37.5636, "lng": 126.9827, "a": "Myeongdong", "b": null},
+       {"name": "Gyeongbokgung", "lat": 37.5796, "lng": 126.9770, "a": "Gyeongbokgung", "b": "Gyeongbokgung Palace"},
+       {"name": "N Seoul Tower", "lat": 37.5512, "lng": 126.9882, "a": "N Seoul Tower", "b": "Namsan Tower"},
+       {"name": "Changdeokgung", "lat": 37.5794, "lng": 126.9910, "a": null, "b": "Changdeokgung"},
+       {"name": "Dongdaemun Design Plaza", "lat": 37.5667, "lng": 127.0092, "a": null, "b": "Dongdaemun Design Plaza"}]},
+    {"id": "barcelona", "country": "Spain", "city": "Barcelona", "format": "table",
+     "sources": {
+       "a": "Day | Stop\n1 | Sagrada Familia\n1 | Casa Batllo\n2 | Park Guell\n2 | La Boqueria market",
+       "b": "Gaudi day: La Sagrada Familia, then Parc Guell. Foodie day: Mercat de la Boqueria and the Gothic Quarter. Sports fans: Camp Nou."},
+     "places": [
+       {"name": "Casa Batllo", "lat": 41.3916, "lng": 2.1649, "a": "Casa Batllo", "b": null},
+       {"name": "Sagrada Familia", "lat": 41.4036, "lng": 2.1744, "a": "Sagrada Familia", "b": "La Sagrada Familia"},
+       {"name": "Park Guell", "lat": 41.4145, "lng": 2.1527, "a": "Park Guell", "b": "Parc Guell"},
+       {"name": "La Boqueria", "lat": 41.3816, "lng": 2.1719, "a": "La Boqueria market", "b": "Mercat de la Boqueria"},
+       {"name": "Gothic Quarter", "lat": 41.3825, "lng": 2.1769, "a": null, "b": "Gothic Quarter"},
+       {"name": "Camp Nou", "lat": 41.3809, "lng": 2.1228, "a": null, "b": "Camp Nou"}]},
+    {"id": "london", "country": "United Kingdom", "city": "London", "format": "bullets",
+     "sources": {
+       "a": "London weekend:\n* Tower of London\n* Tower Bridge walk\n* Borough Market lunch\n* Tate Modern",
+       "b": "Sat: British Museum, then Big Ben and Westminster. Sun: Buckingham Palace changing of the guard, Borough Market snacks, Tate Modern views."},
+     "places": [
+       {"name": "Tower of London", "lat": 51.5081, "lng": -0.0759, "a": "Tower of London", "b": null},
+       {"name": "Tower Bridge", "lat": 51.5055, "lng": -0.0754, "a": "Tower Bridge walk", "b": null},
+       {"name": "Borough Market", "lat": 51.5055, "lng": -0.0910, "a": "Borough Market", "b": "Borough Market"},
+       {"name": "Tate Modern", "lat": 51.5076, "lng": -0.0994, "a": "Tate Modern", "b": "Tate Modern"},
+       {"name": "British Museum", "lat": 51.5194, "lng": -0.1270, "a": null, "b": "British Museum"},
+       {"name": "Big Ben", "lat": 51.5007, "lng": -0.1246, "a": null, "b": "Big Ben"},
+       {"name": "Buckingham Palace", "lat": 51.5014, "lng": -0.1419, "a": null, "b": "Buckingham Palace"}]},
+    {"id": "nyc", "country": "United States", "city": "New York", "format": "prose",
+     "sources": {
+       "a": "First day we took the ferry to the Statue of Liberty, then walked the Brooklyn Bridge at dusk. Day two was Central Park and the Empire State Building.",
+       "b": "Must do: Times Square at night, MoMA on a rainy day, the Empire State Bldg observation deck, and a stroll across Brooklyn Bridge."},
+     "places": [
+       {"name": "Statue of Liberty", "lat": 40.6892, "lng": -74.0445, "a": "Statue of Liberty", "b": null},
+       {"name": "Central Park", "lat": 40.7829, "lng": -73.9654, "a": "Central Park", "b": null},
+       {"name": "Brooklyn Bridge", "lat": 40.7061, "lng": -73.9969, "a": "Brooklyn Bridge", "b": "Brooklyn Bridge"},
+       {"name": "Empire State Building", "lat": 40.7484, "lng": -73.9857, "a": "Empire State Building", "b": "Empire State Bldg"},
+       {"name": "Times Square", "lat": 40.7580, "lng": -73.9855, "a": null, "b": "Times Square"},
+       {"name": "MoMA", "lat": 40.7614, "lng": -73.9776, "a": null, "b": "MoMA"}]},
+    {"id": "singapore", "country": "Singapore", "city": "Singapore", "format": "bullets",
+     "sources": {
+       "a": "- Gardens by the Bay (Supertree show 7:45pm)\n- Marina Bay Sands skypark\n- Merlion Park photo\n- Chinatown food street",
+       "b": "Sentosa island day trip, then Merlion statue, Marina Bay Sands, and the Singapore Zoo night safari."},
+     "places": [
+       {"name": "Gardens by the Bay", "lat": 1.2816, "lng": 103.8636, "a": "Gardens by the Bay", "b": null},
+       {"name": "Chinatown", "lat": 1.2833, "lng": 103.8443, "a": "Chinatown", "b": null},
+       {"name": "Marina Bay Sands", "lat": 1.2834, "lng": 103.8607, "a": "Marina Bay Sands", "b": "Marina Bay Sands"},
+       {"name": "Merlion Park", "lat": 1.2868, "lng": 103.8545, "a": "Merlion Park", "b": "Merlion statue"},
+       {"name": "Sentosa", "lat": 1.2494, "lng": 103.8303, "a": null, "b": "Sentosa island"},
+       {"name": "Singapore Zoo", "lat": 1.4043, "lng": 103.7930, "a": null, "b": "Singapore Zoo"}]},
+    {"id": "istanbul", "country": "Turkey", "city": "Istanbul", "format": "typos",
+     "sources": {
+       "a": "Istanbul: Aya Sofya, Blue Mosque, Topkapi Palace, Grand Bazar shopping",
+       "b": "Hagia Sophia first thing. Then the Sultanahmet mosque, Basilica Cistern, and the Galata Tower for sunset."},
+     "places": [
+       {"name": "Topkapi Palace", "lat": 41.0115, "lng": 28.9834, "a": "Topkapi Palace", "b": null},
+       {"name": "Grand Bazaar", "lat": 41.0107, "lng": 28.9680, "a": "Grand Bazar", "b": null},
+       {"name": "Hagia Sophia", "lat": 41.0086, "lng": 28.9802, "a": "Aya Sofya", "b": "Hagia Sophia"},
+       {"name": "Blue Mosque", "lat": 41.0054, "lng": 28.9768, "a": "Blue Mosque", "b": "Sultanahmet mosque"},
+       {"name": "Basilica Cistern", "lat": 41.0084, "lng": 28.9779, "a": null, "b": "Basilica Cistern"},
+       {"name": "Galata Tower", "lat": 41.0256, "lng": 28.9744, "a": null, "b": "Galata Tower"}]},
+    {"id": "lisbon", "country": "Portugal", "city": "Lisbon", "format": "prose",
+     "sources": {
+       "a": "Take tram 15 to Belem Tower and the Jeronimos Monastery. Later, wander Alfama and climb up to Sao Jorge Castle.",
+       "b": "Castelo de Sao Jorge, Praca do Comercio, then the hipster LX Factory. Do not miss the Torre de Belem."},
+     "places": [
+       {"name": "Jeronimos Monastery", "lat": 38.6979, "lng": -9.2068, "a": "Jeronimos Monastery", "b": null},
+       {"name": "Alfama", "lat": 38.7110, "lng": -9.1300, "a": "Alfama", "b": null},
+       {"name": "Belem Tower", "lat": 38.6916, "lng": -9.2160, "a": "Belem Tower", "b": "Torre de Belem"},
+       {"name": "Sao Jorge Castle", "lat": 38.7139, "lng": -9.1334, "a": "Sao Jorge Castle", "b": "Castelo de Sao Jorge"},
+       {"name": "Praca do Comercio", "lat": 38.7075, "lng": -9.1364, "a": null, "b": "Praca do Comercio"},
+       {"name": "LX Factory", "lat": 38.7030, "lng": -9.1780, "a": null, "b": "LX Factory"}]},
+    {"id": "sydney", "country": "Australia", "city": "Sydney", "format": "bullets",
+     "sources": {
+       "a": "Sydney\n- Opera House tour\n- Harbour Bridge climb\n- The Rocks markets\n- Bondi Beach swim",
+       "b": "* Sydney Opera House\n* Harbour Bridge\n* Royal Botanic Garden walk\n* Taronga Zoo ferry"},
+     "places": [
+       {"name": "The Rocks", "lat": -33.8599, "lng": 151.2090, "a": "The Rocks markets", "b": null},
+       {"name": "Bondi Beach", "lat": -33.8915, "lng": 151.2767, "a": "Bondi Beach", "b": null},
+       {"name": "Sydney Opera House", "lat": -33.8568, "lng": 151.2153, "a": "Opera House", "b": "Sydney Opera House"},
+       {"name": "Sydney Harbour Bridge", "lat": -33.8523, "lng": 151.2108, "a": "Harbour Bridge", "b": "Harbour Bridge"},
+       {"name": "Royal Botanic Garden", "lat": -33.8642, "lng": 151.2166, "a": null, "b": "Royal Botanic Garden"},
+       {"name": "Taronga Zoo", "lat": -33.8433, "lng": 151.2411, "a": null, "b": "Taronga Zoo"}]},
+    {"id": "bali", "country": "Indonesia", "city": "Bali", "format": "table+prose",
+     "sources": {
+       "a": "Day | Stop\n1 | Uluwatu Temple\n1 | Seminyak Beach\n2 | Ubud Monkey Forest\n2 | Tegallalang Rice Terrace",
+       "b": "We visited Pura Luhur Uluwatu for the sunset kecak dance, Tanah Lot on the way back, and Tirta Empul for the holy water ritual. The Monkey Forest in Ubud was fun."},
+     "places": [
+       {"name": "Seminyak Beach", "lat": -8.6913, "lng": 115.1587, "a": "Seminyak Beach", "b": null},
+       {"name": "Tegallalang Rice Terrace", "lat": -8.4312, "lng": 115.2793, "a": "Tegallalang Rice Terrace", "b": null},
+       {"name": "Uluwatu Temple", "lat": -8.8291, "lng": 115.0849, "a": "Uluwatu Temple", "b": "Pura Luhur Uluwatu"},
+       {"name": "Ubud Monkey Forest", "lat": -8.5188, "lng": 115.2588, "a": "Ubud Monkey Forest", "b": "Monkey Forest in Ubud"},
+       {"name": "Tanah Lot", "lat": -8.6212, "lng": 115.0868, "a": null, "b": "Tanah Lot"},
+       {"name": "Tirta Empul", "lat": -8.4152, "lng": 115.3153, "a": null, "b": "Tirta Empul"}]},
+    {"id": "hanoi", "country": "Vietnam", "city": "Hanoi", "format": "bullets",
+     "sources": {
+       "a": "Hanoi\n- Hoan Kiem Lake morning walk\n- Old Quarter street food\n- Temple of Literature\n- Ho Chi Minh Mausoleum",
+       "b": "- Hồ Hoàn Kiếm\n- Train Street coffee\n- Văn Miếu (Temple of Literature)\n- West Lake sunset"},
+     "places": [
+       {"name": "Old Quarter", "lat": 21.0341, "lng": 105.8500, "a": "Old Quarter", "b": null},
+       {"name": "Ho Chi Minh Mausoleum", "lat": 21.0368, "lng": 105.8346, "a": "Ho Chi Minh Mausoleum", "b": null},
+       {"name": "Hoan Kiem Lake", "lat": 21.0288, "lng": 105.8522, "a": "Hoan Kiem Lake", "b": "Hồ Hoàn Kiếm"},
+       {"name": "Temple of Literature", "lat": 21.0293, "lng": 105.8355, "a": "Temple of Literature", "b": "Văn Miếu (Temple of Literature)"},
+       {"name": "Train Street", "lat": 21.0272, "lng": 105.8426, "a": null, "b": "Train Street"},
+       {"name": "West Lake", "lat": 21.0583, "lng": 105.8230, "a": null, "b": "West Lake"}]}
+  ]
+}

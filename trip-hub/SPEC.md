@@ -79,7 +79,7 @@ Backend lint:   docker compose run --rm api sh -c "ruff check . && ruff format -
 Frontend tests: docker compose run --rm web npm test
 Frontend lint:  docker compose run --rm web npm run lint
 Migrations:     docker compose run --rm api alembic upgrade head
-Evals (fixtures): make eval
+Evals (oracle check): make eval
 Evals (live):     make eval ARGS="--live"
 ```
 

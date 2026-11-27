@@ -60,7 +60,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 4, 5
   - Files: `pipeline/merge.py`, `tests/test_merge.py`
 
-- [ ] **Task 7: Eval harness, dataset and baseline** (M)
+- [ ] **Task 7: Eval harness, dataset and baseline** (M)  _(harness + 15-itinerary dataset done and verified with an oracle run; live baseline report PENDING: needs Ollama + network)_
   - Acceptance:
     - 15-25 labeled itineraries with gold places and coordinates.
     - `make eval` computes extraction F1, geocode accuracy (500 m), merge pairwise F1, schema-valid rate, cost and latency; writes a Markdown report to `evals/results/`.

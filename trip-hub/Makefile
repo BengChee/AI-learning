@@ -11,4 +11,4 @@ lint:
 	docker compose run --rm web npm run lint
 
 eval:
-	@echo "Eval harness arrives in Task 7"
+	docker compose run --rm api python -m evals.run $(ARGS)

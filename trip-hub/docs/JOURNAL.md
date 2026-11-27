@@ -10,6 +10,7 @@
 | 2026-11-27 | Task 4: Extract stage | One LLM call per source; place schema with confidence and verbatim mention |
 | 2026-11-27 | Task 5: Geocode stage | Deterministic tool call with DB cache; ambiguity flagged, never silently chosen |
 | 2026-11-27 | Task 6: Merge and dedupe | Rules decide clear cases; LLM adjudicates only borderline pairs |
+| 2026-11-27 | Task 7: Eval harness (partial) | Gold dataset + metrics + oracle plumbing check; live baseline pending |
 
 ---
 
@@ -262,3 +263,39 @@
 3. Why not embeddings? - A reasonable next step for name similarity across languages; not needed for v1.
 
 **Next steps:** Task 7: labeled dataset and eval harness (also picks the default Ollama model).
+
+---
+
+## [2026-11-27] Task 7: Eval harness and dataset (partial: no live baseline yet)
+
+**What was done:** `app/pipeline/orchestrate.py` (extract -> geocode -> merge pipeline), `backend/evals/` with `data/cases.json` (15 hand-written itineraries, 2 sources each, 6-7 gold places with coordinates), `metrics.py` (precision/recall/F1, name matching, pairwise clustering F1), `oracle.py`, `run.py` (CLI, Markdown report with error analysis, `--live`, repeatable `--model` to compare models), `make eval`, and tests.
+
+**Why (problem / goal):** Without measurements I cannot claim the pipeline works or choose the Ollama model. The eval is the portfolio's evidence.
+
+**Expected output:** `python -m evals.run` writes `evals/results/<label>.md` with extraction F1, geocode accuracy (500 m), merge pairwise F1, schema-valid rate, tokens, latency, and a list of every miss.
+
+**Actual outcome:** Oracle mode (answers taken from the gold labels) scores 1.0 on all metrics for all 15 cases, which proves the plumbing and scoring are consistent. 62 backend tests pass. **No real model has been evaluated**: Ollama is not installed here, so there is no baseline and no claim about target attainment. Not yet verified: live LLM runs, live Nominatim, and the gold coordinates against OpenStreetMap (they are author-estimated).
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Eyeball outputs | Zero effort | Not repeatable, no numbers |
+| Eval with a fake model returning canned answers | Deterministic | Would measure my fixtures, not the model |
+| Gold labels + metrics + oracle plumbing check (chosen) | Honest, repeatable, ready for any model | Real numbers need a live run |
+
+**Why this path:** The harness is model-agnostic, so the same command measures any Ollama model or hosted model. The oracle run guards against scoring bugs without pretending to be a baseline. LLM and geocoder responses are cached, so a live run can be replayed offline afterwards.
+
+**Trade-offs / risks:** 15 cases are small and author-written (famous landmarks, so likely easier than real messy input). Gold coordinates may be off by a few hundred metres for large sites. Name matching uses string similarity (threshold 0.7), which can mis-score. Dataset is a shared test set: tuning prompts against it overfits, so hold some cases out later.
+
+**Evidence:** `backend/evals/`, `tests/test_eval_metrics.py`, `evals/results/oracle.md`.
+
+**AI concepts demonstrated:** Evals as the core of LLM engineering; precision/recall/F1; pairwise clustering metrics; gold datasets; oracle (upper-bound) runs; model comparison; response caching for replayable evals.
+
+**Interview talking point:** "I built the eval harness before tuning anything: gold-labelled itineraries, separate metrics per stage so I know which stage fails, and an oracle run that validates the scorer itself."
+
+**Likely follow-up questions:**
+1. How do you know the eval is trustworthy? - The oracle run must score 1.0, metric functions have unit tests, and the report lists every miss for manual inspection.
+2. What would you do with a bigger budget? - More and messier cases, a held-out split, human-verified coordinates, LLM-as-judge for borderline matches.
+3. Why separate metrics per stage? - To localise failures (extraction vs geocoding vs merge) instead of one opaque score.
+
+**Next steps:** Install Ollama (`ollama pull qwen2.5:7b-instruct`) and run `python -m evals.run --live --model qwen2.5:7b-instruct`; commit the baseline report with analysis; then the Pipeline checkpoint.
