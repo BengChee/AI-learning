@@ -15,3 +15,12 @@ the first date); otherwise null.
 - confidence: 0 to 1. Use below 0.5 when the text is vague or the name might not be a place.
 - If the text contains no places, return an empty list.
 """
+
+SAME_PLACE_SYSTEM = """\
+You decide whether two entries from different travel itineraries refer to the same physical place.
+
+Consider translations, alternate names, abbreviations and nearby coordinates. Two different \
+places can share a name (chain stores) or sit in the same building (a mall and a restaurant in \
+it); those are NOT the same place. When unsure, answer false.
+Return same (true or false) and a one-sentence reason.
+"""

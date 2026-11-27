@@ -52,7 +52,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 3, 2 (DB)
   - Files: `providers/nominatim.py`, `pipeline/geocode.py`, `models/geocode_cache.py`, `tests/test_geocode.py`
 
-- [ ] **Task 6: Merge and dedupe stage** (M)
+- [x] **Task 6: Merge and dedupe stage** (M)  _(rules unit-tested; thresholds untuned until Task 7)_
   - Acceptance:
     - Dedupes across sources by geo distance + name similarity; borderline pairs go to LLM adjudication.
     - Output keeps provenance per source and flags day conflicts.

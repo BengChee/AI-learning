@@ -9,6 +9,7 @@
 | 2026-11-27 | Task 3: Provider interfaces and LLM client | Layered backend: transport, caching, schema validation with retry |
 | 2026-11-27 | Task 4: Extract stage | One LLM call per source; place schema with confidence and verbatim mention |
 | 2026-11-27 | Task 5: Geocode stage | Deterministic tool call with DB cache; ambiguity flagged, never silently chosen |
+| 2026-11-27 | Task 6: Merge and dedupe | Rules decide clear cases; LLM adjudicates only borderline pairs |
 
 ---
 
@@ -225,3 +226,39 @@
 3. Why cache in the DB? - Respect the 1 req/s policy and make eval runs repeatable.
 
 **Next steps:** Task 6: merge and dedupe across sources.
+
+---
+
+## [2026-11-27] Task 6: Merge and dedupe stage
+
+**What was done:** `pipeline/merge.py` (`merge_places`, `MergedPlace` with per-source provenance and `day_conflict`), an LLM adjudication prompt (`SAME_PLACE_SYSTEM`), and `tests/test_merge.py`.
+
+**Why (problem / goal):** Several sources list the same place under different spellings or languages. The user wants one clean list, without merging genuinely different places.
+
+**Expected output:** Clear duplicates merge with no LLM call; clearly different places stay separate; only borderline pairs (e.g. "Eiffel Tower" vs "Tour Eiffel" at the same coordinates) go to the LLM; every merged place lists which sources mentioned it and flags conflicting days.
+
+**Actual outcome:** 43 backend tests pass (11 new): exact dupes, typo variant, translation via LLM, LLM says no, same name far apart (chains), day conflict, same-source entries never merged, ungeocoded merge by name+city, conflicting cities stay apart. The LLM is a fake in tests. Real accuracy: Not yet verified (Task 7). A first run exposed a bug (same name in different cities without coordinates went to the LLM); fixed by treating conflicting cities as different.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| LLM judges every pair | Simple, handles translations | O(n^2) calls, slow, costly, non-deterministic |
+| Rules only (distance + name) | Fast, free, explainable | Misses translations, merges same-building places |
+| Rules first, LLM for borderline (chosen) | Cheap, auditable, handles hard cases | Thresholds need tuning |
+
+**Why this path:** Cheap deterministic checks resolve most pairs; the model is spent only where rules are unsure. If the LLM fails, entries stay separate (a duplicate is safer than a wrong merge).
+
+**Trade-offs / risks:** Thresholds (0.5 km, 2 km, name similarity 0.6/0.85/0.9) are untuned guesses. Merging is greedy and order-dependent. Two entries from the same source are never merged, so a source that lists a place twice keeps both.
+
+**Evidence:** `tests/test_merge.py`, `app/pipeline/merge.py`.
+
+**AI concepts demonstrated:** Hybrid rules + LLM routing (cascade); LLM-as-judge for entity resolution; graceful degradation on model failure; provenance.
+
+**Interview talking point:** "Entity resolution is a cascade: geo distance and name similarity decide the obvious pairs for free, and the LLM only sees the ambiguous ones, which keeps cost and latency down and the behaviour explainable."
+
+**Likely follow-up questions:**
+1. How do you tune thresholds? - Task 7 eval reports pairwise precision/recall; thresholds are adjusted against it.
+2. What if the LLM is wrong? - Errors default to "not same"; provenance lets a user see and split merges in the review UI (Task 8).
+3. Why not embeddings? - A reasonable next step for name similarity across languages; not needed for v1.
+
+**Next steps:** Task 7: labeled dataset and eval harness (also picks the default Ollama model).
