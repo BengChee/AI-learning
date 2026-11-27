@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import trips
+from app.api import imports, trips
 from app.config import settings
 
 app = FastAPI(title="Trip Hub API")
 app.include_router(trips.router)
+app.include_router(imports.router)
 
 app.add_middleware(
     CORSMiddleware,

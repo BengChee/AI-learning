@@ -1,0 +1,59 @@
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
+export type Candidate = {
+  provider_id: string
+  display_name: string
+  lat: number
+  lng: number
+}
+
+export type Place = {
+  id: number
+  name: string
+  lat: number | null
+  lng: number | null
+  status: 'ok' | 'needs_review' | 'not_found'
+  day: number | null
+  day_conflict: boolean
+  candidates: Candidate[]
+  provenance: { source_id: string; name: string; day: number | null }[]
+}
+
+export type ImportRun = {
+  id: number
+  model: string
+  sources_count: number
+  places_count: number
+  llm_calls: number
+  tokens: number
+  latency_ms: number
+  failed_sources: string[]
+}
+
+export type SourceInput = { label: string; text: string }
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  })
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
+}
+
+export const listPlaces = (tripId: number) => request<Place[]>(`/trips/${tripId}/places`)
+
+export const importSources = (tripId: number, sources: SourceInput[]) =>
+  request<{ run: ImportRun; places: Place[] }>(`/trips/${tripId}/import`, {
+    method: 'POST',
+    body: JSON.stringify({ sources }),
+  })
+
+export const resolvePlace = (tripId: number, placeId: number, providerId: string) =>
+  request<Place>(`/trips/${tripId}/places/${placeId}/resolve`, {
+    method: 'POST',
+    body: JSON.stringify({ provider_id: providerId }),
+  })
+
+export const deletePlace = (tripId: number, placeId: number) =>
+  request<void>(`/trips/${tripId}/places/${placeId}`, { method: 'DELETE' })

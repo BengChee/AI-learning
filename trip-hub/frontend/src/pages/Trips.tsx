@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createTrip, deleteTrip, listTrips, type Trip } from '../api/trips'
 
-export default function Trips() {
+export default function Trips({ onSelect }: { onSelect?: (trip: Trip) => void }) {
   // State is data React remembers between renders; calling a setter re-renders the component.
   const [trips, setTrips] = useState<Trip[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -76,6 +76,7 @@ export default function Trips() {
           <li key={trip.id}>
             {trip.name}
             {trip.region ? ` (${trip.region})` : ''} · {trip.home_currency}{' '}
+            <button onClick={() => onSelect?.(trip)}>Open {trip.name}</button>{' '}
             <button onClick={() => handleDelete(trip.id)}>Delete {trip.name}</button>
           </li>
         ))}

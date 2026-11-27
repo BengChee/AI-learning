@@ -1,0 +1,105 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import {
+  deletePlace,
+  importSources,
+  listPlaces,
+  resolvePlace,
+  type ImportRun,
+  type Place,
+} from '../api/imports'
+import type { Trip } from '../api/trips'
+import PlaceList from '../components/PlaceList'
+
+export default function Import({ trip }: { trip: Trip }) {
+  const [places, setPlaces] = useState<Place[]>([])
+  // An array of strings: one text box per pasted source. Controlled inputs, as in Trips.
+  const [sources, setSources] = useState<string[]>([''])
+  const [run, setRun] = useState<ImportRun | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Re-run whenever the selected trip changes: the dependency array lists what the effect reads.
+  useEffect(() => {
+    listPlaces(trip.id)
+      .then(setPlaces)
+      .catch(() => setError('Could not load places'))
+  }, [trip.id])
+
+  function updateSource(index: number, text: string) {
+    setSources((current) => current.map((s, i) => (i === index ? text : s)))
+  }
+
+  async function handleImport(event: FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const filled = sources.filter((s) => s.trim())
+      const result = await importSources(
+        trip.id,
+        filled.map((text, i) => ({ label: `Source ${i + 1}`, text })),
+      )
+      setRun(result.run)
+      setPlaces((current) => [...current, ...result.places])
+      setSources([''])
+    } catch {
+      setError('Import failed. Is the API (and the LLM) running?')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleResolve(placeId: number, providerId: string) {
+    try {
+      const updated = await resolvePlace(trip.id, placeId, providerId)
+      setPlaces((current) => current.map((p) => (p.id === placeId ? updated : p)))
+    } catch {
+      setError('Could not save that choice')
+    }
+  }
+
+  async function handleDelete(placeId: number) {
+    try {
+      await deletePlace(trip.id, placeId)
+      setPlaces((current) => current.filter((p) => p.id !== placeId))
+    } catch {
+      setError('Could not remove the place')
+    }
+  }
+
+  return (
+    <section>
+      <h2>Import places for {trip.name}</h2>
+      <form onSubmit={handleImport}>
+        {sources.map((text, index) => (
+          <label key={index}>
+            Source {index + 1}
+            <textarea
+              rows={5}
+              value={text}
+              onChange={(e) => updateSource(index, e.target.value)}
+              placeholder="Paste an itinerary, notes or a table"
+            />
+          </label>
+        ))}
+        <button type="button" onClick={() => setSources((current) => [...current, ''])}>
+          Add another source
+        </button>
+        <button type="submit" disabled={busy || sources.every((s) => !s.trim())}>
+          {busy ? 'Importing…' : 'Import places'}
+        </button>
+      </form>
+
+      {error && <p role="alert">{error}</p>}
+      {run && (
+        <p role="status">
+          Imported {run.places_count} places from {run.sources_count} sources ({run.tokens} tokens,{' '}
+          {(run.latency_ms / 1000).toFixed(1)}s).
+          {run.failed_sources.length > 0 && ` Could not read: ${run.failed_sources.join(', ')}.`}
+        </p>
+      )}
+
+      <PlaceList places={places} onResolve={handleResolve} onDelete={handleDelete} />
+    </section>
+  )
+}

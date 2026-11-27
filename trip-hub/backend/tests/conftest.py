@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.main import app
-from app.models import geocode_cache, trip  # noqa: F401
+from app.models import geocode_cache, place, trip  # noqa: F401
 
 
 @pytest.fixture

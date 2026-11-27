@@ -11,6 +11,7 @@
 | 2026-11-27 | Task 5: Geocode stage | Deterministic tool call with DB cache; ambiguity flagged, never silently chosen |
 | 2026-11-27 | Task 6: Merge and dedupe | Rules decide clear cases; LLM adjudicates only borderline pairs |
 | 2026-11-27 | Task 7: Eval harness (partial) | Gold dataset + metrics + oracle plumbing check; live baseline pending |
+| 2026-11-27 | Task 8: Import flow API and review UI | Pipeline behind one endpoint; ambiguity resolved by the user; every run recorded |
 
 ---
 
@@ -299,3 +300,41 @@
 3. Why separate metrics per stage? - To localise failures (extraction vs geocoding vs merge) instead of one opaque score.
 
 **Next steps:** Install Ollama (`ollama pull qwen2.5:7b-instruct`) and run `python -m evals.run --live --model qwen2.5:7b-instruct`; commit the baseline report with analysis; then the Pipeline checkpoint.
+
+---
+
+## [2026-11-27] Task 8: Import flow API and review UI
+
+**What was done:** Backend: `places` and `import_runs` tables (migration `0003`), `POST /trips/{id}/import`, `GET/DELETE /trips/{id}/places`, `POST .../places/{id}/resolve`, and injectable `get_llm` / `get_geocoder` dependencies. Frontend: `Import` page (paste N sources), `PlaceList` component (grouped by day, flagged places show candidate buttons), API client, and trip selection in `App`.
+
+**Why (problem / goal):** Connect the pipeline to a user flow: paste sources, get one merged list, fix the places the system was unsure about.
+
+**Expected output:** Import saves merged places plus a run record (model, tokens, latency, failed sources). Ambiguous places arrive as `needs_review` with candidates; the user's choice sets coordinates and marks them `ok`. One unreadable source does not block the others.
+
+**Actual outcome:** 67 backend tests pass (5 new API tests with a fake LLM and geocoder: merge with provenance and day conflict, ambiguity resolution, partial failure, unknown trip, delete) and 8 frontend tests pass (including candidate selection and import flow); lint, type-check and build are clean. Migration `0003` applies on SQLite. Not yet verified: a real manual run with an LLM and Nominatim, Postgres, and cascade deletes (SQLite does not enforce foreign keys).
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Preview only, save on a final "Save" click | User confirms everything | Needs draft state and a second endpoint |
+| Save at import, edit afterwards (chosen) | Simple, nothing is lost on refresh | Re-importing appends duplicates |
+| Background job queue | Handles slow LLMs | Heavy for v1 |
+
+**Why this path:** Saving immediately keeps the API small and makes run records trivial; the review step is "resolve flagged places". Dependencies are injectable so tests never hit the network, and `places.provenance` keeps the audit trail for every merged item.
+
+**Trade-offs / risks:** The import request is synchronous, so a slow local model means a long wait with only a "Importing..." label. Importing twice duplicates places (no cross-import merge yet). There is no manual place entry or day editing. Stored candidates and provenance are JSON columns (simple; not queryable by field).
+
+**Evidence:** `backend/tests/test_imports.py`, `frontend/src/components/PlaceList.test.tsx`, `frontend/src/pages/Import.test.tsx`.
+
+**AI concepts demonstrated:** Human-in-the-loop review of low-confidence output; run records for observability (tokens, latency, failures); graceful partial failure; dependency injection for testable AI components.
+
+**React concepts practised:** Controlled inputs for an array of textareas; lifting state up (App owns the selected trip, PlaceList reports events to its parent); `useEffect` with a dependency array; immutable state updates.
+
+**Interview talking point:** "The model never gets the last word on ambiguous places: they come back flagged with candidates and the user decides, and every import records its model, tokens and latency."
+
+**Likely follow-up questions:**
+1. What if the LLM is slow? - Move import to a background job with polling or streaming progress; the run record already exists.
+2. How do you avoid duplicates on re-import? - Run the merge stage against existing trip places too (planned improvement).
+3. Why JSON columns? - Fast to build for audit data; promote to tables if we need to query them.
+
+**Next steps:** Task 9: Leaflet map view. The Pipeline checkpoint still needs the live baseline.

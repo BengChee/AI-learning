@@ -74,7 +74,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ## Phase 3: Product features
 
-- [ ] **Task 8: Import flow API and review UI** (M)
+- [x] **Task 8: Import flow API and review UI** (M)  _(API + UI tested with fakes; manual flow with a real LLM not yet run)_
   - Acceptance:
     - `POST /trips/{id}/import` accepts N sources and runs the pipeline; saves places and a run record.
     - UI: paste sources, see merged list grouped by day, resolve flagged ambiguities, save.
