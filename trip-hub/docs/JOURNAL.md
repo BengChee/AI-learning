@@ -5,6 +5,9 @@
 |---|---|---|
 | 2026-11-27 | Task 1: Project scaffold and Docker Compose | FastAPI + React (Vite/TS) + Postgres in Docker Compose |
 | 2026-11-27 | Task 2: Trips CRUD, API and UI | User-scoped trips table; SQLite in-memory for API tests, Vitest + mocked fetch for UI |
+| 2026-11-27 | Pivot: GitHub Models retired, use Ollama | Provider-agnostic OpenAI-compatible client, local Ollama default |
+| 2026-11-27 | Task 3: Provider interfaces and LLM client | Layered backend: transport, caching, schema validation with retry |
+| 2026-11-27 | Task 4: Extract stage | One LLM call per source; place schema with confidence and verbatim mention |
 
 ---
 
@@ -76,4 +79,112 @@
 2. Why Alembic? - Versioned, reversible schema changes; needed as places, bookings and expenses are added.
 3. How would you add multi-user? - Add auth to derive `user_id` per request and replace the constant; queries are already filtered by it.
 
-**Next steps:** Task 3: provider interfaces and the GitHub Models LLM client; verify Postgres once Docker is installed.
+**Next steps:** Task 3: provider interfaces and the LLM client; verify Postgres once Docker is installed.
+
+---
+
+## [2026-11-27] Pivot: GitHub Models retired, use Ollama
+
+**What was done:** While starting Task 3, called the GitHub Models catalog endpoint with the user's `gh` token and got only `OK`. The GitHub docs confirm GitHub Models was fully retired on 2026-07-30. Replaced the planned provider with a local Ollama behind an OpenAI-compatible interface and updated `SPEC.md`, `tasks/plan.md`, `tasks/todo.md` and `.env.example`.
+
+**Why (problem / goal):** The spec assumed a free hosted LLM API with a GitHub token. That service no longer exists, so the plan's default LLM, and its cost and rate-limit assumptions, were invalid. Goal: keep the project free to run and easy for an interviewer to start.
+
+**Expected output:** The same structured-extraction pipeline works against a local model with no API key.
+
+**Actual outcome:** Spec, plan and config updated; the client code is unit-tested. Not yet verified: a real response from Ollama (not installed here) and the quality of the default model.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Ollama (local, in Docker) | Free, no key, reproducible for interviewers | Needs several GB download and RAM; weaker model quality and speed |
+| Google Gemini API free tier | Strong models, OpenAI-compatible endpoint | Needs a key; free-tier limits and terms can change (as GitHub Models showed) |
+| OpenAI / Anthropic / Azure paid keys | Best quality | Costs money; interviewers need their own key |
+
+**Why this path:** The user chose Ollama. It keeps "clone and run" free, and because the client speaks the OpenAI-compatible protocol, a hosted provider is a config change, not a rewrite.
+
+**Trade-offs / risks:** Local 7B models are less reliable at strict JSON, so schema validation plus retry-with-feedback matters more, and the eval will measure it honestly. First run downloads a large model.
+
+**Evidence:** `https://docs.github.com/en/github-models` ("GitHub Models has been fully retired", July 30, 2026); catalog endpoint returned HTTP 200 with body `OK`.
+
+**AI concepts demonstrated:** Provider abstraction (code against an interface, not a vendor). Vendor-risk mitigation.
+
+**Interview talking point:** "My original LLM provider was shut down mid-project. Because I'd put it behind an interface, the pivot to a local model took a config change plus one adapter."
+
+**Likely follow-up questions:**
+1. How did you find out? - A smoke call to the catalog returned an unexpected body; I checked the official docs rather than assuming it was my bug.
+2. Why not just pick OpenAI? - Cost and key requirement for anyone reproducing the project; the interface still allows it.
+3. What would you change for production? - Use a hosted model with SLAs and compare quality and cost in the eval.
+
+**Next steps:** Complete Task 3 against the OpenAI-compatible protocol.
+
+---
+
+## [2026-11-27] Task 3: Provider interfaces and LLM client
+
+**What was done:** Added `app/providers/`: `llm.py` (types, `StructuredLLM` with schema validation and retry-with-feedback, `CachingBackend`), `openai_compat.py` (HTTP backend for Ollama and other OpenAI-compatible servers), `fakes.py`, `factory.py`; settings for `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_CACHE_DIR`; an opt-in live test; an `ollama` profile in `docker-compose.yml`.
+
+**Why (problem / goal):** Every pipeline stage needs a dependable way to get schema-valid JSON from an LLM, with usage tracked and tests that never hit a real model.
+
+**Expected output:** `structured(system, user, SchemaModel)` returns a validated object plus token counts and latency; invalid replies trigger up to 2 retries that include the validation error; identical requests replay from a disk cache.
+
+**Actual outcome:** 13 tests pass (validation, schema included in prompt, retry then success, failure after retries, JSON extraction from fences, cache replay, HTTP parsing and error wrapping), 1 live test skipped by design; ruff and mypy clean. Not yet verified: a real Ollama response, and the Compose `llm` profile (no Docker or Ollama installed).
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Provider SDK's native structured output (JSON schema mode) | Stronger guarantees on supported models | Not uniform across Ollama, Gemini and OpenAI; couples code to one vendor |
+| Instructor / LangChain | Less code | Extra dependency; hides the retry logic I want to explain and test |
+| Layered design (transport / cache / schema+retry) | Each layer testable and swappable | More code than a single function |
+
+**Why this path:** Putting schema injection, validation and retry in one provider-independent class keeps behavior identical across models, and splitting transport and cache out lets tests and evals use fakes and replays. Owning the retry loop is also good interview material.
+
+**Trade-offs / risks:** `response_format: json_object` plus a schema in the prompt is a weaker guarantee than native schema enforcement; retries cost extra tokens. The cache key covers model and messages only, so changing server-side parameters will not invalidate it.
+
+**Evidence:** `trip-hub/backend/tests/test_llm_provider.py`, `trip-hub/backend/app/providers/llm.py`. Test run: 13 passed, 1 skipped.
+
+**AI concepts demonstrated:** Structured output (forcing an LLM to answer in a machine-checkable schema); validation-and-retry loop (feeding the validation error back so the model can self-correct); response caching for reproducible evals; token and latency tracking for cost analysis.
+
+**Interview talking point:** "I treat LLM output as untrusted input: it's validated against a Pydantic schema, and on failure the exact error goes back to the model for a corrected answer, up to two retries."
+
+**Likely follow-up questions:**
+1. Why retry with the error message? - It gives the model concrete feedback, which usually fixes missing or mistyped fields cheaply.
+2. How do you keep tests deterministic? - Fake backend for unit tests and a disk cache that replays recorded responses for evals.
+3. What if the model never returns valid JSON? - After max retries it raises `LLMError`; callers can flag the source for manual review instead of crashing.
+
+**Next steps:** Task 4: the extract stage using this client; install Ollama or Docker and run the live smoke test (`RUN_LIVE=1`).
+
+---
+
+## [2026-11-27] Task 4: Extract stage
+
+**What was done:** Added `PlaceCandidate` / `ExtractionResult` schemas (`schemas/place.py`), the extraction prompt (`pipeline/prompts.py`), and `extract_places(source, llm)` (`pipeline/extract.py`). Added five fixture itineraries (bullets, prose, table, typos, mixed Japanese/English) and `tests/test_extract.py`.
+
+**Why (problem / goal):** Stage 1 of the pipeline: turn one messy itinerary into structured places so later stages can geocode and merge them.
+
+**Expected output:** For each source, a list of places with name (typos fixed), verbatim mention, city, country, day, notes and a 0-1 confidence; generic words like "lunch" are excluded; empty input returns an empty list without calling the model.
+
+**Actual outcome:** 21 backend tests pass (8 new): each of 5 fixtures produces the expected place names, empty input skips the LLM, out-of-range confidence triggers a retry, persistent bad output raises `LLMError`. Important limit: the fixture replies are hand-written simulations of a model, not recorded model output, so these tests prove the pipeline logic, not extraction quality. Real quality: Not yet verified; it is measured in Task 7.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Regex/rule-based parsing | Fast, free, deterministic | Breaks on prose, tables and multilingual text |
+| One LLM call per source (chosen) | Handles any format; provenance per source | One call per source costs time and tokens |
+| One call for all sources at once | Fewer calls; model sees all context | Loses per-source provenance; long prompts hurt small local models |
+
+**Why this path:** The task is exactly where LLMs beat rules (varied formats, typos, mixed languages). Per-source calls keep provenance, which the merge stage needs to detect conflicts, and keep prompts short for a small local model. A `mention` snippet and `confidence` are kept so downstream stages can audit and flag doubtful places.
+
+**Trade-offs / risks:** Normalization (typo fixing) currently happens inside the extraction prompt, which a small model may do inconsistently. The model may hallucinate places or miss some; the eval will measure precision and recall.
+
+**Evidence:** `trip-hub/backend/tests/test_extract.py`, `tests/fixtures/extract/*.json`, `app/pipeline/prompts.py`.
+
+**AI concepts demonstrated:** Prompt engineering with explicit rules and negative examples ("not generic words like lunch"); structured extraction; confidence scores for downstream triage; provenance tracking.
+
+**Interview talking point:** "Each source is extracted separately with a verbatim mention and a confidence score, so the merge stage can trace and audit every place instead of trusting a blended list."
+
+**Likely follow-up questions:**
+1. How do you know extraction is accurate? - Task 7 builds a labeled eval set and reports precision, recall and F1; the current fixtures only test the logic.
+2. Why not fine-tune? - Prompting plus validation is cheaper and enough to start; fine-tuning would be considered if the eval shows consistent errors.
+3. How do you handle hallucinated places? - Geocoding must find them, low confidence is flagged, and users review flagged items.
+
+**Next steps:** Task 5: geocode stage with cache and ambiguity flags.

@@ -20,7 +20,7 @@ Build a trip-planning hub that turns messy, pasted itineraries (several sources,
 ## Assumptions (please correct)
 
 1. Web app: Python FastAPI backend, React (Vite + TypeScript) frontend, PostgreSQL, all in Docker Compose.
-2. LLM provider: GitHub Models (`https://models.github.ai/inference`, OpenAI-compatible, GitHub token with `models:read` via env var), behind a thin provider interface so other providers can be swapped in. Structured output via JSON schema / Pydantic.
+2. LLM provider: any OpenAI-compatible chat endpoint behind a thin provider interface. Default is a local Ollama (free, no key, runs in Docker Compose under the `llm` profile). Hosted providers (Gemini, OpenAI, Azure) work by changing `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. GitHub Models was retired on 2026-07-30, so it is not used. Structured output is requested as a JSON object, validated against the Pydantic schema, and retried with the validation error on failure.
 3. Geocoding: Nominatim (OpenStreetMap), about 1 req/s with a User-Agent header, results cached in the DB; provider interface allows Google Places later.
 4. Routing: OpenRouteService (free key) for driving/walking/cycling; public transit is best-effort and may be LLM-summarized from route data, flagged as approximate.
 5. Map: Leaflet + OpenStreetMap tiles (no paid key).
@@ -166,7 +166,6 @@ Conventions: snake_case Python, PascalCase React components, no business logic i
 
 ## Open Questions
 
-Resolved: LLM is GitHub Models; services are Nominatim and OpenRouteService; eval targets accepted; project lives in `trip-hub/` in this repo.
+Resolved: LLM is a local Ollama behind an OpenAI-compatible interface (GitHub Models is retired); services are Nominatim and OpenRouteService; eval targets accepted; project lives in `trip-hub/` in this repo; Python backend + React frontend confirmed.
 
-1. Confirm Python backend + React frontend (recommended) versus all-TypeScript.
-2. Which GitHub Models model should be the default (e.g. a GPT-4.1-class model), and are its free rate limits enough for evals? Fixtures mitigate this.
+1. Which Ollama model gives acceptable extraction quality on your hardware? Default `qwen2.5:7b-instruct`; decide from the Task 7 baseline eval.

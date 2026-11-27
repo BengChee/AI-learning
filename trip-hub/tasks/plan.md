@@ -26,7 +26,7 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 ### Checkpoint: Foundation
 
 ### Phase 2: AI pipeline (centerpiece)
-- Task 3: Provider interfaces and GitHub Models LLM client
+- Task 3: Provider interfaces and OpenAI-compatible LLM client (Ollama default)
 - Task 4: Extract stage with structured output
 - Task 5: Geocode stage with cache and ambiguity flags
 - Task 6: Merge and dedupe stage
@@ -53,9 +53,9 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| GitHub Models rate limits slow evals | Med | Fixtures by default; small eval set; cache LLM calls by prompt hash |
+| Local model too slow or weak at JSON | Med | Schema validation + retry-with-feedback; cache LLM calls by prompt hash; fixtures by default; model is config, hosted providers swappable |
 | Nominatim rate limit and ambiguity | Med | DB cache, 1 req/s limiter, flag multi-candidate results instead of guessing |
-| Chosen model not in GitHub Models catalog | Med | Provider interface; model name is config; verify catalog in Task 3 |
+| Default Ollama model unsuitable | Med | Provider interface; model name is config; compare models in the Task 7 eval |
 | Transit data unavailable | Low | Labeled best-effort in v1 (deferred in spec) |
 | React learning curve slows UI tasks | Med | Small components, one concept per task, "why" notes |
 | Eval targets (F1 ≥ 0.85) not reached | Med | Iterate prompts and merge heuristics; report honest numbers and error analysis |
@@ -63,4 +63,4 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 
 ## Open Questions
 
-- Default GitHub Models model: decide in Task 3 after listing the catalog with the user's token.
+- Default Ollama model (`qwen2.5:7b-instruct`): confirm from the Task 7 baseline eval on your hardware.

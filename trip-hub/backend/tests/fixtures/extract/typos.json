@@ -1,0 +1,12 @@
+{
+  "description": "Typos and missing diacritics; reply fixes spelling. Hand-written to simulate a model, not recorded.",
+  "source": "day 1 - sagrda familia then park guel\nday 2 - casa batllo, la boqueria markt, barcelonata beach",
+  "reply": {"places": [
+    {"name": "Sagrada Familia", "mention": "sagrda familia", "city": "Barcelona", "country": "Spain", "day": 1, "notes": null, "confidence": 0.9},
+    {"name": "Park Güell", "mention": "park guel", "city": "Barcelona", "country": "Spain", "day": 1, "notes": null, "confidence": 0.85},
+    {"name": "Casa Batlló", "mention": "casa batllo", "city": "Barcelona", "country": "Spain", "day": 2, "notes": null, "confidence": 0.9},
+    {"name": "La Boqueria Market", "mention": "la boqueria markt", "city": "Barcelona", "country": "Spain", "day": 2, "notes": null, "confidence": 0.85},
+    {"name": "Barceloneta Beach", "mention": "barcelonata beach", "city": "Barcelona", "country": "Spain", "day": 2, "notes": null, "confidence": 0.7}
+  ]},
+  "expected_names": ["Sagrada Familia", "Park Güell", "Casa Batlló", "La Boqueria Market", "Barceloneta Beach"]
+}

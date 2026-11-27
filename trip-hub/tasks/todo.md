@@ -27,16 +27,16 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ## Phase 2: AI pipeline
 
-- [ ] **Task 3: Provider interfaces and GitHub Models LLM client** (M)
+- [x] **Task 3: Provider interfaces and OpenAI-compatible LLM client (Ollama default)** (M)  _(unit-verified; live Ollama call pending install)_
   - Acceptance:
-    - `LLMProvider.structured(prompt, input, schema)` returns validated Pydantic objects, retrying with validation errors fed back (max 2).
-    - GitHub Models client configured via env (`GITHUB_TOKEN`, `LLM_MODEL`); responses cached by prompt hash; usage and latency recorded.
-    - A fake provider for tests; model catalog listed and default model chosen (resolves open question).
-  - Verify: unit tests with fake and recorded responses; opt-in live smoke test.
+    - `LLMProvider.structured(system, user, schema)` returns validated Pydantic objects, retrying with validation errors fed back (max 2).
+    - OpenAI-compatible client configured via env (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`); responses cached by prompt hash; usage and latency recorded.
+    - A fake provider for tests. (GitHub Models was retired; Ollama is the default.)
+  - Verify: unit tests with fake backend and mock HTTP transport; opt-in live smoke test (`RUN_LIVE=1`).
   - Dependencies: 1
-  - Files: `providers/llm.py`, `providers/github_models.py`, `providers/fakes.py`, `tests/test_llm_provider.py`
+  - Files: `providers/llm.py`, `providers/openai_compat.py`, `providers/fakes.py`, `providers/factory.py`, `tests/test_llm_provider.py`, `tests/test_llm_live.py`
 
-- [ ] **Task 4: Extract stage** (M)
+- [x] **Task 4: Extract stage** (M)  _(logic verified with simulated replies; real-model quality measured in Task 7)_
   - Acceptance:
     - `extract_places(source)` returns `PlaceCandidate` list with confidence; handles bullet lists, prose, tables and typos on the fixture samples.
     - Invalid LLM output triggers retry, then a clear error.

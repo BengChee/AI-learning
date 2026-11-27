@@ -1,0 +1,12 @@
+{
+  "description": "Prose paragraph with narrative filler. Reply is hand-written to simulate a model, not recorded.",
+  "source": "We landed at Kansai airport and took the train straight to Kyoto. After dropping our bags we wandered through Gion in the evening, then on the second day we hiked up to Fushimi Inari before lunch and spent the afternoon at Kinkaku-ji. Free time in the evening for ramen!",
+  "reply": {"places": [
+    {"name": "Kansai International Airport", "mention": "Kansai airport", "city": "Osaka", "country": "Japan", "day": 1, "notes": null, "confidence": 0.9},
+    {"name": "Kyoto", "mention": "train straight to Kyoto", "city": "Kyoto", "country": "Japan", "day": 1, "notes": null, "confidence": 0.6},
+    {"name": "Gion", "mention": "wandered through Gion", "city": "Kyoto", "country": "Japan", "day": 1, "notes": "evening", "confidence": 0.95},
+    {"name": "Fushimi Inari Shrine", "mention": "Fushimi Inari", "city": "Kyoto", "country": "Japan", "day": 2, "notes": "before lunch", "confidence": 0.95},
+    {"name": "Kinkaku-ji", "mention": "Kinkaku-ji", "city": "Kyoto", "country": "Japan", "day": 2, "notes": "afternoon", "confidence": 0.97}
+  ]},
+  "expected_names": ["Kansai International Airport", "Kyoto", "Gion", "Fushimi Inari Shrine", "Kinkaku-ji"]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Bullet list with day headers. Reply is hand-written to simulate a model, not recorded.",
+  "source": "Tokyo 3 days\nDay 1\n- Senso-ji Temple, Asakusa (go early)\n- Tokyo Skytree\nDay 2\n- Meiji Shrine\n- Shibuya Crossing\n",
+  "reply": {"places": [
+    {"name": "Senso-ji Temple", "mention": "Senso-ji Temple, Asakusa", "city": "Tokyo", "country": "Japan", "day": 1, "notes": "go early", "confidence": 0.98},
+    {"name": "Tokyo Skytree", "mention": "Tokyo Skytree", "city": "Tokyo", "country": "Japan", "day": 1, "notes": null, "confidence": 0.98},
+    {"name": "Meiji Shrine", "mention": "Meiji Shrine", "city": "Tokyo", "country": "Japan", "day": 2, "notes": null, "confidence": 0.98},
+    {"name": "Shibuya Crossing", "mention": "Shibuya Crossing", "city": "Tokyo", "country": "Japan", "day": 2, "notes": null, "confidence": 0.95}
+  ]},
+  "expected_names": ["Senso-ji Temple", "Tokyo Skytree", "Meiji Shrine", "Shibuya Crossing"]
+}

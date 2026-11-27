@@ -1,0 +1,12 @@
+{
+  "description": "Mixed Japanese and English. Reply is hand-written to simulate a model, not recorded.",
+  "source": "1日目: 伏見稲荷大社 → 錦市場でランチ\n2日目: 嵐山 (Bamboo Grove) と 天龍寺\nHotel: Hotel Granvia Kyoto (京都駅)",
+  "reply": {"places": [
+    {"name": "Fushimi Inari Taisha", "mention": "伏見稲荷大社", "city": "Kyoto", "country": "Japan", "day": 1, "notes": null, "confidence": 0.95},
+    {"name": "Nishiki Market", "mention": "錦市場", "city": "Kyoto", "country": "Japan", "day": 1, "notes": "lunch", "confidence": 0.95},
+    {"name": "Arashiyama Bamboo Grove", "mention": "嵐山 (Bamboo Grove)", "city": "Kyoto", "country": "Japan", "day": 2, "notes": null, "confidence": 0.95},
+    {"name": "Tenryu-ji", "mention": "天龍寺", "city": "Kyoto", "country": "Japan", "day": 2, "notes": null, "confidence": 0.95},
+    {"name": "Hotel Granvia Kyoto", "mention": "Hotel Granvia Kyoto (京都駅)", "city": "Kyoto", "country": "Japan", "day": null, "notes": "hotel at Kyoto Station", "confidence": 0.95}
+  ]},
+  "expected_names": ["Fushimi Inari Taisha", "Nishiki Market", "Arashiyama Bamboo Grove", "Tenryu-ji", "Hotel Granvia Kyoto"]
+}

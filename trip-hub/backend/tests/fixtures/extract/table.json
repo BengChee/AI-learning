@@ -1,0 +1,10 @@
+{
+  "description": "Markdown table with times and tickets. Reply is hand-written to simulate a model, not recorded.",
+  "source": "| Day | Time | Place | Note |\n|---|---|---|---|\n| 1 | 09:00 | Louvre Museum | pre-book ticket |\n| 1 | 14:00 | Eiffel Tower | summit at 6pm |\n| 2 | 10:00 | Montmartre | |\n| 2 | 13:00 | lunch | |\n",
+  "reply": {"places": [
+    {"name": "Louvre Museum", "mention": "Louvre Museum", "city": "Paris", "country": "France", "day": 1, "notes": "09:00, pre-book ticket", "confidence": 0.99},
+    {"name": "Eiffel Tower", "mention": "Eiffel Tower", "city": "Paris", "country": "France", "day": 1, "notes": "14:00, summit at 6pm", "confidence": 0.99},
+    {"name": "Montmartre", "mention": "Montmartre", "city": "Paris", "country": "France", "day": 2, "notes": "10:00", "confidence": 0.95}
+  ]},
+  "expected_names": ["Louvre Museum", "Eiffel Tower", "Montmartre"]
+}
