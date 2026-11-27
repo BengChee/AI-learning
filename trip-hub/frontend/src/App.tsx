@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import Import from './pages/Import'
+import TripPage from './pages/Trip'
 import Trips from './pages/Trips'
 import type { Trip } from './api/trips'
 
@@ -26,7 +26,7 @@ function App() {
       <h1>Trip Hub</h1>
       <p>API status: {status}</p>
       <Trips onSelect={setSelected} />
-      {selected && <Import key={selected.id} trip={selected} />}
+      {selected && <TripPage key={selected.id} trip={selected} />}
     </main>
   )
 }

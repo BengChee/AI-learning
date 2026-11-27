@@ -12,6 +12,7 @@
 | 2026-11-27 | Task 6: Merge and dedupe | Rules decide clear cases; LLM adjudicates only borderline pairs |
 | 2026-11-27 | Task 7: Eval harness (partial) | Gold dataset + metrics + oracle plumbing check; live baseline pending |
 | 2026-11-27 | Task 8: Import flow API and review UI | Pipeline behind one endpoint; ambiguity resolved by the user; every run recorded |
+| 2026-11-27 | Task 9: Map view | react-leaflet CircleMarkers coloured by day; flagged places get a bigger dashed black ring |
 
 ---
 
@@ -338,3 +339,26 @@
 3. Why JSON columns? - Fast to build for audit data; promote to tables if we need to query them.
 
 **Next steps:** Task 9: Leaflet map view. The Pipeline checkpoint still needs the live baseline.
+
+## [2026-11-27] Task 9: Map view
+
+**What was done:** Added Leaflet via react-leaflet. New `TripMap` component draws saved places as circle markers coloured by day (grey if no day), with popups (name, day, review/conflict notes, source ids). Flagged places (`needs_review`/`not_found` or a day conflict) get a larger marker with a thick dashed black ring. Places without coordinates are skipped with a count message. New `Trip` page composes the map and the Import page; `Import` reports its place list through an optional `onPlacesChange` prop so the map stays in sync. `App` renders `Trip`.
+
+**Why (problem / goal):** Users need to see the merged places spatially and spot the ones that need attention.
+
+**Expected output:** Map auto-fits to the markers; colours differ per day; flagged markers are visibly distinct.
+
+**Actual outcome:** Vitest: 10 tests pass (2 new for marker count, unlocated message, colour and flagged stroke); lint and build clean. Manual browser check and live OSM tiles: Not yet verified.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Default Leaflet image markers | Familiar look | Icon assets break under bundlers; colour per day needs custom icons |
+| CircleMarker (chosen) | No image assets, easy colour/stroke styling | Less pin-like |
+| Lift places state into Trip page | Single source of truth | Larger refactor of Import and its tests |
+
+**Why this path:** CircleMarkers avoid asset issues and make colour and flagging a style prop. A callback prop was the smallest change to keep the map in sync.
+
+**Trade-offs / risks:** Only 7 day colours (cycle after); colour is not the only flag signal (size, dash) but accessibility is not audited. Tiles need network.
+
+**Evidence:** `frontend/src/components/TripMap.tsx`, `TripMap.test.tsx`, `pages/Trip.tsx`.

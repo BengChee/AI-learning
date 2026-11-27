@@ -10,8 +10,19 @@ import {
 import type { Trip } from '../api/trips'
 import PlaceList from '../components/PlaceList'
 
-export default function Import({ trip }: { trip: Trip }) {
+export default function Import({
+  trip,
+  onPlacesChange,
+}: {
+  trip: Trip
+  onPlacesChange?: (places: Place[]) => void
+}) {
   const [places, setPlaces] = useState<Place[]>([])
+
+  // Tell the parent (the map) whenever our list changes.
+  useEffect(() => {
+    onPlacesChange?.(places)
+  }, [places, onPlacesChange])
   // An array of strings: one text box per pasted source. Controlled inputs, as in Trips.
   const [sources, setSources] = useState<string[]>([''])
   const [run, setRun] = useState<ImportRun | null>(null)

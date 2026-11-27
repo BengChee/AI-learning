@@ -83,7 +83,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 6, 2
   - Files: `api/imports.py`, `models/place.py`, `frontend/src/pages/Import.tsx`, `frontend/src/components/PlaceList.tsx`
 
-- [ ] **Task 9: Map view** (S)
+- [x] **Task 9: Map view** (S)  _(render-tested in jsdom; manual browser check pending)_
   - Acceptance: Leaflet map shows saved places with day-coloured markers and detail popups; flagged places are visually distinct.
   - Verify: Vitest render test; manual check on seed trip.
   - Dependencies: 8
@@ -134,3 +134,4 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.
+
