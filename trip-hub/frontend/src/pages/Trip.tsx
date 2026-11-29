@@ -27,7 +27,7 @@ export default function Trip({ trip }: { trip: TripType }) {
       })
       .catch(() => {
         setLegs([])
-        setLegsError('Could not load transport options (is ORS_API_KEY set?)')
+        setLegsError('Could not load transport options')
       })
   }, [trip.id, places, canRoute])
 

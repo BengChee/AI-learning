@@ -434,3 +434,13 @@
 **Trade-offs / risks:** Only 8 currencies in the rates file. Floating-point money (rounded to 2 dp at output; a Decimal column would be more correct). "By day" groups by calendar date, not trip day number. The Expenses section does not refresh when a booking is added in the Bookings section until it reloads.
 
 **Evidence:** `backend/tests/test_expenses.py`, `frontend/src/pages/Expenses.test.tsx`.
+
+## [2026-11-29] Transport: keyless routing fallback
+
+**What was done:** The user could not reach openrouteservice.org, so routing no longer needs an ORS key. `providers/osrm.py` adds `OSRMRouter` (public demo server, driving only), `EstimatingRouter` (walk and cycle derived from the driving distance at 5 and 15 km/h, marked approximate), `StraightLineRouter` (haversine times 1.3 at fixed speeds, offline) and `FallbackRouter`. `deps.get_router` uses ORS if `ORS_API_KEY` is set, otherwise OSRM, and falls back to straight-line on any routing error. `RouteResult`/`TransportOption` carry an `approximate` flag shown in the UI.
+
+**Why (problem / goal):** Transport legs should work without a key the user cannot get.
+
+**Actual outcome:** I fetched the OSRM demo server directly for one Paris route: `foot` and `bike` returned the same 5179 m driving result as `driving`, so it only serves driving; hence the estimates. Backend 99 passed, 1 skipped; ruff and mypy clean; frontend 17 tests, lint and build clean. A live call from the app itself: Not yet verified.
+
+**Trade-offs / risks:** The OSRM demo server is for light use only and has no uptime guarantee. Walking and cycling times ignore terrain and foot paths. The route cache stores OSRM driving results under the same key as ORS ones.

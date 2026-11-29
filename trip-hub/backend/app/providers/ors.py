@@ -16,6 +16,7 @@ class RoutingError(Exception):
 class RouteResult(BaseModel):
     distance_m: float
     duration_s: float
+    approximate: bool = False
 
 
 class Router(Protocol):

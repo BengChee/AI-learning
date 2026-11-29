@@ -85,6 +85,7 @@ async def build_leg(
                 distance_m=round(result.distance_m),
                 duration_s=round(result.duration_s),
                 cost_usd=cost,
+                approximate=result.approximate,
             )
         )
     drive = next((o for o in options if o.mode == "drive"), None)

@@ -114,7 +114,14 @@ def test_legs_endpoint_orders_by_day_caches_and_skips_unlocated(client: TestClie
     assert fake.calls == 3
 
 
-def test_legs_endpoint_reports_missing_key_as_502(client: TestClient) -> None:
+def test_legs_endpoint_reports_routing_failure_as_502(client: TestClient) -> None:
+    class FailingRouter:
+        async def route(
+            self, profile: Profile, origin: tuple[float, float], dest: tuple[float, float]
+        ) -> RouteResult | None:
+            raise RoutingError("boom")
+
+    app.dependency_overrides[get_router] = lambda: FailingRouter()
     trip_id = client.post("/trips", json={"name": "T", "home_currency": "USD"}).json()["id"]
     session = next(app.dependency_overrides[get_db]())
     session.add_all(
