@@ -89,7 +89,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 8
   - Files: `frontend/src/components/TripMap.tsx`, `frontend/src/pages/Trip.tsx`
 
-- [x] **Task 10: Transport recommendations** (M)  _(unit-tested with recorded/fake responses; live ORS call pending a key)_
+- [x] **Task 10: Transport recommendations** (M)  _(unit-tested with recorded/fake responses; live OSRM call not yet verified; ORS key optional)_
   - Acceptance:
     - OpenRouteService client (driving/walking/cycling) with cache.
     - For consecutive stops: options with distance, duration and estimated cost; one recommended with a short rationale; transit marked approximate.
