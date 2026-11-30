@@ -29,6 +29,7 @@
 | 2026-12-01 | Pivot: Preserve intercity geocoding | Recorded replay caught an overstrict distance guard; consistent neighbour country preserves legitimate stops |
 | 2026-12-01 | Task 14a: Recorded regression gate | Replay actual captured responses without network fallback; require original targets and no baseline drop |
 | 2026-12-01 | Pivot: Slow local inference timeout | Keep the 120-second default; allow an explicit finite timeout for slower installed models |
+| 2026-12-01 | Task 14b: Browser smoke and demo | Real React/API flow with isolated synthetic providers; production preview avoids the existing Vite dev lock |
 
 ---
 
@@ -1001,3 +1002,57 @@ instead of changing the test or blaming extraction quality."
    quality can still fail, and failures remain visible.
 
 **Next steps:** Finish the real-provider walkthrough and document its outcome.
+
+---
+
+## [2026-12-01] Task 14b: Browser smoke and demo
+
+**What was done:** Added a Playwright smoke test using installed Chrome, disposable
+browser state, an in-memory FastAPI fixture and production UI preview. Persisted
+a 9.8-second, 1440x1000 WebM walkthrough with live OSM tiles and explicitly
+synthetic model/geocoder/router outputs.
+
+**Why (problem / goal):** Make the showcase reproducible and verify interactions
+that separate component tests cannot prove.
+
+**Expected output:** Inspect the EUR 690 sample; create a fresh trip; import three
+sources into five stops; rank 24 orders; switch transport; add/edit bookings and
+expenses; inspect history; render without overflow at four viewport widths.
+
+**Actual outcome:** The browser flow passed, including recording. Widths
+320/768/1024/1440 showed no horizontal overflow or console warnings/errors.
+Desktop/mobile screenshots were inspected. Video playback metadata was verified
+in real Chrome. All 34 frontend tests, lint, build and dependency audit passed.
+
+**Alternatives considered:** Reuse the user's live database (unsafe); mock every
+HTTP request (misses API integration); isolated real API with fake providers
+(chosen).
+
+**Why this path:** Browser evidence should be repeatable without paid models,
+network routing or changes to existing trips. Fixtures clearly identify themselves.
+
+**Trade-offs / risks:** This does not establish real-model quality or complete
+accessibility compliance. It tests a new trip because repeated imports append.
+Default map tiles are fixtures; the demo explicitly enabled live tiles.
+
+**Evidence:** `frontend/e2e/trip-flow.spec.ts`, `frontend/playwright.config.ts`,
+`backend/tests/browser_app.py`, `docs/demo.webm`.
+
+**Failures and pivots:** A second Vite dev server encountered the project command
+lock; production preview avoided the conflict without bypassing the lock.
+Recording required FFmpeg; the user approved a session-local download. That build
+lacked the null output muxer, so actual Chrome playback replaced that decoder
+probe. Temporary API/preview servers stopped after the test; no user profile was used.
+
+**AI concepts demonstrated:** Separate deterministic product-flow evidence from
+real-provider evaluation instead of presenting mocked output as model accuracy.
+
+**Interview talking point:** "The short demo is executable evidence of the UI/API
+workflow, and its synthetic boundaries are explicit."
+
+**Likely follow-up questions:**
+1. Does it install Chrome or a model? - No; existing Chrome is required.
+2. Are approximate routes disguised as live routing? - No; the UI labels estimates.
+
+**Next steps:** Publish quickstart and architecture documentation with verification
+limits, then run hosted checks when remote publication is authorized.
