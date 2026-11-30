@@ -30,6 +30,7 @@
 | 2026-12-01 | Task 14a: Recorded regression gate | Replay actual captured responses without network fallback; require original targets and no baseline drop |
 | 2026-12-01 | Pivot: Slow local inference timeout | Keep the 120-second default; allow an explicit finite timeout for slower installed models |
 | 2026-12-01 | Task 14b: Browser smoke and demo | Real React/API flow with isolated synthetic providers; production preview avoids the existing Vite dev lock |
+| 2026-12-01 | Task 14c: CI and container checks | Pinned read-only Actions, offline quality gates and a separate fresh Compose/PostgreSQL smoke |
 
 ---
 
@@ -1056,3 +1057,52 @@ workflow, and its synthetic boundaries are explicit."
 
 **Next steps:** Publish quickstart and architecture documentation with verification
 limits, then run hosted checks when remote publication is authorized.
+
+---
+
+## [2026-12-01] Task 14c: CI and container checks
+
+**What was done:** Added repository-root GitHub Actions for backend lint/format/
+types/tests, recorded eval, frontend lint/tests/build/audit/browser flow, a fresh
+Compose/PostgreSQL seed/cascade check and full-history Gitleaks. Hardened image
+contexts against copying local secrets/data, added API readiness and loopback
+bindings, included eval files in the API image and aligned Node with the frontend.
+
+**Why (problem / goal):** Make the verified commands repeatable for future changes
+and expose platform-specific gaps instead of equating SQLite with PostgreSQL.
+
+**Expected output:** PRs and master pushes run independent quality gates without
+model downloads or live-provider calls. The Compose job owns its disposable volumes.
+
+**Actual outcome:** Actionlint accepted the workflow; local backend/frontend
+gates and replay passed. Npm audit reported zero vulnerabilities. Full-history and
+staged-change Gitleaks scans found no leaks. Hosted execution, Docker/Postgres and
+branch protection are not yet verified/configured.
+
+**Alternatives considered:** Only native unit tests (misses container/migration
+differences); install Docker on this machine (user declined); provide an isolated
+CI check and retain the local verification gap (chosen).
+
+**Why this path:** Read-only tokens, pinned action commits and opt-in external
+tests keep default checks deterministic and suitable for untrusted PRs.
+
+**Trade-offs / risks:** Writing YAML does not prove CI green or enforce branch
+protection. Container dependency resolution still needs its first hosted run.
+The Compose smoke must only run on a fresh development stack, not user data.
+
+**Evidence:** `.github/workflows/trip-hub-ci.yml`,
+`backend/tests/test_compose_smoke.py`, Dockerfiles, `.dockerignore` files.
+Actionlint and Gitleaks were checksum-verified session-local tools, not system installs.
+
+**AI concepts demonstrated:** Continuous regression evaluation complements normal
+software checks; model-quality evidence is a separate gate.
+
+**Interview talking point:** "I automated the checks I could reproduce, and added
+a real PostgreSQL gate rather than claiming SQLite tests prove database parity."
+
+**Likely follow-up questions:**
+1. Is merge protection enabled? - Not by a workflow file; it requires repository settings.
+2. Does CI call a model? - No; captured replay is the default quality evidence.
+
+**Next steps:** Run the workflow after authorized publication and review the
+container evidence before closing the release checkpoint.

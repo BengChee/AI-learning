@@ -8,6 +8,7 @@ COPY app ./app
 COPY alembic ./alembic
 RUN pip install --no-cache-dir -e ".[dev]"
 COPY tests ./tests
+COPY evals ./evals
 
 EXPOSE 8000
 CMD ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

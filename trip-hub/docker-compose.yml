@@ -20,9 +20,15 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://triphub:triphub@db:5432/triphub
-      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_BASE_URL: ${COMPOSE_LLM_BASE_URL:-http://ollama:11434/v1}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
     volumes:
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
@@ -35,7 +41,7 @@ services:
     image: ollama/ollama:latest
     profiles: ["llm"]
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama:/root/.ollama
     healthcheck:
@@ -59,11 +65,12 @@ services:
     environment:
       VITE_API_URL: http://localhost:8000
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend/src:/app/src
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:
