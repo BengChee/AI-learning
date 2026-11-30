@@ -15,17 +15,28 @@ class OpenAICompatBackend:
         api_key: str = "",
         client: httpx.AsyncClient | None = None,
         timeout: float = 120.0,
+        image_data_url: str | None = None,
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
         self.model = model
         self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = client
         self._timeout = timeout
+        self._image_data_url = image_data_url
 
     async def complete(self, messages: Messages) -> Completion:
+        wire_messages: list[dict[str, object]] = [dict(message) for message in messages]
+        if self._image_data_url:
+            for message in wire_messages:
+                if message["role"] == "user":
+                    message["content"] = [
+                        {"type": "text", "text": message["content"]},
+                        {"type": "image_url", "image_url": {"url": self._image_data_url}},
+                    ]
+                    break
         payload = {
             "model": self.model,
-            "messages": messages,
+            "messages": wire_messages,
             "temperature": 0,
             "response_format": {"type": "json_object"},
         }
@@ -39,7 +50,9 @@ class OpenAICompatBackend:
             response.raise_for_status()
             data = response.json()
             text = data["choices"][0]["message"]["content"]
-        except (httpx.HTTPError, KeyError, IndexError, ValueError) as err:
+            if not isinstance(text, str):
+                raise TypeError("provider returned no text content")
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as err:
             raise LLMError(f"LLM request to {self._url} failed: {err}") from err
 
         token_usage = data.get("usage") or {}

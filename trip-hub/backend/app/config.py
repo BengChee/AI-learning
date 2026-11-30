@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     # Any OpenAI-compatible server. Default targets a local Ollama.
     llm_base_url: str = "http://localhost:11434/v1"
     llm_model: str = "qwen2.5:7b-instruct"
+    llm_vision_model: str = ""
     llm_api_key: str = ""
     llm_cache_dir: str = ".cache/llm"
     llm_input_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)

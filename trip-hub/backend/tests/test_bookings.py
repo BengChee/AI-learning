@@ -5,11 +5,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from pypdf import PdfWriter
 
-from app.deps import get_llm
+from app.deps import get_llm, get_vision_factory
 from app.main import app
-from app.pipeline.bookings import extract_booking
+from app.pipeline import bookings as booking_pipeline
+from app.pipeline.bookings import UnreadableDocument, extract_booking, normalize_booking_image
 from app.providers.fakes import FakeBackend
 from app.providers.llm import StructuredLLM
 
@@ -141,7 +143,65 @@ def test_image_upload_is_rejected_clearly(client: TestClient) -> None:
     response = client.post(
         f"/trips/{trip_id}/bookings/upload", files={"file": ("a.png", b"\x89PNG", "image/png")}
     )
-    assert response.status_code == 415
+    assert response.status_code == 422
+    assert backend.requests == []
+
+
+def image_bytes(format: str = "PNG") -> bytes:
+    output = io.BytesIO()
+    Image.new("RGB", (20, 20), "white").save(output, format=format)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("format", "mime"), [("PNG", "image/png"), ("JPEG", "image/jpeg"), ("WEBP", "image/webp")]
+)
+def test_image_upload_uses_vision_not_text_and_saves_booking(
+    client: TestClient,
+    format: str,
+    mime: str,
+) -> None:
+    trip_id = new_trip(client)
+    text_backend = use_llm(None)
+    seen: list[tuple[bytes, str]] = []
+
+    def factory(data: bytes, kind: str) -> StructuredLLM:
+        seen.append((data, kind))
+        return StructuredLLM(FakeBackend([json.dumps(SAMPLES[0]["reply"])]))
+
+    app.dependency_overrides[get_vision_factory] = lambda: factory
+    response = client.post(
+        f"/trips/{trip_id}/bookings/upload",
+        files={"file": ("confirmation", image_bytes(format), mime)},
+    )
+    assert response.status_code == 201
+    assert response.json()["confirmation_code"] == "XK92LP"
+    assert len(seen) == 1 and seen[0][1] == "image/png"
+    assert text_backend.requests == []
+
+
+def test_valid_image_without_vision_configuration_has_actionable_error(client: TestClient) -> None:
+    trip_id = new_trip(client)
+    response = client.post(
+        f"/trips/{trip_id}/bookings/upload",
+        files={"file": ("a.png", image_bytes(), "image/png")},
+    )
+    assert response.status_code == 503
+    assert "LLM_VISION_MODEL" in response.json()["detail"]
+
+
+def test_image_limits_and_type_mismatch_do_not_call_provider(client: TestClient) -> None:
+    trip_id = new_trip(client)
+    backend = use_llm(None)
+    for data, kind, expected in [
+        (b"x" * 5_000_001, "image/png", 413),
+        (image_bytes(), "image/jpeg", 422),
+        (b"<svg></svg>", "image/svg+xml", 415),
+    ]:
+        response = client.post(
+            f"/trips/{trip_id}/bookings/upload", files={"file": ("a", data, kind)}
+        )
+        assert response.status_code == expected
     assert backend.requests == []
 
 
@@ -167,3 +227,19 @@ def test_llm_failure_is_502_and_unknown_trip_404(client: TestClient) -> None:
     )
     assert client.post(f"/trips/{trip_id}/bookings", json={"text": "x"}).status_code == 502
     assert client.post("/trips/999/bookings", json={"text": "x"}).status_code == 404
+
+
+def test_image_normalization_strips_metadata_and_checks_pixel_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    image = Image.new("RGB", (20, 20))
+    metadata = Image.Exif()
+    metadata[270] = "Private metadata must not reach the model"
+    output = io.BytesIO()
+    image.save(output, format="JPEG", exif=metadata)
+    normalized = normalize_booking_image(output.getvalue(), "image/jpeg")
+    with Image.open(io.BytesIO(normalized)) as clean:
+        assert not clean.getexif()
+    monkeypatch.setattr(booking_pipeline, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(UnreadableDocument, match="20 megapixels"):
+        normalize_booking_image(output.getvalue(), "image/jpeg")

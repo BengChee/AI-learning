@@ -1,14 +1,24 @@
+import logging
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.db import DEFAULT_USER_ID, get_db
-from app.deps import get_llm
+from app.deps import get_llm, get_vision_factory
 from app.models.booking import Booking
 from app.models.trip import Trip
-from app.pipeline.bookings import UnreadableDocument, extract_booking, text_from_pdf
+from app.pipeline.bookings import (
+    IMAGE_TYPES,
+    UnreadableDocument,
+    extract_booking,
+    normalize_booking_image,
+    text_from_pdf,
+)
+from app.providers.factory import VisionNotConfigured
 from app.providers.llm import LLMError, LLMProvider
 from app.schemas.booking import BookingIn, BookingRead, BookingUpdate
 
@@ -16,6 +26,7 @@ router = APIRouter(prefix="/trips/{trip_id}/bookings", tags=["bookings"])
 
 DbSession = Annotated[Session, Depends(get_db)]
 Llm = Annotated[LLMProvider, Depends(get_llm)]
+VisionFactory = Annotated[Callable[[bytes, str], LLMProvider], Depends(get_vision_factory)]
 MAX_UPLOAD_BYTES = 5_000_000
 MAX_TEXT_CHARS = 50_000
 
@@ -37,7 +48,11 @@ async def _parse_and_save(db: Session, trip_id: int, text: str, llm: LLMProvider
     try:
         result = await extract_booking(text, llm)
     except LLMError as err:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Could not parse booking: {err}") from err
+        logging.getLogger(__name__).warning("Booking parsing failed (%s)", type(err).__name__)
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            "Could not parse booking. Check the configured model and try again.",
+        ) from err
     data = result.value.model_dump()
     if data["currency"]:
         data["currency"] = data["currency"].upper()[:3]
@@ -54,7 +69,13 @@ async def create_from_text(trip_id: int, payload: BookingIn, db: DbSession, llm:
 
 
 @router.post("/upload", response_model=BookingRead, status_code=status.HTTP_201_CREATED)
-async def create_from_upload(trip_id: int, file: UploadFile, db: DbSession, llm: Llm) -> Booking:
+async def create_from_upload(
+    trip_id: int,
+    file: UploadFile,
+    db: DbSession,
+    llm: Llm,
+    vision_factory: VisionFactory,
+) -> Booking:
     _check_trip(db, trip_id)
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
@@ -62,10 +83,16 @@ async def create_from_upload(trip_id: int, file: UploadFile, db: DbSession, llm:
     name = (file.filename or "").lower()
     kind = file.content_type or ""
     if kind.startswith("image/") or name.endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")):
-        raise HTTPException(
-            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            "Images are not supported yet (needs OCR or a vision model). Paste the text instead.",
-        )
+        if kind not in IMAGE_TYPES.values():
+            raise HTTPException(415, "Upload a PNG, JPEG or WebP image.")
+        try:
+            image = await run_in_threadpool(normalize_booking_image, data, kind)
+            vision = vision_factory(image, "image/png")
+        except UnreadableDocument as err:
+            raise HTTPException(422, str(err)) from err
+        except VisionNotConfigured as err:
+            raise HTTPException(503, str(err)) from err
+        return await _parse_and_save(db, trip_id, "Read this booking confirmation image.", vision)
     if kind == "application/pdf" or name.endswith(".pdf"):
         try:
             text = text_from_pdf(data)

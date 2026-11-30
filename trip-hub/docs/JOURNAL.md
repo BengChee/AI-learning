@@ -25,6 +25,7 @@
 | 2026-11-30 | Task 13a: First-start sample | Synthetic Paris trip; durable initialization marker prevents recreation after deletion |
 | 2026-11-30 | Task 13b: Run history | Persist configured cost estimates; paginated scoped history with honest unknowns and retries |
 | 2026-11-30 | Booking expense refresh | Notify on successful mutations; refresh totals without discarding the expense draft |
+| 2026-11-30 | Booking images | Validate and strip metadata before uncached vision calls; explicit missing-model error |
 
 ---
 
@@ -810,3 +811,55 @@ a page refresh that would throw away the user's work."
 2. Can an older request win? - Aborted responses are ignored.
 
 **Next steps:** Image uploads and end-to-end browser verification.
+
+---
+
+## [2026-11-30] Booking images
+
+**What was done:** Added PNG/JPEG/WebP uploads through an explicitly configured
+`LLM_VISION_MODEL` on the existing provider. Pillow 13 validates file contents,
+single-frame and 20-megapixel limits, applies orientation and rebuilds pixel-only
+PNG data to strip metadata. Raw and normalized payloads are capped at 5 MB.
+Images/replies bypass the disk cache. Schema validation/retry is reused.
+
+**Why (problem / goal):** Close the original image-upload spec gap without
+pretending the installed text-only model can read images or silently downloading
+a large model.
+
+**Expected output:** Valid images yield editable bookings; malformed/unsupported/
+oversized images fail before a provider call. Missing vision configuration returns
+503 with the setting name; model failure returns a sanitized 502.
+
+**Actual outcome:** Backend 162 passed / 1 skipped; backend lint/format/types
+passed after correcting import placement and an exception-type lint finding.
+Eight targeted frontend tests plus lint/build passed. Provider refusal regression
+first failed, then passed. No vision model was downloaded; live vision accuracy
+is not yet verified.
+
+**Alternatives considered:** Machine-wide OCR (user declined tool installation);
+use the text model anyway (incorrect); opt-in vision with explicit errors (chosen).
+
+**Why this path:** Preserves the existing OpenAI-compatible provider and typed
+booking schema. No new external service or paid endpoint is introduced.
+
+**Trade-offs / risks:** Scanned PDFs still need text extraction or conversion to
+an image by the user. Models may misread small text; review remains essential.
+Text-path response caching is unchanged; do not use real personal data in demos.
+
+**Evidence:** `tests/test_bookings.py`, `tests/test_llm_provider.py`. Sources:
+https://docs.ollama.com/api/openai-compatibility and
+https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.open .
+The OpenAI-compatible image part uses an inline base64 data URL, not a remote
+URL supplied by the uploader.
+
+**AI concepts demonstrated:** Multimodal structured extraction treats an image
+as model input but validates the resulting booking with the same schema.
+
+**Interview talking point:** "Supporting a file type is not enough: I validate
+its content, strip metadata and make model capability an explicit requirement."
+
+**Likely follow-up questions:**
+1. Is a vision model bundled? - No; configuration never downloads one automatically.
+2. Are images stored? - Not by this pipeline or its response cache.
+
+**Next steps:** Offline eval regression gate, CI, docs and full workflow checks.

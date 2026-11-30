@@ -155,10 +155,10 @@ export default function Bookings({ trip, onChanged }: { trip: Trip; onChanged?: 
         </button>
       </form>
       <label className="file-upload">
-        Or upload a text file or PDF
+        Or upload text, PDF or an image
         <input
           type="file"
-          accept=".txt,.pdf,text/plain,application/pdf"
+          accept=".txt,.pdf,.png,.jpg,.jpeg,.webp,text/plain,application/pdf,image/png,image/jpeg,image/webp"
           disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0]
@@ -168,6 +168,8 @@ export default function Bookings({ trip, onChanged }: { trip: Trip; onChanged?: 
         />
       </label>
       </div>
+      <p className="muted">Uploads: up to 5 MB. Images require a configured vision model.
+        Confirmations are sent only to your configured model provider; use synthetic data for demos.</p>
 
       {error && <p role="alert">{error}</p>}
       {busy && <p className="notice" role="status">Updating bookings. Parsing a confirmation may take a moment.</p>}

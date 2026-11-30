@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends
@@ -5,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db import get_db
-from app.providers.factory import build_llm
+from app.providers.factory import build_llm, build_vision_llm
 from app.providers.geocode_cache import CachedGeocoder
 from app.providers.llm import LLMProvider
 from app.providers.nominatim import Geocoder, NominatimGeocoder
@@ -30,6 +31,10 @@ def get_router(db: Annotated[Session, Depends(get_db)]) -> Router:
 
 def get_llm() -> LLMProvider:
     return build_llm()
+
+
+def get_vision_factory() -> Callable[[bytes, str], LLMProvider]:
+    return build_vision_llm
 
 
 def get_geocoder(db: Annotated[Session, Depends(get_db)]) -> Geocoder:

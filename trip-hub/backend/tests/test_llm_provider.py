@@ -102,3 +102,42 @@ async def test_openai_compat_backend_wraps_http_errors() -> None:
     backend = OpenAICompatBackend("http://llm/v1", "qwen", client=client)
     with pytest.raises(LLMError):
         await backend.complete([{"role": "user", "content": "hi"}])
+
+
+async def test_image_is_attached_to_the_original_user_message_on_every_retry() -> None:
+    bodies: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "invalid" if len(bodies) == 1 else GOOD}}],
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        backend = OpenAICompatBackend(
+            "http://local/v1",
+            "vision",
+            client=client,
+            image_data_url="data:image/png;base64,YQ==",
+        )
+        result = await StructuredLLM(backend).structured("Extract.", "Read the image.", Places)
+    assert result.usage.attempts == 2
+    for body in bodies:
+        messages = body["messages"]
+        assert isinstance(messages, list)
+        assert messages[1]["content"][1]["image_url"]["url"] == "data:image/png;base64,YQ=="
+        assert messages[0]["content"].startswith("Extract.")
+
+
+async def test_provider_refusal_is_an_explicit_llm_error() -> None:
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(200, json={"choices": [{"message": {"content": None}}]}),
+        )
+    ) as client:
+        backend = OpenAICompatBackend("http://local/v1", "vision", client=client)
+        with pytest.raises(LLMError):
+            await backend.complete([{"role": "user", "content": "Read image"}])

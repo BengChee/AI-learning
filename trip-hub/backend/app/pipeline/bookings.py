@@ -1,5 +1,6 @@
 import io
 
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
@@ -26,6 +27,34 @@ hotels the hotel's city or address.
 
 class UnreadableDocument(Exception):
     pass
+
+
+IMAGE_TYPES = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}
+MAX_IMAGE_PIXELS = 20_000_000
+
+
+def normalize_booking_image(data: bytes, media_type: str) -> bytes:
+    try:
+        with Image.open(io.BytesIO(data), formats=list(IMAGE_TYPES)) as image:
+            if IMAGE_TYPES.get(image.format or "") != media_type:
+                raise UnreadableDocument("Image contents do not match the declared type.")
+            if image.width * image.height > MAX_IMAGE_PIXELS or getattr(image, "n_frames", 1) != 1:
+                raise UnreadableDocument("Use a single image of at most 20 megapixels.")
+            image.verify()
+        with Image.open(io.BytesIO(data), formats=list(IMAGE_TYPES)) as image:
+            oriented = ImageOps.exif_transpose(image).convert("RGB")
+            # Rebuild pixels only: do not forward EXIF/GPS or other embedded metadata.
+            clean = Image.new("RGB", oriented.size)
+            clean.paste(oriented)
+            output = io.BytesIO()
+            clean.save(output, format="PNG")
+        if output.tell() > 5_000_000:
+            raise UnreadableDocument("Decoded image is too large; upload a smaller crop.")
+        return output.getvalue()
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as err:
+        raise UnreadableDocument(
+            "Could not read the image; upload a valid PNG, JPEG or WebP."
+        ) from err
 
 
 async def extract_booking(text: str, llm: LLMProvider) -> LLMResult[BookingExtraction]:
