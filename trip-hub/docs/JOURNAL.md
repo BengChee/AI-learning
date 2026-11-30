@@ -21,6 +21,7 @@
 | 2026-11-30 | Map mouse-wheel zoom | Enable Leaflet's existing wheel handler at the user's request; preserve page scrolling outside the map |
 | 2026-11-30 | Top-three driving routes | Exhaustively rank 2–8 selected places with a fixed start using cached directed travel times; recommendations do not alter the itinerary |
 | 2026-11-30 | Selected-route transport | Keep route selection in UI state and refresh Getting around with validated ordered IDs; ignore superseded requests |
+| 2026-11-30 | Geocoding context guard | Flag remote unqualified matches before single-result/prominence selection; include trip region in queries |
 
 ---
 
@@ -629,3 +630,54 @@
 3. Does choosing a route save it? - No; this is a temporary comparison view.
 
 **Next steps:** Refresh `http://localhost:5173`, generate routes and choose **Show transport for Route N**. Human Pipeline/Features reviews and Tasks 13–14 remain open.
+
+---
+
+## [2026-11-30] Geocoding context guard
+
+**What was done:** Reproduced both known failures from cached public results:
+Nishiki Market matched a Maryland restaurant; West Lake selected Hangzhou over
+other worldwide matches. Added a neighbour-distance guard, checked explicit
+country filters locally and passed the trip region to unqualified searches.
+
+**Why (problem / goal):** One result or high provider importance is not proof of
+the intended destination. Both shortcuts bypassed the existing context heuristic.
+
+**Expected output:** Unqualified remote candidates remain available for human
+review, without a chosen coordinate. An explicitly named different city remains
+valid on a multi-city trip.
+
+**Actual outcome:** Four new assertions failed before the fix. Afterwards,
+148 backend tests passed, one live test skipped; ruff, format and mypy passed.
+Gold labels and the historical live report were not changed.
+
+**Alternatives considered:** Globally trust the top result (unsafe); hard-code
+landmark exceptions (does not generalize); require review on context conflict
+(chosen, conservative and explainable).
+
+**Why this path:** Reuse the existing 30 km neighbourhood threshold and candidate
+review UI, without new services or extra requests.
+
+**Trade-offs / risks:** Unqualified intercity trips may need review. This guards
+the reproduced failure class; it does not prove all geocodes correct, repair old
+saved places, or establish new live accuracy. Single first stops still lack
+neighbour context.
+
+**Evidence:** `tests/test_geocode.py`, `pipeline/geocode.py`,
+`pipeline/orchestrate.py`, `api/imports.py`; read-only inspection of the existing
+public-landmark cache.
+
+**AI concepts demonstrated:** Context validation checks tool output against
+known surrounding information before accepting it.
+
+**Interview talking point:** "An aggregate target hid a catastrophic location
+error. I reproduced it and made uncertainty explicit instead of tuning the gold
+labels to improve the score."
+
+**Likely follow-up questions:**
+1. Why not force the closest place? - There may be no correct candidate.
+2. Are multi-city routes rejected? - No; explicit destinations are preserved and
+   uncertain ones remain reviewable.
+
+**Next steps:** Finish seed/run history, booking gaps and release checks. Human
+review of gold labels remains open.

@@ -136,3 +136,50 @@ async def test_query_includes_city_and_country_hint_is_passed() -> None:
     geocoder = FakeGeocoder([cand("a", 1.0, 1.0)])
     await geocode_place(place("Senso-ji", city="Tokyo", country="Japan"), geocoder, "jp")
     assert geocoder.calls == [("Senso-ji, Tokyo, Japan", "jp")]
+
+
+@pytest.mark.parametrize(
+    ("name", "neighbour", "results"),
+    [
+        (
+            "Nishiki Market",
+            cand("Kyoto", 35.005, 135.765),
+            [cand("Maryland restaurant", 39.122, -77.238)],
+        ),
+        (
+            "West Lake",
+            cand("Hanoi", 21.028, 105.852),
+            [cand("Hangzhou", 30.246, 120.143, 0.53), cand("Atlanta", 33.753, -84.445, 0.26)],
+        ),
+    ],
+)
+async def test_remote_unqualified_matches_require_review(
+    name: str, neighbour: GeoCandidate, results: list[GeoCandidate]
+) -> None:
+    result = await geocode_place(place(name), FakeGeocoder(results), neighbours=[neighbour])
+    assert result.status == "needs_review"
+    assert result.chosen is None
+    assert result.candidates == results
+
+
+async def test_explicit_destination_can_be_far_from_previous_stop() -> None:
+    paris = cand("Eiffel Tower", 48.858, 2.295)
+    result = await geocode_place(
+        place("Eiffel Tower", city="Paris"),
+        FakeGeocoder([paris]),
+        neighbours=[cand("London", 51.5, -0.12)],
+    )
+    assert result.chosen == paris
+
+
+async def test_provider_result_cannot_override_country_filter() -> None:
+    wrong = cand("wrong country", 39.122, -77.238).model_copy(update={"country_code": "us"})
+    result = await geocode_place(place("Nishiki Market"), FakeGeocoder([wrong]), "jp")
+    assert result.status == "needs_review"
+    assert result.chosen is None
+
+
+async def test_trip_region_qualifies_an_unqualified_place() -> None:
+    geocoder = FakeGeocoder([])
+    await geocode_place(place("West Lake"), geocoder, region="Hanoi, Vietnam")
+    assert geocoder.calls == [("West Lake, Hanoi, Vietnam", None)]

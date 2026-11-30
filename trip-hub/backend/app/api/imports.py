@@ -61,11 +61,11 @@ async def import_sources(
     llm: Annotated[LLMProvider, Depends(get_llm)],
     geocoder: Annotated[Geocoder, Depends(get_geocoder)],
 ) -> ImportResponse:
-    _get_trip(db, trip_id)
+    trip = _get_trip(db, trip_id)
     ids = _source_ids([s.label for s in payload.sources])
     sources = {sid: s.text for sid, s in zip(ids, payload.sources, strict=True)}
 
-    result = await run_pipeline(sources, llm, geocoder)
+    result = await run_pipeline(sources, llm, geocoder, region=trip.region)
 
     places = [
         Place(

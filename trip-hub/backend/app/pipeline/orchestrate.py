@@ -28,6 +28,7 @@ async def run_pipeline(
     llm: LLMProvider,
     geocoder: Geocoder,
     country_code: str | None = None,
+    region: str | None = None,
 ) -> PipelineResult:
     """Extract -> geocode -> merge. One failed source does not abort the others."""
     runs: list[SourceRun] = []
@@ -48,7 +49,7 @@ async def run_pipeline(
         # Resolved stops in the same source help disambiguate later ones ("Central Station").
         neighbours: list[GeoCandidate] = []
         for place in extraction.value.places:
-            geocoded = await geocode_place(place, geocoder, country_code, neighbours)
+            geocoded = await geocode_place(place, geocoder, country_code, neighbours, region)
             run.geocoded.append(geocoded)
             sourced.append(SourcedPlace(source_id=source_id, geocoded=geocoded))
             if geocoded.status == "ok" and geocoded.chosen is not None:

@@ -67,3 +67,27 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 ## Open Questions
 
 - Default Ollama model (`qwen2.5:7b-instruct`): confirm from the Task 7 baseline eval on your hardware.
+
+## Completion pass (2026-11-30)
+
+The user approved finishing the remaining work, CI/dependency changes and an
+additive migration for first-start seeding and recorded cost estimates.
+Do not install Docker, machine-wide tools or additional models. Do not edit gold
+labels, publish remotely or claim human sign-off.
+
+1. Reproduce and guard wrong-location geocoding; retain uncertain candidates for
+   review instead of trusting prominence or a single result.
+2. Task 13a: seed synthetic Paris places, source provenance, bookings and expenses
+   once, without changing existing data; test restart/deletion behavior and totals.
+3. Task 13b: persist honest cost estimates and expose paginated, user-scoped run
+   history in the trip workspace; test loading, errors, empty and populated states.
+4. Close booking gaps: validated image uploads using an explicitly configured
+   vision model; refresh expense totals after booking mutations.
+5. Task 14a: offline recorded-fixture eval regression gate, backend/frontend
+   checks, secret scan and isolated Compose/Postgres smoke in CI.
+6. Task 14b: quickstart, architecture, eval/cost caveats and a reproducible demo;
+   verify the complete workflow in an isolated browser/database.
+
+Each slice gets focused tests and applicable lint/types/build checks before its
+commit. Finish with full checks and review. Docker execution, live vision and
+human checkpoints remain explicitly blocked until their prerequisites are available.

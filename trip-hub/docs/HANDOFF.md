@@ -6,6 +6,10 @@ Updated: 2026-11-30 · Read this first, then `tasks/todo.md`, `SPEC.md`, `docs/J
 Interview-portfolio project. Paste messy itineraries from several sources; an LLM pipeline (extract, geocode, merge/dedupe) yields one geocoded place list. Also map, transport, bookings, expenses, eval harness. Stack: FastAPI, React (Vite, TS), Postgres, Docker Compose. User is new to React: add short "why" comments in UI code.
 
 ## Current state
+- Completion pass approved: CI/dependency changes and additive schema changes.
+  No Docker/system-tool installation or model downloads. Geocoding guards now
+  flag remote unqualified matches and use trip-region context; 148 backend tests
+  passed / 1 skipped with lint/format/types clean. Historical live scores unchanged.
 - Tasks 1-12 done, with Task 7's live baseline and 42 LLM recordings included in this change. All configured aggregate eval targets met; Tasks 13-14 and human Pipeline/Features reviews remain open.
 - Latest work: selecting a recommended route refreshes Getting around in its stop order, after the top-three optimizer, React refresh and mouse-wheel zoom. New work is committed locally, not pushed; use `git log` for current IDs. Feature contract: `SPEC-route-recommendations.md`.
 - Publication target confirmed by the user: existing `origin/master`, not a new `main` branch. `.env` and the local geocoder database remain ignored; fresh checkouts still need Nominatim for live geocoding.

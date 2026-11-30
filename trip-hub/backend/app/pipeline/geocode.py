@@ -30,8 +30,9 @@ def haversine_km(a: GeoCandidate, lat: float, lng: float) -> float:
     return 2 * 6371 * math.asin(math.sqrt(h))
 
 
-def _query(place: PlaceCandidate) -> str:
-    return ", ".join(p for p in (place.name, place.city, place.country) if p)
+def _query(place: PlaceCandidate, region: str | None) -> str:
+    context = (place.city, place.country) if place.city or place.country else (region,)
+    return ", ".join(p for p in (place.name, *context) if p)
 
 
 def _distinct(candidates: list[GeoCandidate]) -> list[GeoCandidate]:
@@ -62,13 +63,41 @@ async def geocode_place(
     geocoder: Geocoder,
     country_code: str | None = None,
     neighbours: list[GeoCandidate] | None = None,
+    region: str | None = None,
 ) -> GeocodedPlace:
     """Resolve one place. Ambiguity is flagged for review, never silently resolved."""
-    found = await geocoder.search(_query(place), country_code)
+    found = await geocoder.search(_query(place, region), country_code)
     if not found:
         return GeocodedPlace(place=place, status="not_found", reason="no geocoder results")
 
-    distinct = _distinct(found)
+    eligible = found
+    if country_code:
+        eligible = [c for c in found if (c.country_code or "").lower() == country_code.lower()]
+        if not eligible:
+            return GeocodedPlace(
+                place=place,
+                status="needs_review",
+                candidates=found,
+                reason="no results confirmed in the requested country",
+            )
+    if (
+        neighbours
+        and not place.city
+        and not place.country
+        and not any(
+            haversine_km(n, c.lat, c.lng) <= NEIGHBOUR_RADIUS_KM
+            for n in neighbours
+            for c in eligible
+        )
+    ):
+        return GeocodedPlace(
+            place=place,
+            status="needs_review",
+            candidates=found,
+            reason="results are far from resolved stops; confirm the destination",
+        )
+
+    distinct = _distinct(eligible)
     if len(distinct) == 1:
         return GeocodedPlace(place=place, status="ok", chosen=distinct[0], candidates=found)
 
