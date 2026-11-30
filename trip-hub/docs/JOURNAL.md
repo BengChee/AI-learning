@@ -17,6 +17,7 @@
 | 2026-11-27 | Task 11: Booking parsing | One LLM call per confirmation into a typed schema; text and PDF supported, images rejected; edits mark a booking human-checked |
 | 2026-11-27 | Task 12: Expenses tab | Booking costs merged with manual expenses at read time; static USD-based rates; unknown currencies excluded and flagged |
 | 2026-11-29 | Task 7: Live Qwen baseline | Local Ollama + Nominatim meet aggregate targets; cached rerun, label quality and wrong-location risks documented |
+| 2026-11-30 | React UI refresh | Keep React and existing APIs; introduce a consistent travel workspace with responsive layouts and visible review states |
 
 ---
 
@@ -481,3 +482,39 @@
 3. Why not tune the prompt immediately? - First separate label/scorer problems from actual model errors, and avoid tuning against the same evaluation set.
 
 **Next steps:** Review wrong-location matches and labels with the user. Keep the Pipeline checkpoint open until human review, then do the Features browser walkthrough.
+
+---
+
+## [2026-11-30] React UI refresh
+
+**What was done:** Replaced Vite starter styles with shared colour, spacing, form and focus styles. Added a trip-library sidebar, original compass/map artwork, a useful unselected-trip view, section navigation, a desktop itinerary/map split, day legends, booking cards and a keyboard-scrollable expense table. Added clear trip-loading feedback and cleared the workspace only when its selected trip is successfully deleted. Updated the page title and favicon; no new dependencies or backend changes.
+
+**Why (problem / goal):** The user wanted a more polished UI and examples to learn from. They chose to keep React after considering Angular; a framework rewrite would not itself improve the visual design.
+
+**Expected output / design contract:** The screen's job is to collect and review a trip, not sell a travel service. Start by creating or opening a trip, then import and review places. Use a warm light theme with forest-green actions, restrained borders, clear headings and readable controls. Keep all existing actions, error messages, low-confidence warnings and approximate-route labels. Stack the workspace on smaller screens; scroll wide tables inside their own region. Reject copied branding, stock-photo dependencies, decorative gradients and new state-management/UI libraries.
+
+**Actual outcome:** Frontend: 20 tests passed; lint and production build passed. In isolated headless Chrome, inspected populated and empty states, map tiles, bookings and expenses. At widths 320, 768, 1024 and 1440, document width matched the viewport without horizontal overflow. Browser console had no errors/warnings; inputs and accessibility-tree controls had names; keyboard Tab reached the skip link first and Enter moved focus to the workspace. Found and fixed a tablet overflow caused by an absolutely positioned screen-reader label escaping the expense scroll container; positioning the container fixed the cause rather than hiding page overflow. Control borders were darkened to 3.44:1 contrast against white.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Migrate to Angular | Learn a different framework | Rewrites functioning screens and tests without guaranteeing better design |
+| Add a component framework | Ready-made components | Extra dependencies and a larger migration than this visual refresh needs |
+| Keep React, use shared CSS and semantic HTML (chosen) | Small runtime cost, preserves tested flows | Requires maintaining the visual tokens and checking responsive layouts |
+
+**Why this path / references:** Public pages from [Wanderlog](https://wanderlog.com/) (itinerary and map together), [TripIt](https://www.tripit.com/web) (organised booking details) and [Airbnb](https://www.airbnb.com/) (scannable destination information) supplied reference patterns, not assets or exact layouts. The supplied Dribbble page was blocked by bot verification and was not used as a viewed design.
+
+**Trade-offs / risks:** This is a light-theme refresh, not a full accessibility certification or mobile-device test. Browser data was synthetic and supplied through request interception; it did not modify the user's database or run a new live LLM import. Backend and geocoding issues remain unchanged. Booking cost changes still require a refresh in Expenses, now stated in the UI. The existing untracked `backend/dev.db` was left untouched and out of commits.
+
+**Evidence:** `frontend/src/App.test.tsx`, `frontend/src/pages/Trips.test.tsx`, existing frontend suites, and before/after screenshots in the session artifacts. Commands from `frontend`: `npm test`, `npm run lint`, `npm run build`. Browser inspection used Chrome DevTools Protocol directly with an isolated profile because Chrome DevTools MCP was not available.
+
+**AI concepts demonstrated:** Human review remains part of the interface: location ambiguity, conflicting days, low-confidence bookings and approximate transport results are visible rather than disguised by a polished presentation.
+
+**Interview talking point:** "I improved the existing React interface instead of changing frameworks, and verified both its interactions and its rendered layout. The design makes uncertainty visible instead of making model output look more trustworthy than it is."
+
+**Likely follow-up questions:**
+1. Why no UI component library? - Native controls and shared CSS were enough for the current screens without adding a dependency or rewriting their behaviour.
+2. How was responsive behaviour checked? - An isolated real browser measured overflow at four widths and captured the map, forms and expense table.
+3. Is this the full product sign-off? - No; live import/bookings and the human Features checkpoint are still pending.
+
+**Next steps:** User visual review at `http://localhost:5173`; then investigate the geocoding failures and finish the human Pipeline/Features reviews before Tasks 13-14.

@@ -79,8 +79,13 @@ export default function Import({
   }
 
   return (
-    <section>
-      <h2>Import places for {trip.name}</h2>
+    <section id="itinerary" className="panel itinerary-panel" aria-labelledby="itinerary-title" tabIndex={-1}>
+      <div className="section-heading">
+        <div>
+          <h2 id="itinerary-title">Build your itinerary</h2>
+          <p className="muted">Paste your ideas. We will find the places; you make the final call.</p>
+        </div>
+      </div>
       <form onSubmit={handleImport}>
         {sources.map((text, index) => (
           <label key={index}>
@@ -93,24 +98,28 @@ export default function Import({
             />
           </label>
         ))}
-        <button type="button" onClick={() => setSources((current) => [...current, ''])}>
+        <div className="form-actions">
+        <button className="secondary" type="button" onClick={() => setSources((current) => [...current, ''])}>
           Add another source
         </button>
         <button type="submit" disabled={busy || sources.every((s) => !s.trim())}>
           {busy ? 'Importing…' : 'Import places'}
         </button>
+        </div>
       </form>
 
       {error && <p role="alert">{error}</p>}
+      {busy && <p className="notice" role="status">Finding places and checking locations. A local model can take a few minutes.</p>}
       {run && (
-        <p role="status">
+        <p className="notice" role="status">
           Imported {run.places_count} places from {run.sources_count} sources ({run.tokens} tokens,{' '}
           {(run.latency_ms / 1000).toFixed(1)}s).
           {run.failed_sources.length > 0 && ` Could not read: ${run.failed_sources.join(', ')}.`}
         </p>
       )}
-
-      <PlaceList places={places} onResolve={handleResolve} onDelete={handleDelete} />
+      <div className="itinerary-results">
+        <PlaceList places={places} onResolve={handleResolve} onDelete={handleDelete} />
+      </div>
     </section>
   )
 }

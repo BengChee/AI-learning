@@ -42,8 +42,8 @@ function BookingRow({
 
   if (editing) {
     return (
-      <li>
-        <form onSubmit={save}>
+      <li className="booking-row">
+        <form className="booking-edit" onSubmit={save}>
           <label>
             Provider
             <input value={provider} onChange={(e) => setProvider(e.target.value)} />
@@ -64,20 +64,23 @@ function BookingRow({
             Currency
             <input maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value)} />
           </label>
+          <div className="form-actions">
           <button type="submit">Save</button>
-          <button type="button" onClick={() => setEditing(false)}>
+          <button className="secondary" type="button" onClick={() => setEditing(false)}>
             Cancel
           </button>
+          </div>
         </form>
       </li>
     )
   }
 
   return (
-    <li>
+    <li className="booking-row">
       <strong>
         {booking.type}: {booking.provider ?? 'Unknown provider'}
-      </strong>{' '}
+      </strong>
+      <p className="muted">
       {booking.start_date ?? 'date unknown'}
       {booking.end_date && booking.end_date !== booking.start_date ? ` to ${booking.end_date}` : ''}
       {booking.origin || booking.destination
@@ -85,13 +88,16 @@ function BookingRow({
         : ''}
       {booking.confirmation_code && ` · ref ${booking.confirmation_code}`}
       {booking.cost !== null && ` · ${booking.cost} ${booking.currency ?? ''}`}
-      {booking.confidence < LOW_CONFIDENCE && <em> · low confidence, please check</em>}{' '}
-      <button type="button" onClick={() => setEditing(true)}>
+      </p>
+      {booking.confidence < LOW_CONFIDENCE && <p className="notice warning">Parsed with low confidence, please check.</p>}
+      <div className="form-actions">
+      <button className="secondary" type="button" onClick={() => setEditing(true)}>
         Edit
       </button>
-      <button type="button" onClick={() => onDelete(booking.id)}>
+      <button className="quiet danger" type="button" onClick={() => onDelete(booking.id)}>
         Remove
       </button>
+      </div>
     </li>
   )
 }
@@ -133,18 +139,21 @@ export default function Bookings({ trip }: { trip: Trip }) {
   }
 
   return (
-    <section>
-      <h2>Bookings</h2>
+    <section id="bookings" className="panel bookings-panel" aria-labelledby="bookings-title" tabIndex={-1}>
+      <div className="section-heading">
+        <div><h2 id="bookings-title">Bookings</h2><p className="muted">Keep the important details within reach.</p></div>
+      </div>
+      <div className="booking-inputs">
       <form onSubmit={handlePaste}>
         <label>
           Paste a confirmation
-          <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea rows={4} placeholder="Paste a flight or hotel confirmation..." value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         <button type="submit" disabled={busy || !text.trim()}>
           Add booking
         </button>
       </form>
-      <label>
+      <label className="file-upload">
         Or upload a text file or PDF
         <input
           type="file"
@@ -157,12 +166,14 @@ export default function Bookings({ trip }: { trip: Trip }) {
           }}
         />
       </label>
+      </div>
 
       {error && <p role="alert">{error}</p>}
+      {busy && <p className="notice" role="status">Updating bookings. Parsing a confirmation may take a moment.</p>}
       {bookings.length === 0 ? (
-        <p>No bookings yet.</p>
+        <p className="empty-state">No bookings yet.</p>
       ) : (
-        <ul>
+        <ul className="booking-list">
           {bookings.map((b) => (
             <BookingRow
               key={b.id}

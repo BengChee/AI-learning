@@ -13,7 +13,7 @@ function Totals({ title, totals, suffix }: { title: string; totals: Record<strin
   const entries = Object.entries(totals)
   if (entries.length === 0) return null
   return (
-    <div>
+    <div className="mini-totals">
       <h3>{title}</h3>
       <ul>
         {entries.map(([key, value]) => (
@@ -78,12 +78,15 @@ export default function Expenses({ trip }: { trip: Trip }) {
   const home = summary?.home_currency ?? trip.home_currency
 
   return (
-    <section>
-      <h2>Expenses</h2>
-      <form onSubmit={handleAdd}>
+    <section id="expenses" className="panel expenses-panel" aria-labelledby="expenses-title" tabIndex={-1}>
+      <div className="section-heading">
+        <div><h2 id="expenses-title">Expenses</h2><p className="muted">Booking costs and everyday spending, in one place.</p></div>
+        <span className="tag">{home}</span>
+      </div>
+      <form className="expense-form" onSubmit={handleAdd}>
         <label>
           Description
-          <input value={description} onChange={(e) => setDescription(e.target.value)} required />
+          <input placeholder="e.g. Lunch at the market" value={description} onChange={(e) => setDescription(e.target.value)} required />
         </label>
         <label>
           Category
@@ -122,18 +125,20 @@ export default function Expenses({ trip }: { trip: Trip }) {
       </form>
 
       {error && <p role="alert">{error}</p>}
-      {summary && summary.items.length === 0 && <p>No expenses yet.</p>}
+      {summary && summary.items.length === 0 && <p className="empty-state">No expenses yet.</p>}
       {summary && summary.items.length > 0 && (
         <>
+          <div className="table-scroll" role="region" aria-label="Expense details" tabIndex={0}>
           <table>
+            <caption className="sr-only">Expense details and amounts converted to {home}</caption>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Amount</th>
-                <th>In {home}</th>
-                <th />
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Amount</th>
+                <th scope="col">In {home}</th>
+                <th scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -151,7 +156,7 @@ export default function Expenses({ trip }: { trip: Trip }) {
                   <td>{item.home_amount === null ? 'no rate' : item.home_amount.toFixed(2)}</td>
                   <td>
                     {item.source === 'expense' && (
-                      <button type="button" onClick={() => handleDelete(item.source_id)}>
+                      <button className="quiet danger" type="button" onClick={() => handleDelete(item.source_id)}>
                         Remove
                       </button>
                     )}
@@ -160,18 +165,22 @@ export default function Expenses({ trip }: { trip: Trip }) {
               ))}
             </tbody>
           </table>
-          <p>
+          </div>
+          <p className="expense-total">
             <strong>
               Total: {summary.total_home.toFixed(2)} {home}
             </strong>
             {summary.unconverted.length > 0 &&
               ` (excludes ${summary.unconverted.length} item(s) with no exchange rate)`}
           </p>
+          <div className="totals-grid">
           <Totals title="By category" totals={summary.by_category} suffix={home} />
           <Totals title="By day" totals={summary.by_day} suffix={home} />
           <Totals title="By currency (original)" totals={summary.by_currency} suffix="" />
+          </div>
         </>
       )}
+      <p className="muted">Converted totals use illustrative, static exchange rates. Refresh after changing bookings to update their costs here.</p>
     </section>
   )
 }

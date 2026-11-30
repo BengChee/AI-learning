@@ -3,7 +3,7 @@ import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaf
 import 'leaflet/dist/leaflet.css'
 import type { Place } from '../api/imports'
 
-const DAY_COLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#008080', '#9a6324']
+const DAY_COLORS = ['#225b46', '#ac612d', '#326a91', '#864975', '#796817', '#008080', '#735b4d']
 const UNSCHEDULED_COLOR = '#808080'
 const FLAGGED_COLOR = '#000000'
 
@@ -30,11 +30,12 @@ function FitBounds({ places }: { places: Located[] }) {
 export default function TripMap({ places }: { places: Place[] }) {
   // Places that failed geocoding have no coordinates, so they cannot be drawn.
   const located = places.filter((p): p is Located => p.lat !== null && p.lng !== null)
+  const days = [...new Set(located.map((p) => p.day))].sort((a, b) => (a ?? Infinity) - (b ?? Infinity))
   const flagged = (p: Place) => p.status !== 'ok' || p.day_conflict
 
   return (
-    <div>
-      <MapContainer center={[20, 0]} zoom={2} style={{ height: 400 }} aria-label="Trip map">
+    <div className="trip-map">
+      <MapContainer center={[20, 0]} zoom={2} className="map-canvas" scrollWheelZoom={false} aria-label="Trip map">
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
@@ -67,8 +68,18 @@ export default function TripMap({ places }: { places: Place[] }) {
           </CircleMarker>
         ))}
       </MapContainer>
+      {days.length > 0 && (
+        <ul className="map-legend" aria-label="Map day legend">
+          {days.map((day) => (
+            <li key={day ?? 'unscheduled'}>
+              <span style={{ backgroundColor: dayColor(day) }} aria-hidden="true" />
+              {day === null ? 'Unscheduled' : `Day ${day}`}
+            </li>
+          ))}
+        </ul>
+      )}
       {located.length < places.length && (
-        <p>{places.length - located.length} place(s) have no location and are not shown.</p>
+        <p className="notice warning">{places.length - located.length} place(s) have no location and are not shown.</p>
       )}
     </div>
   )

@@ -16,6 +16,7 @@ export default function Trip({ trip }: { trip: TripType }) {
 
   // Derive during render: with fewer than two located places there are no legs to show.
   const canRoute = places.filter((p) => p.lat !== null).length >= 2
+  const reviewCount = places.filter((p) => p.status !== 'ok' || p.day_conflict).length
 
   // Refetch the legs whenever the places change (an import, a resolved ambiguity or a delete).
   useEffect(() => {
@@ -33,12 +34,42 @@ export default function Trip({ trip }: { trip: TripType }) {
 
   return (
     <>
-      <TripMap places={places} />
-      {canRoute && legsError && <p role="alert">{legsError}</p>}
-      <Legs places={places} legs={canRoute ? legs : []} />
-      <Import trip={trip} onPlacesChange={setPlaces} />
-      <Bookings trip={trip} />
-      <Expenses trip={trip} />
+      <nav className="workspace-nav" aria-label="Trip sections">
+        <a href="#itinerary">Itinerary</a>
+        <a href="#trip-map">Map</a>
+        <a href="#transport">Transport</a>
+        <a href="#bookings">Bookings</a>
+        <a href="#expenses">Expenses</a>
+      </nav>
+      <div className="trip-summary" aria-label="Trip overview">
+        <p><strong>{places.length}</strong> places collected</p>
+        <p><strong>{places.filter((p) => p.lat !== null && p.lng !== null).length}</strong> on the map</p>
+        <p className={reviewCount > 0 ? 'review-count' : undefined}><strong>{reviewCount}</strong> to review</p>
+      </div>
+      <div className="trip-planning-grid">
+        <Import trip={trip} onPlacesChange={setPlaces} />
+        <section id="trip-map" className="panel map-panel" aria-labelledby="map-title" tabIndex={-1}>
+          <div className="section-heading">
+            <div><h2 id="map-title">Places on the map</h2><p className="muted">A little perspective on your plans.</p></div>
+          </div>
+          <TripMap places={places} />
+          <p className="map-help">Select a marker for details. Dashed rings mark places that need attention.</p>
+        </section>
+      </div>
+      <div id="transport" className="transport-section" tabIndex={-1}>
+        {canRoute && legsError && <p role="alert">{legsError}</p>}
+        <Legs places={places} legs={canRoute ? legs : []} />
+        {(!canRoute || legs.length === 0) && (
+          <section className="panel">
+            <h2>Getting around</h2>
+            <p className="muted">{canRoute ? 'Transport options will appear here when available.' : 'Add at least two mapped places to compare transport options.'}</p>
+          </section>
+        )}
+      </div>
+      <div className="trip-details">
+        <Bookings trip={trip} />
+        <Expenses trip={trip} />
+      </div>
     </>
   )
 }

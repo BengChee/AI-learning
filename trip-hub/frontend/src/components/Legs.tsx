@@ -14,19 +14,21 @@ export default function Legs({ places, legs }: { places: Place[]; legs: Leg[] })
 
   if (legs.length === 0) return null
   return (
-    <section>
-      <h2>Getting around</h2>
-      <ol>
+    <section className="panel">
+      <div className="section-heading">
+        <div><h2>Getting around</h2><p className="muted">Compare the journey between stops. Costs are estimates in USD.</p></div>
+      </div>
+      <ol className="transport-list">
         {legs.map((leg) => (
           <li key={`${leg.from_place_id}-${leg.to_place_id}`}>
             <strong>
               {nameById.get(leg.from_place_id)} → {nameById.get(leg.to_place_id)}
             </strong>
-            {leg.recommended && <p>Recommended: {leg.recommended}. {leg.rationale}</p>}
-            {!leg.recommended && <p>{leg.rationale}</p>}
-            <ul>
+            {leg.recommended && <p className="recommendation">Recommended: {leg.recommended}. {leg.rationale}</p>}
+            {!leg.recommended && <p className="muted">{leg.rationale}</p>}
+            <ul className="transport-options">
               {leg.options.map((o) => (
-                <li key={o.mode}>{formatOption(o)}</li>
+                <li key={o.mode} data-recommended={o.mode === leg.recommended}>{formatOption(o)}</li>
               ))}
             </ul>
           </li>

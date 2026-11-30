@@ -48,11 +48,73 @@
 .planning-steps .step-number { font-family: Georgia, serif; font-size: 1.5rem; color: var(--brand); }
 .planning-steps strong { font-size: 0.9375rem; }
 .planning-steps p { font-size: 0.8125rem; color: var(--muted); }
+.workspace-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.workspace-nav a { padding: 0.5rem 0 0.75rem; text-decoration: none; font-size: 0.875rem; font-weight: 600; border-bottom: 2px solid transparent; }
+.workspace-nav a:hover, .workspace-nav a:focus-visible { border-bottom-color: var(--brand); }
+.trip-summary { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; font-size: 0.8125rem; color: var(--muted); }
+.trip-summary strong { font-size: 1.25rem; color: var(--text); margin-right: 0.25rem; }
+.trip-summary .review-count, .trip-summary .review-count strong { color: var(--warning); }
+.trip-planning-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.itinerary-panel > .notice, .itinerary-panel > [role='alert'] { margin-top: 1rem; }
+.itinerary-results { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.day-groups { display: grid; gap: 1.5rem; }
+.day-group h3 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.day-group h3::before { content: ''; width: 0.5rem; height: 0.5rem; background: var(--brand); border-radius: 50%; }
+.place-list { display: grid; gap: 0.5rem; }
+.place-item { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.place-heading { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; }
+.place-heading strong { min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; }
+.place-heading button { padding: 0.5rem; font-size: 0.75rem; flex: none; }
+.candidate-choices { display: grid; gap: 0.5rem; }
+.candidate-choices button { justify-content: start; text-align: left; overflow-wrap: anywhere; }
+.map-panel { position: sticky; top: 1rem; }
+.map-canvas { height: 24rem; border-radius: 0.5rem; background: var(--brand-soft); z-index: 0; }
+.trip-map { display: grid; gap: 0.75rem; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.map-legend li { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--muted); font-size: 0.75rem; }
+.map-legend span { width: 0.625rem; height: 0.625rem; border-radius: 50%; }
+.map-help { margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }
+.transport-section { display: grid; gap: 0.75rem; }
+.transport-list { display: grid; gap: 1rem; }
+.transport-list > li { display: grid; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; overflow-wrap: anywhere; }
+.transport-list > li:last-child { padding-bottom: 0; border-bottom: 0; }
+.recommendation { color: var(--brand); }
+.transport-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.transport-options li { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.375rem; font-size: 0.8125rem; }
+.transport-options li[data-recommended='true'] { border-color: var(--brand); background: var(--brand-soft); }
+.trip-details { display: grid; gap: 1.5rem; }
+.booking-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 1.5rem; align-items: start; }
+.file-upload { padding: 1.5rem 1rem; border: 1px dashed var(--control-border); border-radius: 0.5rem; background: var(--page); line-height: 1.6; }
+.booking-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.booking-row { display: grid; align-content: start; gap: 0.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow-wrap: anywhere; }
+.booking-row strong { font-size: 0.9375rem; }
+.booking-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.booking-edit .form-actions { grid-column: 1 / -1; }
+.bookings-panel > .empty-state, .bookings-panel > .notice, .bookings-panel > [role='alert'], .booking-list { margin-top: 1.25rem; }
+.expense-form { grid-template-columns: minmax(10rem, 2fr) repeat(4, minmax(0, 1fr)); align-items: end; }
+.expense-form button { justify-self: start; }
+.expenses-panel > .empty-state, .expenses-panel > [role='alert'], .table-scroll { margin-top: 1.25rem; }
+.expenses-panel > .muted { margin-top: 1rem; font-size: 0.75rem; }
+.table-scroll { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.5rem; }
+.table-scroll table { width: 100%; min-width: 38rem; border-collapse: collapse; text-align: left; font-size: 0.8125rem; }
+.table-scroll th { padding: 0.75rem; background: var(--page); color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.table-scroll td { padding: 0.75rem; border-top: 1px solid var(--border); }
+.table-scroll td:nth-child(4), .table-scroll td:nth-child(5) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-scroll td:nth-child(2) { min-width: 10rem; overflow-wrap: anywhere; }
+.expense-total { display: grid; gap: 0.25rem; padding: 1rem; margin-top: 1rem; border-radius: 0.5rem; background: var(--brand-soft); color: var(--brand); font-size: 0.8125rem; }
+.expense-total strong { font-size: 1.25rem; font-weight: 600; }
+.totals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.25rem; }
+.mini-totals h3 { font-size: 0.8125rem; margin-bottom: 0.5rem; }
+.mini-totals ul { display: grid; gap: 0.375rem; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 
 @media (max-width: 1100px) {
   .app-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; }
   .welcome-panel { grid-template-columns: 1fr; min-height: auto; }
   .journey-art { max-width: 14rem; }
+  .trip-planning-grid { grid-template-columns: minmax(0, 1fr); }
+  .map-panel { position: static; }
+  .expense-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .booking-inputs, .booking-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .app-header { padding: 1rem; }
@@ -70,4 +132,7 @@
   .new-trip { border-top: 1px solid var(--border); padding-top: 1rem; }
   .planning-steps li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.75rem; }
   .planning-steps .step-number { grid-row: span 2; }
+  .map-canvas { height: 18rem; }
+  .expense-form, .totals-grid { grid-template-columns: minmax(0, 1fr); }
+  .booking-edit { grid-template-columns: minmax(0, 1fr); }
 }
