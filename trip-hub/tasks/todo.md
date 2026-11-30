@@ -117,6 +117,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 ### Checkpoint: Features
 - [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human.
 - [x] React UI refresh (2026-11-30): shared visual styles, trip library, responsive itinerary/map, booking/expense presentation, accessible controls and keyboard skip link. Frontend 20 tests, lint/build and isolated-Chrome layout checks passed; browser data was synthetic, so the full live-data checkpoint above remains open.
+- [x] Map mouse-wheel zoom (2026-11-30): scroll up to zoom in and down to zoom out over the map; normal page scrolling elsewhere. Regression test, 21 frontend tests, lint/build and isolated-Chrome wheel checks passed.
 
 ## Phase 4: Showcase
 

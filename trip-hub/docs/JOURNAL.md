@@ -18,6 +18,7 @@
 | 2026-11-27 | Task 12: Expenses tab | Booking costs merged with manual expenses at read time; static USD-based rates; unknown currencies excluded and flagged |
 | 2026-11-29 | Task 7: Live Qwen baseline | Local Ollama + Nominatim meet aggregate targets; cached rerun, label quality and wrong-location risks documented |
 | 2026-11-30 | React UI refresh | Keep React and existing APIs; introduce a consistent travel workspace with responsive layouts and visible review states |
+| 2026-11-30 | Map mouse-wheel zoom | Enable Leaflet's existing wheel handler at the user's request; preserve page scrolling outside the map |
 
 ---
 
@@ -518,3 +519,37 @@
 3. Is this the full product sign-off? - No; live import/bookings and the human Features checkpoint are still pending.
 
 **Next steps:** User visual review at `http://localhost:5173`; then investigate the geocoding failures and finish the human Pipeline/Features reviews before Tasks 13-14.
+
+---
+
+## [2026-11-30] Map mouse-wheel zoom
+
+**What was done:** Enabled `scrollWheelZoom` on `TripMap` and added a regression test using the real Leaflet map.
+
+**Why (problem / goal):** The user requested scroll up to zoom in and scroll down to zoom out. The UI refresh had explicitly disabled wheel zoom.
+
+**Expected output:** Wheel input over the map changes zoom; wheel input elsewhere scrolls the page normally.
+
+**Actual outcome:** The new test first failed with zoom unchanged at 14. After enabling the option, all 21 frontend tests, lint and the production build passed. In isolated Chrome with synthetic trip data, native wheel input changed zoom 14 -> 15 -> 14 without scrolling the page. Wheel input outside the map scrolled the page 240 px without changing zoom; no console errors/warnings.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Keep wheel zoom disabled | Avoids accidental map zoom during page scrolling | Does not satisfy the requested interaction |
+| Enable Leaflet's native handler (chosen) | Existing direction, limits and pointer handling; no new dependency | Scrolling over the map now zooms instead of moving the page |
+
+**Why this path:** Reuse the map library's built-in interaction rather than add a global wheel listener or custom zoom logic.
+
+**Trade-offs / risks:** Move the pointer outside the map to scroll the page. Refresh an already-open page to recreate the map with its updated initialization option. The browser check used synthetic API responses and left the user's database untouched.
+
+**Evidence:** `frontend/src/components/TripMap.tsx`, `TripMap.test.tsx`; commands: `npm test`, `npm run lint`, `npm run build`. Browser screenshot: session artifact `map-wheel-verified.png`. The first build caught an unknown mock-context type in the test; an explicit `instanceof Map` guard fixed it without a cast.
+
+**AI concepts demonstrated:** None added; this is a UI interaction change.
+
+**Interview talking point:** "I reused Leaflet's wheel handler and verified both zoom directions and the boundary between map interaction and page scrolling."
+
+**Likely follow-up questions:**
+1. Why no custom event listener? - Leaflet already implements wheel direction, zoom limits and pointer positioning.
+2. Does this zoom the whole webpage? - No; only the map responds while the pointer is over it.
+
+**Next steps:** Refresh `http://localhost:5173` and try the map; existing Pipeline/Features review work remains open.

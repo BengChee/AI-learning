@@ -7,7 +7,7 @@ Interview-portfolio project. Paste messy itineraries from several sources; an LL
 
 ## Current state
 - Tasks 1-12 done, with Task 7's live baseline and 42 LLM recordings included in this change. All configured aggregate eval targets met; Tasks 13-14 and human Pipeline/Features reviews remain open.
-- Latest work: React UI refresh, following `9eedd22` (live baseline) and `940c11e` (confirmed note removals). UI increments are local commits, not pushed; use `git log` for current IDs.
+- Latest work: React UI refresh and map mouse-wheel zoom, following `9eedd22` (live baseline) and `940c11e` (confirmed note removals). UI increments are local commits, not pushed; use `git log` for current IDs.
 - Publication target confirmed by the user: existing `origin/master`, not a new `main` branch. `.env` and the local geocoder database remain ignored; fresh checkouts still need Nominatim for live geocoding.
 - `notes/` was committed at the user's explicit request (earlier "never commit" rule is superseded).
 - Existing `backend/dev.db` is untracked and was left untouched. Do not include it in a commit.
@@ -16,7 +16,7 @@ Interview-portfolio project. Paste messy itineraries from several sources; an LL
 - LLM: installed local Ollama, OpenAI-compatible `http://localhost:11434/v1`, model `qwen2.5:7b-instruct`; live smoke test and baseline completed. The CLI assistant model is separate from the app's runtime model. `trip-hub/.env` exists and is gitignored; keep it private.
 - Layers: `StructuredLLM` -> `CachingBackend` -> `OpenAICompatBackend`; `FakeBackend` for tests.
 - UI stays on React: light cream/forest palette, shared CSS tokens, trip sidebar, desktop itinerary/map split, stacked mobile sections, native labelled controls. No new UI dependencies. Reference rationale is in the journal's React UI refresh entry.
-- Map: react-leaflet CircleMarkers coloured by day; flagged = bigger dashed black ring. `Import` reports places via optional `onPlacesChange`; `pages/Trip.tsx` composes map, legs, import, bookings, expenses.
+- Map: react-leaflet CircleMarkers coloured by day; flagged = bigger dashed black ring. Mouse wheel over the map zooms in on scroll up and out on scroll down; outside the map, normal page scrolling remains. `Import` reports places via optional `onPlacesChange`; `pages/Trip.tsx` composes map, legs, import, bookings, expenses.
 - Transport: ORS if `ORS_API_KEY` set, else keyless OSRM demo (driving; walk/cycle estimated), then straight-line fallback (all marked approximate); transit derived from drive and marked approximate; rule-based recommendation; costs are rough USD constants; `route_cache` table.
 - Bookings: text and PDF (pypdf) only. **Images rejected with 415** (no OCR/vision); gap vs spec. Manual edit sets confidence to 1.0.
 - Expenses: booking costs merged at read time; static rates in `backend/app/data/fx_rates.json` (per USD, illustrative); unknown currencies excluded and flagged. Money is float, rounded at output.
@@ -24,7 +24,7 @@ Interview-portfolio project. Paste messy itineraries from several sources; an LL
 - `evals/` lives in `backend/evals/` (spec says `trip-hub/evals/`).
 
 ## Verified vs not verified
-- Latest frontend checks: 20 tests passed, lint/build clean. Prior backend checks: 99 passed, 1 skipped; ruff/mypy clean. Ollama live smoke test passed separately.
+- Latest frontend checks: 21 tests passed, lint/build clean. Wheel zoom regression reproduced before enabling it; isolated Chrome confirmed zoom 14 -> 15 -> 14 and outside-map page scrolling. Prior backend checks: 99 passed, 1 skipped; ruff/mypy clean. Ollama live smoke test passed separately.
 - UI verified in isolated Chrome using synthetic API responses: map/tiles, booking and expense displays, 320/768/1024/1440 widths without page overflow, named controls and keyboard skip navigation; no console errors/warnings. Not a full live-data product walkthrough or accessibility certification.
 - Live baseline: 15 itineraries / 30 sources; extraction F1 0.972, geocode 0.868, merge F1 0.915, schema validity 1.000. See `backend/evals/results/qwen2.5_7b-instruct.md`. Rerun reused caches; 1801.6s is summed uncached LLM latency, not a cold-run benchmark.
 - Risks: Nishiki Market and West Lake were confidently geocoded thousands of kilometres away. Some extraction errors reflect incomplete gold labels; coordinates still need spot-checking. Do not equate aggregate target attainment with production readiness.

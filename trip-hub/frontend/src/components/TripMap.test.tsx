@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Map } from 'leaflet'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../api/imports'
 import TripMap from './TripMap'
 
@@ -19,6 +20,22 @@ const place = (over: Partial<Place>): Place => ({
 })
 
 describe('TripMap', () => {
+  it('zooms in on wheel up and out on wheel down over the map', async () => {
+    const fitBounds = vi.spyOn(Map.prototype, 'fitBounds')
+    render(<TripMap places={[place({})]} />)
+    const map = fitBounds.mock.contexts[0]
+    fitBounds.mockRestore()
+    if (!(map instanceof Map)) throw new Error('Expected a Leaflet map for the trip')
+    const initialZoom = map.getZoom()
+
+    fireEvent.wheel(map.getContainer(), { deltaY: -120 })
+    await waitFor(() => expect(map.getZoom()).toBeGreaterThan(initialZoom))
+    const zoomedIn = map.getZoom()
+
+    fireEvent.wheel(map.getContainer(), { deltaY: 120 })
+    await waitFor(() => expect(map.getZoom()).toBeLessThan(zoomedIn))
+  })
+
   it('renders one marker per located place and flags the unlocated ones', () => {
     const { container } = render(
       <TripMap

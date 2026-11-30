@@ -35,7 +35,7 @@ export default function TripMap({ places }: { places: Place[] }) {
 
   return (
     <div className="trip-map">
-      <MapContainer center={[20, 0]} zoom={2} className="map-canvas" scrollWheelZoom={false} aria-label="Trip map">
+      <MapContainer center={[20, 0]} zoom={2} className="map-canvas" scrollWheelZoom={true} aria-label="Trip map">
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
