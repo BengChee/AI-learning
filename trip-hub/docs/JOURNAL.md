@@ -32,6 +32,7 @@
 | 2026-12-01 | Task 14b: Browser smoke and demo | Real React/API flow with isolated synthetic providers; production preview avoids the existing Vite dev lock |
 | 2026-12-01 | Task 14c: CI and container checks | Pinned read-only Actions, offline quality gates and a separate fresh Compose/PostgreSQL smoke |
 | 2026-12-01 | Pivot: Browser fixture transaction isolation | Serialize sessions on the fixture's single SQLite connection; never hide races with retry or slow motion |
+| 2026-12-01 | Completion-pass verification and handoff | Native clean checkout and real-provider flow passed; preserve data and keep external/spec gaps explicit |
 
 ---
 
@@ -1153,3 +1154,76 @@ missed. I fixed transaction isolation instead of adding retries."
 2. Why an async lock? - Waiting requests yield rather than occupying all worker threads.
 
 **Next steps:** Repeat the clean-checkout browser check with this fix.
+
+---
+
+## [2026-12-01] Completion-pass verification and handoff
+
+**What was done:** Completed README, architecture/evidence notes, recorded demo,
+task reconciliation and a concise handoff. Added the opt-in synthetic real-provider
+walkthrough. Backed up the existing SQLite database, applied migrations 0007/0008,
+and restarted the normal API with current code while preserving the UI and model server.
+
+**Why (problem / goal):** Finish the approved completion pass with reproducible
+evidence, a usable local app and an honest account of unfinished requirements.
+
+**Expected output:** A clean native checkout works from the README; model import,
+map data, route selection, bookings, expenses and history work together; the user's
+existing records survive the upgrade.
+
+**Actual outcome:** The real-provider workflow passed in 538.38 seconds with an
+explicit 600-second model timeout: three source extractions, five expected Paris
+locations within 500 m, 24 ranked orders/top three, each selected transport order,
+unchanged itinerary, two bookings, EUR 690 and one persisted run.
+The normal API health and every existing trip's runs endpoint respond; UI 5173 is
+reachable. All old trip/place/run/booking/expense column values were compared
+against the consistent SQLite backup and preserved; database integrity and
+migration 0008 were verified.
+
+A fresh local clone at `440723d` installed its own dependencies, migrated and
+seeded EUR 690, served a healthy API, and passed 168 backend tests / 2 opt-in skips,
+34 frontend tests, lint/format/types/build and recorded replay. The browser
+fixture race found there was fixed in `1ff5fc2`; its clean-checkout browser rerun
+passed, including concurrent creates and all responsive checks. The main tree's
+suite includes the additional opt-in live workflow (168 passed / 3 skips).
+An independent review found no significant issues in the initial completion
+changes; subsequent timeout/fixture fixes received focused regression and
+implementation review. A geocode mutation was caught and fully restored.
+
+**Alternatives considered:** Declare everything complete because unit tests pass
+(misleading); install unavailable tools/models anyway (against the user's limits);
+verify natively and retain explicit external and spec gaps (chosen).
+
+**Why this path:** Evidence distinguishes product behavior, live model quality,
+test fixtures, deployment verification and human acceptance instead of conflating them.
+
+**Trade-offs / risks:** Docker/PostgreSQL and hosted CI have not run here. Live
+vision and human review remain open; route-provider failures can still use labeled
+estimates. Original-spec stored prompts/per-stage traces and dedupe against
+already saved places are not implemented. The new-trip walkthrough does not prove
+the populated-seed-trip import criterion. No gold labels or acceptance targets
+were weakened, no machine-wide tools/models were installed, and nothing was pushed.
+
+**Evidence:** `README.md`, `docs/architecture.md`, `docs/demo.webm`,
+`backend/tests/test_live_workflow.py`, `tasks/todo.md`, `docs/HANDOFF.md`.
+Native logs, screenshots and secret-scan reports are local session artifacts;
+the private database backup must never be committed.
+
+**AI concepts demonstrated:** Separate repeatable captured-response evaluation
+from live inference and from deterministic product-flow tests.
+
+**Interview talking point:** "I can show the running product, reproduce its tests
+from a clean checkout, and explain precisely which deployment and spec claims
+I cannot yet make."
+
+**Likely follow-up questions:**
+1. Is this production-ready? - No; it is a local showcase without authentication
+   and with explicit external/human gates.
+2. Is every original success criterion met? - No; the task list names the two
+   remaining code gaps and outstanding platform/review checks.
+3. Was user data replaced by the demo? - No; initialization preserved existing
+   trips and migration preserved their original values.
+
+**Next steps:** Human review, resolve the documented import/trace semantics,
+then authorized publication and hosted Compose/CI verification. Do not equate
+implemented showcase deliverables with a completed release checkpoint.
