@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +20,7 @@ from app.providers.llm import LLMProvider
 from app.providers.nominatim import Geocoder, NominatimGeocoder
 from evals.metrics import PRF, match_names, pair_set, prf
 from evals.oracle import OracleGeocoder, OracleLLM
+from evals.recorded import RECORDED_MODEL, RecordedGeocoder, recorded_llm
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data" / "cases.json"
@@ -26,6 +28,20 @@ RESULTS = ROOT / "results"
 FIXTURES = ROOT / "fixtures"
 GEO_RADIUS_KM = 0.5
 TARGETS = {"extraction": 0.85, "geocode": 0.85, "merge": 0.85, "schema": 0.98}
+
+
+def regression_errors(scores: dict[str, float], baseline: dict[str, float]) -> list[str]:
+    floors = {
+        "extraction_f1": TARGETS["extraction"],
+        "geocode_accuracy": TARGETS["geocode"],
+        "merge_f1": TARGETS["merge"],
+        "schema_valid_rate": TARGETS["schema"],
+    }
+    return [
+        f"{key}: {scores[key]:.6f} is below {max(target, baseline[key]):.6f}"
+        for key, target in floors.items()
+        if not math.isfinite(scores[key]) or scores[key] + 1e-12 < max(target, baseline[key])
+    ]
 
 
 @dataclass
@@ -203,6 +219,11 @@ async def evaluate(
         Base.metadata.create_all(engine)
         session = Session(engine)
         geocoder_shared = CachedGeocoder(NominatimGeocoder(), session)
+    elif mode == "recorded":
+        llm_shared = recorded_llm(FIXTURES, model or RECORDED_MODEL)
+        geocoder_shared = RecordedGeocoder(FIXTURES / "geocode.json")
+    elif mode != "oracle":
+        raise ValueError(f"Unknown eval mode: {mode}")
 
     try:
         for case in cases:
@@ -218,24 +239,45 @@ async def evaluate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="use the real LLM and Nominatim")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--live", action="store_true", help="use the real LLM and Nominatim")
+    modes.add_argument(
+        "--recorded", action="store_true", help="replay captured responses, no network"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="fail on any recorded baseline regression"
+    )
     parser.add_argument("--model", action="append", help="LLM model name; repeat to compare models")
     parser.add_argument("--limit", type=int, help="only the first N itineraries")
     args = parser.parse_args()
+    if args.check and (not args.recorded or args.limit is not None):
+        parser.error("--check requires --recorded and the full dataset (no --limit)")
 
     cases = json.loads(DATA.read_text(encoding="utf-8"))["cases"][: args.limit]
-    mode = "live" if args.live else "oracle"
+    mode = "live" if args.live else "recorded" if args.recorded else "oracle"
     RESULTS.mkdir(exist_ok=True)
-    for model in (args.model or [None]) if args.live else [None]:
-        label = model or ("oracle" if mode == "oracle" else settings.llm_model)
+    for model in (args.model or [None]) if mode != "oracle" else [None]:
+        label = model or (
+            "oracle"
+            if mode == "oracle"
+            else RECORDED_MODEL
+            if mode == "recorded"
+            else settings.llm_model
+        )
         totals, scores = asyncio.run(evaluate(cases, mode, model))
         report = render_report(label, mode, len(cases), totals, scores)
-        out = RESULTS / f"{re.sub(r'[^A-Za-z0-9._-]+', '_', label)}.md"
+        prefix = "recorded-" if mode == "recorded" else ""
+        out = RESULTS / f"{prefix}{re.sub(r'[^A-Za-z0-9._-]+', '_', label)}.md"
         out.write_text(report, encoding="utf-8")
         print(
             f"{label}: F1={scores['extraction_f1']:.2f} geo={scores['geocode_accuracy']:.2f} "
             f"merge={scores['merge_f1']:.2f} valid={scores['schema_valid_rate']:.2f} -> {out}"
         )
+        if args.check:
+            baseline = json.loads((RESULTS / "recorded-baseline.json").read_text("utf-8"))
+            errors = regression_errors(scores, baseline)
+            if errors:
+                raise SystemExit("Evaluation regression:\n" + "\n".join(errors))
 
 
 if __name__ == "__main__":

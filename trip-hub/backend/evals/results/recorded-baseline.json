@@ -1,0 +1,12 @@
+{
+  "extraction_precision": 0.9603174603174603,
+  "extraction_recall": 0.983739837398374,
+  "extraction_f1": 0.9718875502008032,
+  "geocode_accuracy": 0.8677685950413223,
+  "needs_review_rate": 0.0743801652892562,
+  "merge_precision": 1.0,
+  "merge_recall": 0.84375,
+  "merge_f1": 0.9152542372881356,
+  "schema_valid_rate": 1.0,
+  "first_try_valid_rate": 1.0
+}

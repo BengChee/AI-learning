@@ -1,0 +1,2409 @@
+{
+  "|alfama, lisbon, portugal": [
+    {
+      "provider_id": "node/207597971",
+      "display_name": "Alfama, Santa Maria Maior, Madalena, Lisboa, 1100-095, Portugal",
+      "lat": 38.7117704,
+      "lng": -9.12838,
+      "country_code": "pt",
+      "importance": 0.4155791147609246
+    },
+    {
+      "provider_id": "way/945061630",
+      "display_name": "Alfama, Madalena, Lisboa, Portugal",
+      "lat": 38.7117561,
+      "lng": -9.1320111,
+      "country_code": "pt",
+      "importance": 0.14674816433966578
+    }
+  ],
+  "|arashiyama bamboo grove": [
+    {
+      "provider_id": "relation/17656638",
+      "display_name": "嵐山竹林, 竹林の道, 嵯峨小倉山田淵山町, 右京区, 京都市, 京都府, 616-0000, 日本",
+      "lat": 35.0167419,
+      "lng": 135.6711482,
+      "country_code": "jp",
+      "importance": 0.22898814784265079
+    }
+  ],
+  "|arc de triomphe, paris, france": [
+    {
+      "provider_id": "way/226413508",
+      "display_name": "Arc de Triomphe, Tunnel de l'Étoile, Quartier du Faubourg-du-Roule, Paris 8e Arrondissement, Paris, Île-de-France, France métropolitaine, 75008, France",
+      "lat": 48.8737791,
+      "lng": 2.2950372,
+      "country_code": "fr",
+      "importance": 0.579484195672536
+    }
+  ],
+  "|aya sofya, istanbul": [
+    {
+      "provider_id": "way/109862851",
+      "display_name": "Ayasofya, 1, Ayasofya Meydanı, Cankurtaran Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0085046,
+      "lng": 28.9800112,
+      "country_code": "tr",
+      "importance": 0.6053100640971237
+    }
+  ],
+  "|basilica cistern": [
+    {
+      "provider_id": "node/11006008339",
+      "display_name": "Yerebatan Sarnıcı, 1, Yerebatan Caddesi, Alemdar Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34110, Türkiye",
+      "lat": 41.0084795,
+      "lng": 28.9783826,
+      "country_code": "tr",
+      "importance": 0.4633431188913769
+    }
+  ],
+  "|belem tower, lisbon, portugal": [
+    {
+      "provider_id": "way/24341353",
+      "display_name": "Torre de Belém, Avenida de Brasília, Pedrouços, São Francisco Xavier, Belém, Lisboa, 1400-038, Portugal",
+      "lat": 38.691586,
+      "lng": -9.2159288,
+      "country_code": "pt",
+      "importance": 0.4800292222848527
+    }
+  ],
+  "|big ben": [
+    {
+      "provider_id": "node/5288252680",
+      "display_name": "Big Ben, Emmaville, New South Wales, 2371, Australia",
+      "lat": -29.4844624,
+      "lng": 151.6580014,
+      "country_code": "au",
+      "importance": 0.16004842526894025
+    },
+    {
+      "provider_id": "node/3019436529",
+      "display_name": "Big Ben, New South Wales, Australia",
+      "lat": -32.1538672,
+      "lng": 151.8355531,
+      "country_code": "au",
+      "importance": 0.16004579766536964
+    },
+    {
+      "provider_id": "node/2844263526",
+      "display_name": "Big Ben, Queensland, Australia",
+      "lat": -19.5194444,
+      "lng": 144.5130556,
+      "country_code": "au",
+      "importance": 0.16004481651026167
+    },
+    {
+      "provider_id": "node/14275492805",
+      "display_name": "Big Ben, Tasmania, 7190, Australia",
+      "lat": -41.9233077,
+      "lng": 148.1647981,
+      "country_code": "au",
+      "importance": 0.16004324330510414
+    },
+    {
+      "provider_id": "node/10653911346",
+      "display_name": "Big Ben, Waitaki District, Canterbury, New Zealand / Aotearoa",
+      "lat": -44.830056,
+      "lng": 170.407222,
+      "country_code": "nz",
+      "importance": 0.16000999999999999
+    }
+  ],
+  "|blue mosque, istanbul": [
+    {
+      "provider_id": "relation/18055570",
+      "display_name": "Sultanahmet Camii, 7, Atmeydanı Caddesi, Sultan Ahmet Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0053843,
+      "lng": 28.9768534,
+      "country_code": "tr",
+      "importance": 0.5065690323564912
+    }
+  ],
+  "|bondi beach, sydney, australia": [
+    {
+      "provider_id": "relation/5709558",
+      "display_name": "Bondi Beach, Eastern Suburbs, Sydney, New South Wales, 2026, Australia",
+      "lat": -33.8906977,
+      "lng": 151.2724119,
+      "country_code": "au",
+      "importance": 0.44882621826855235
+    },
+    {
+      "provider_id": "way/173244595",
+      "display_name": "Bondi Beach, Eastern Suburbs, Sydney, New South Wales, Australia",
+      "lat": -33.8923133,
+      "lng": 151.2753137,
+      "country_code": "au",
+      "importance": 0.44882621826855235
+    }
+  ],
+  "|borough market": [
+    {
+      "provider_id": "way/24282400",
+      "display_name": "Borough Market, Cathedral Street, Bankside, The Borough, London Borough of Southwark, Greater London, England, SE1 9AL, United Kingdom",
+      "lat": 51.5055815,
+      "lng": -0.0901984,
+      "country_code": "gb",
+      "importance": 0.4454924665156093
+    },
+    {
+      "provider_id": "node/11189268091",
+      "display_name": "Borough Market, Bedale Street, Bermondsey Village, The Borough, London Borough of Southwark, Greater London, England, SE1 9AL, United Kingdom",
+      "lat": 51.5055935,
+      "lng": -0.0903474,
+      "country_code": "gb",
+      "importance": 9.307927061870783e-05
+    },
+    {
+      "provider_id": "node/9550749413",
+      "display_name": "Bread Ahead, Cathedral Street, Bankside, The Borough, London Borough of Southwark, Greater London, England, SE1 9DE, United Kingdom",
+      "lat": 51.5059679,
+      "lng": -0.090417,
+      "country_code": "gb",
+      "importance": 9.307927061870783e-05
+    }
+  ],
+  "|borough market, london": [
+    {
+      "provider_id": "way/24282400",
+      "display_name": "Borough Market, Green Dragon Court, Bankside, The Borough, London Borough of Southwark, Greater London, England, SE1 9AL, United Kingdom",
+      "lat": 51.5055815,
+      "lng": -0.0901984,
+      "country_code": "gb",
+      "importance": 0.4454924665156093
+    },
+    {
+      "provider_id": "node/11189268091",
+      "display_name": "Borough Market, Bedale Street, Bermondsey Village, The Borough, London Borough of Southwark, Greater London, England, SE1 9AL, United Kingdom",
+      "lat": 51.5055935,
+      "lng": -0.0903474,
+      "country_code": "gb",
+      "importance": 9.307927061870783e-05
+    },
+    {
+      "provider_id": "node/9550749413",
+      "display_name": "Bread Ahead, Cathedral Street, Bankside, The Borough, London Borough of Southwark, Greater London, England, SE1 9DE, United Kingdom",
+      "lat": 51.5059679,
+      "lng": -0.090417,
+      "country_code": "gb",
+      "importance": 9.307927061870783e-05
+    }
+  ],
+  "|british museum": [
+    {
+      "provider_id": "relation/177044",
+      "display_name": "British Museum, Great Russell Street, St Giles, Bloomsbury, London Borough of Camden, Greater London, England, WC1B 3DG, United Kingdom",
+      "lat": 51.5193118,
+      "lng": -0.1267051,
+      "country_code": "gb",
+      "importance": 0.7000751554322315
+    }
+  ],
+  "|brooklyn bridge": [
+    {
+      "provider_id": "way/375157262",
+      "display_name": "Brooklyn Bridge, Robert F. Wagner Sr. Place, Manhattan Community Board 3, Manhattan, New York County, New York, 10038, United States",
+      "lat": 40.7062175,
+      "lng": -73.9970208,
+      "country_code": "us",
+      "importance": 0.5497799061249432
+    },
+    {
+      "provider_id": "way/432550257",
+      "display_name": "Brooklyn Bridge, Civic Center, Manhattan Community Board 1, Manhattan, New York County, New York, 10038, United States",
+      "lat": 40.7103505,
+      "lng": -74.0023416,
+      "country_code": "us",
+      "importance": 0.5497799061249432
+    },
+    {
+      "provider_id": "way/432550259",
+      "display_name": "Brooklyn Bridge, Manhattan Community Board 3, Manhattan, New York County, New York, 10038, United States",
+      "lat": 40.7097438,
+      "lng": -74.0012949,
+      "country_code": "us",
+      "importance": 0.5497799061249432
+    },
+    {
+      "provider_id": "way/432550256",
+      "display_name": "Brooklyn Bridge, Dumbo, Brooklyn, Kings County, New York, 11242, United States",
+      "lat": 40.7019934,
+      "lng": -73.9918345,
+      "country_code": "us",
+      "importance": 0.5497799061249432
+    }
+  ],
+  "|buckingham palace": [
+    {
+      "provider_id": "relation/5208404",
+      "display_name": "Buckingham Palace, Buckingham Gate, Victoria, City of Westminster, Greater London, England, SW1A 1AA, United Kingdom",
+      "lat": 51.5008349,
+      "lng": -0.1430045,
+      "country_code": "gb",
+      "importance": 0.6171139384352247
+    },
+    {
+      "provider_id": "node/8846836625",
+      "display_name": "Buckingham Palace, Teton County, Wyoming, United States",
+      "lat": 43.7789985,
+      "lng": -110.8012598,
+      "country_code": "us",
+      "importance": 0.16000999999999999
+    }
+  ],
+  "|bukchon hanok village": [
+    {
+      "provider_id": "node/2669684119",
+      "display_name": "북촌한옥마을, 북촌로12길, 가회동, 종로구, 서울특별시, 03056, 대한민국",
+      "lat": 37.5823919,
+      "lng": 126.9858648,
+      "country_code": "kr",
+      "importance": 0.3250193457146212
+    }
+  ],
+  "|camp nou": [
+    {
+      "provider_id": "way/1487817712",
+      "display_name": "Camp Nou, les Torroelles, Palau-saverdera, Alt Empordà, Girona, Catalunya, España",
+      "lat": 42.288821,
+      "lng": 3.1193368,
+      "country_code": "es",
+      "importance": 0.0800592866407263
+    },
+    {
+      "provider_id": "node/13410497373",
+      "display_name": "Camp Nou, Avinguda del Doctor Marañón, Sant Ramon, la Maternitat i Sant Ramon, les Corts, Barcelona, Barcelonès, Barcelona, Catalunya, 08904, España",
+      "lat": 41.3807783,
+      "lng": 2.1156486,
+      "country_code": "es",
+      "importance": 8.435721370255616e-05
+    },
+    {
+      "provider_id": "node/7003130894",
+      "display_name": "Camp nou, Calle Manuel Nicolás Corpancho, Santa Beatriz, Lima, Lima Metropolitana, Lima, 15083, Perú",
+      "lat": -12.0666272,
+      "lng": -77.0350078,
+      "country_code": "pe",
+      "importance": 7.730144197752372e-05
+    },
+    {
+      "provider_id": "node/4384797106",
+      "display_name": "Camp Nou, Corrientes, Centro, Santa Fe, Santa Fe Capital, Departamento La Capital, Santa Fe, S3000, Argentina",
+      "lat": -31.6535835,
+      "lng": -60.7102386,
+      "country_code": "ar",
+      "importance": 6.261921110852243e-05
+    },
+    {
+      "provider_id": "way/541185421",
+      "display_name": "Camp Nou, 170, Rua Eugen Fouquet, Victor Konder, Blumenau, Santa Catarina, Região Sul, 89012-140, Brasil",
+      "lat": -26.9116537,
+      "lng": -49.0739479,
+      "country_code": "br",
+      "importance": 6.10673685816284e-05
+    }
+  ],
+  "|casa batllo": [
+    {
+      "provider_id": "relation/9427554",
+      "display_name": "Casa Batlló, 43, Passeig de Gràcia (lateral Llobregat), la Dreta de l'Eixample, l'Eixample, Barcelona, Barcelonès, Barcelona, Catalunya, 08007, España",
+      "lat": 41.3915446,
+      "lng": 2.1646961,
+      "country_code": "es",
+      "importance": 0.4861734626768807
+    }
+  ],
+  "|castelo de sao jorge": [
+    {
+      "provider_id": "way/1382432568",
+      "display_name": "Castelo de São Jorge, Rua de Santa Cruz do Castelo, Castelo, Santa Maria Maior, Madalena, Lisboa, 1100-129, Portugal",
+      "lat": 38.7139258,
+      "lng": -9.133483,
+      "country_code": "pt",
+      "importance": 0.4562703992788498
+    },
+    {
+      "provider_id": "way/83388539",
+      "display_name": "Castelo de São Jorge, Lissabon , Lisboa, 1100-478, Portugal",
+      "lat": 38.7120136,
+      "lng": -9.1332179,
+      "country_code": "pt",
+      "importance": 8.149767299911524e-05
+    },
+    {
+      "provider_id": "way/168984058",
+      "display_name": "Núcleo Museológico do Castelo de São Jorge, Rua das Cozinhas, Castelo, Santa Maria Maior, Madalena, Lisboa, 1100-129, Portugal",
+      "lat": 38.7130466,
+      "lng": -9.1339828,
+      "country_code": "pt",
+      "importance": 8.149767299911524e-05
+    },
+    {
+      "provider_id": "way/1382769668",
+      "display_name": "Cerca Fernandina, Largo de Santa Cruz do Castelo, Castelo, Santa Maria Maior, Madalena, Lisboa, 1100-245, Portugal",
+      "lat": 38.7142632,
+      "lng": -9.13276,
+      "country_code": "pt",
+      "importance": 8.149767299911524e-05
+    }
+  ],
+  "|central park": [
+    {
+      "provider_id": "way/427818536",
+      "display_name": "Central Park, New York County, New York, 11025, United States",
+      "lat": 40.7827725,
+      "lng": -73.9653627,
+      "country_code": "us",
+      "importance": 0.6120006106572555
+    },
+    {
+      "provider_id": "way/193186459",
+      "display_name": "Central Park, Chapel Street, Cowdenbeath, Fife, Alba / Scotland, KY4 9QQ, United Kingdom",
+      "lat": 56.1088882,
+      "lng": -3.3471342,
+      "country_code": "gb",
+      "importance": 0.45193253717945325
+    },
+    {
+      "provider_id": "relation/237577",
+      "display_name": "Central Park, Grays Harbor County, Washington, United States",
+      "lat": 46.972732,
+      "lng": -123.702099,
+      "country_code": "us",
+      "importance": 0.3623846332493779
+    },
+    {
+      "provider_id": "way/14868338",
+      "display_name": "Central Park, Downtown, Winnipeg, Manitoba, Canada",
+      "lat": 49.8962942,
+      "lng": -97.1486123,
+      "country_code": "ca",
+      "importance": 0.3479646975901272
+    },
+    {
+      "provider_id": "relation/20397274",
+      "display_name": "Garfield Park, 100, East Garfield Park, Chicago, West Chicago Township, Cook County, Illinois, 60624, United States",
+      "lat": 41.8813319,
+      "lng": -87.7183469,
+      "country_code": "us",
+      "importance": 0.3501849283177136
+    }
+  ],
+  "|changdeokgung secret garden": [],
+  "|chatuchak weekend market, bangkok": [
+    {
+      "provider_id": "way/37911198",
+      "display_name": "ตลาดนัดจตุจักร, ทางเข้า 2, แขวงจตุจักร, เขตจตุจักร, กรุงเทพมหานคร, 10900, ประเทศไทย",
+      "lat": 13.8002651,
+      "lng": 100.5511228,
+      "country_code": "th",
+      "importance": 0.3623846332493779
+    }
+  ],
+  "|chinatown food street": [
+    {
+      "provider_id": "way/1079980684",
+      "display_name": "Chinatown, 3, Cross Street, Woodhouse, Sheffield, South Yorkshire, England, S13 7JQ, United Kingdom",
+      "lat": 53.3587284,
+      "lng": -1.370679,
+      "country_code": "gb",
+      "importance": 7.319523918512272e-05
+    },
+    {
+      "provider_id": "node/624996170",
+      "display_name": "Chinatown, 1-17, Trenerry Street, Cooleman Court, Weston, District of Weston Creek, Australian Capital Territory, 2611, Australia",
+      "lat": -35.3415172,
+      "lng": 149.051638,
+      "country_code": "au",
+      "importance": 7.258182650487553e-05
+    },
+    {
+      "provider_id": "node/925554991",
+      "display_name": "Chinatown, Old Church Street, Athenry ED, Athenry-Oranmore Municipal District, County Galway, Connacht, H65 YY00, Éire / Ireland",
+      "lat": 53.298823,
+      "lng": -8.7476646,
+      "country_code": "ie",
+      "importance": 6.368429083691184e-05
+    },
+    {
+      "provider_id": "node/8601052575",
+      "display_name": "Chinatown, 1031, West Idaho Street, Northwest, Kalispell, Flathead County, Montana, 59901, United States",
+      "lat": 48.201026,
+      "lng": -114.331917,
+      "country_code": "us",
+      "importance": 5.720836194395388e-05
+    },
+    {
+      "provider_id": "node/2981590649",
+      "display_name": "Chinatown, High Street, Oversley Green, Alcester, Arrow, Stratford-on-Avon, Warwickshire, England, B49 5AB, United Kingdom",
+      "lat": 52.2148831,
+      "lng": -1.8699975,
+      "country_code": "gb",
+      "importance": 4.9824521248142484e-05
+    }
+  ],
+  "|colosseo": [
+    {
+      "provider_id": "way/215801333",
+      "display_name": "Colosseo, Celio, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8909421,
+      "lng": 12.491903,
+      "country_code": "it",
+      "importance": 0.5846893264327375
+    },
+    {
+      "provider_id": "relation/1834818",
+      "display_name": "Colosseo, Piazza del Colosseo, Celio, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8902572,
+      "lng": 12.4923841,
+      "country_code": "it",
+      "importance": 0.5846893264327375
+    },
+    {
+      "provider_id": "node/2213773860",
+      "display_name": "Colosseo – Fori Imperiali, Via dei Fori Imperiali, Campitelli, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8915659,
+      "lng": 12.4902082,
+      "country_code": "it",
+      "importance": 0.410690382019838
+    },
+    {
+      "provider_id": "node/11599863852",
+      "display_name": "Colosseo, Piazza del Colosseo, Monti, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8912684,
+      "lng": 12.4913087,
+      "country_code": "it",
+      "importance": 0.410690382019838
+    },
+    {
+      "provider_id": "node/623250473",
+      "display_name": "Colosseo – Fori Imperiali, Clivo di Acilio, Monti, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8917087,
+      "lng": 12.4902877,
+      "country_code": "it",
+      "importance": 0.22489365626900393
+    }
+  ],
+  "|colosseum, rome, italy": [
+    {
+      "provider_id": "way/215801333",
+      "display_name": "Colosseo, Celio, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8909421,
+      "lng": 12.491903,
+      "country_code": "it",
+      "importance": 0.5846893264327375
+    },
+    {
+      "provider_id": "relation/1834818",
+      "display_name": "Colosseo, Piazza del Colosseo, Celio, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8902572,
+      "lng": 12.4923841,
+      "country_code": "it",
+      "importance": 0.5846893264327375
+    }
+  ],
+  "|dongdaemun design plaza": [
+    {
+      "provider_id": "relation/10647068",
+      "display_name": "동대문디자인플라자, 281, 을지로, 동대문패션타운, 을지로7가, 광희동, 중구, 서울특별시, 04566, 대한민국",
+      "lat": 37.5670686,
+      "lng": 127.009899,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    }
+  ],
+  "|eiffel tower, paris, france": [
+    {
+      "provider_id": "way/5013364",
+      "display_name": "Tour Eiffel, 5, Avenue Anatole France, Quartier du Gros-Caillou, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75007, France",
+      "lat": 48.8582599,
+      "lng": 2.2945006,
+      "country_code": "fr",
+      "importance": 0.6205937724353116
+    }
+  ],
+  "|empire state building": [
+    {
+      "provider_id": "way/34633854",
+      "display_name": "Empire State Building, 350, 5th Avenue, Koreatown, Manhattan Community Board 5, Manhattan, New York County, New York, 10118, United States",
+      "lat": 40.7484421,
+      "lng": -73.9856589,
+      "country_code": "us",
+      "importance": 0.5803438355141769
+    }
+  ],
+  "|fontana di trevi": [
+    {
+      "provider_id": "relation/13448560",
+      "display_name": "Fontana di Trevi, Piazza di Trevi, Trevi, Municipio Roma I, Roma, Roma Capitale, Lazio, 00187, Italia",
+      "lat": 41.9009778,
+      "lng": 12.4832848,
+      "country_code": "it",
+      "importance": 0.5128187562941472
+    },
+    {
+      "provider_id": "node/13183516521",
+      "display_name": "Barberini, Piazza Barberini, Trevi, Municipio Roma I, Roma, Roma Capitale, Lazio, 00817, Italia",
+      "lat": 41.9038098,
+      "lng": 12.4886166,
+      "country_code": "it",
+      "importance": 0.40473259167301984
+    },
+    {
+      "provider_id": "way/746759341",
+      "display_name": "Fontana Di Trevi, Rio 2, Barra Olímpica, Rio de Janeiro, Região Sudeste, Brasil",
+      "lat": -22.9694881,
+      "lng": -43.3882542,
+      "country_code": "br",
+      "importance": 0.08008152666514073
+    }
+  ],
+  "|fushimi inari shrine": [
+    {
+      "provider_id": "node/2656063038",
+      "display_name": "伏見稲荷大社 境内案内図, 十石橋, 深草開土口町, 伏見区, 京都市, 京都府, 612-0807, 日本",
+      "lat": 34.9672545,
+      "lng": 135.7737731,
+      "country_code": "jp",
+      "importance": 0.48756610772805115
+    },
+    {
+      "provider_id": "way/237177491",
+      "display_name": "伏見稲荷, 都電通り, 東尾久三丁目, 東尾久, 荒川区, 東京都, 116-0000, 日本",
+      "lat": 35.7470541,
+      "lng": 139.7717188,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    },
+    {
+      "provider_id": "node/2656063037",
+      "display_name": "伏見稲荷大社 境内案内図, 千本鳥居, 深草石峰寺山町, 伏見区, 京都市, 京都府, 612-0807, 日本",
+      "lat": 34.966588,
+      "lng": 135.7755175,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    },
+    {
+      "provider_id": "node/3710097448",
+      "display_name": "伏見稲荷神社, 江戸小路, 鬼童町, 柳川市, 福岡県, 832-0069, 日本",
+      "lat": 33.1603673,
+      "lng": 130.3967059,
+      "country_code": "jp",
+      "importance": 5.598458838783883e-05
+    }
+  ],
+  "|fushimi inari, kyoto": [
+    {
+      "provider_id": "node/4918216766",
+      "display_name": "伏見稲荷, 稲荷停車場線, 深草一ノ坪町, 伏見区, 京都市, 京都府, 612-0007, 日本",
+      "lat": 34.9688922,
+      "lng": 135.7692574,
+      "country_code": "jp",
+      "importance": 0.38037835405938786
+    },
+    {
+      "provider_id": "node/335826656",
+      "display_name": "伏見稲荷, 稲荷停車場線, 深草一ノ坪町, 伏見区, 京都市, 京都府, 612-0007, 日本",
+      "lat": 34.968892,
+      "lng": 135.769276,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    }
+  ],
+  "|galata tower": [
+    {
+      "provider_id": "way/23236783",
+      "display_name": "Galata Kulesi, Büyük Hendek Caddesi, Kuledibi, Bereketzade Mahallesi, Beyoğlu, İstanbul, Marmara Bölgesi, 34420, Türkiye",
+      "lat": 41.0256406,
+      "lng": 28.9742134,
+      "country_code": "tr",
+      "importance": 0.45356092873116677
+    }
+  ],
+  "|gardens by the bay": [
+    {
+      "provider_id": "relation/10231144",
+      "display_name": "Gardens by the Bay, Central Region, Singapore, 018593, Singapore",
+      "lat": 1.2811486,
+      "lng": 103.86496,
+      "country_code": "sg",
+      "importance": 0.40712885412943295
+    },
+    {
+      "provider_id": "way/298087552",
+      "display_name": "Gardens by the Bay, 11, Marina Gardens Drive, Marina South, Central Region, Singapore, 019396, Singapore",
+      "lat": 1.2791404,
+      "lng": 103.8679277,
+      "country_code": "sg",
+      "importance": 0.36591189903985394
+    },
+    {
+      "provider_id": "way/171979078",
+      "display_name": "Gardens by the Bay, Marina South, Central Region, Singapore, 018593, Singapore",
+      "lat": 1.2817924,
+      "lng": 103.8659191,
+      "country_code": "sg",
+      "importance": 0.053417661554894295
+    },
+    {
+      "provider_id": "way/637063809",
+      "display_name": "Gardens by the Bay, Marina South, Central Region, Singapore, 019396, Singapore",
+      "lat": 1.2809409,
+      "lng": 103.8659916,
+      "country_code": "sg",
+      "importance": 0.053417661554894295
+    },
+    {
+      "provider_id": "way/1524336103",
+      "display_name": "Gardens by the Bay, Marina South, Central Region, Singapore, 018593, Singapore",
+      "lat": 1.2837192,
+      "lng": 103.8669355,
+      "country_code": "sg",
+      "importance": 0.053417661554894295
+    }
+  ],
+  "|gion district": [
+    {
+      "provider_id": "node/7979282265",
+      "display_name": "Gion, Mundhan, Kalsi, Dehradun, Uttarakhand, 248158, India",
+      "lat": 30.5977667,
+      "lng": 77.9751527,
+      "country_code": "in",
+      "importance": 0.13337083466849772
+    },
+    {
+      "provider_id": "node/6215003785",
+      "display_name": "Gion, 197, Rua de O Comércio do Porto, São Domingos, Conjunto Urbano da Ribeira, Zona Histórica do Porto, Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória, Porto, 4050-209, Portugal",
+      "lat": 41.1424588,
+      "lng": -8.6156358,
+      "country_code": "pt",
+      "importance": 5.988784618901377e-05
+    }
+  ],
+  "|gothic quarter": [
+    {
+      "provider_id": "relation/4127655",
+      "display_name": "el Gòtic, Ciutat Vella, Barcelona, Barcelonès, Barcelona, Catalunya, 08002, España",
+      "lat": 41.38384,
+      "lng": 2.1745119,
+      "country_code": "es",
+      "importance": 0.48502966637068307
+    }
+  ],
+  "|grand bazar, istanbul": [
+    {
+      "provider_id": "way/303807317",
+      "display_name": "Kapalı Çarşı, Mahmutpaşa Yokuşu, Beyazıt Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34126, Türkiye",
+      "lat": 41.0109541,
+      "lng": 28.9680224,
+      "country_code": "tr",
+      "importance": 0.4164918895942647
+    },
+    {
+      "provider_id": "node/4721808990",
+      "display_name": "Kapali Carsi, Çarşıkapı Nur-u Osmaniye Caddesi, Mahmutpaşa, Molla Fenari Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34120, Türkiye",
+      "lat": 41.0101095,
+      "lng": 28.969963,
+      "country_code": "tr",
+      "importance": 8.147783627064954e-05
+    }
+  ],
+  "|grand palace, bangkok": [
+    {
+      "provider_id": "way/23482754",
+      "display_name": "พระบรมมหาราชวัง, ถนนรัตนพิศาล, ท่าช้าง, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.7493514,
+      "lng": 100.4918643,
+      "country_code": "th",
+      "importance": 0.4821004088859831
+    }
+  ],
+  "|gyeongbokgung": [
+    {
+      "provider_id": "relation/5501517",
+      "display_name": "경복궁, 자하문로4길, 적선동, 사직동, 종로구, 서울특별시, 03044, 대한민국",
+      "lat": 37.579754,
+      "lng": 126.9766818,
+      "country_code": "kr",
+      "importance": 0.4950112988463731
+    },
+    {
+      "provider_id": "node/6033544429",
+      "display_name": "경복궁, 130, 사직로, 적선동, 사직동, 종로구, 서울특별시, 03170, 대한민국",
+      "lat": 37.5757873,
+      "lng": 126.973526,
+      "country_code": "kr",
+      "importance": 0.3971205322578132
+    },
+    {
+      "provider_id": "node/6098758817",
+      "display_name": "Gyeongbokgung, ບ້ານ ທົ່ງກາງ ຮ່ອມ 8, ບ. ທົ່ງກາງ, ທ່າພະລານໄຊ, ວຽງຈັນ, Sisattanāk, ນະຄອນຫຼວງວຽງຈັນ, 10010, ປະເທດລາວ",
+      "lat": 17.9369992,
+      "lng": 102.6253634,
+      "country_code": "la",
+      "importance": 5.83131151292747e-05
+    },
+    {
+      "provider_id": "way/1217118158",
+      "display_name": "경복궁, 율곡로, 중학동, 종로1·2·3·4가동, 종로구, 서울특별시, 03142, 대한민국",
+      "lat": 37.5757894,
+      "lng": 126.979368,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    },
+    {
+      "provider_id": "node/355173059",
+      "display_name": "경복궁, 사직로, 적선동, 사직동, 종로구, 서울특별시, 03170, 대한민국",
+      "lat": 37.5757585,
+      "lng": 126.9735668,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    }
+  ],
+  "|gyeongbokgung palace": [
+    {
+      "provider_id": "relation/5501517",
+      "display_name": "경복궁, 율곡로, 중학동, 종로1·2·3·4가동, 종로구, 서울특별시, 03142, 대한민국",
+      "lat": 37.579754,
+      "lng": 126.9766818,
+      "country_code": "kr",
+      "importance": 0.4950112988463731
+    }
+  ],
+  "|hagia sophia": [
+    {
+      "provider_id": "way/109862851",
+      "display_name": "Ayasofya, 1, Ayasofya Meydanı, Cankurtaran Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0085046,
+      "lng": 28.9800112,
+      "country_code": "tr",
+      "importance": 0.6053100640971237
+    },
+    {
+      "provider_id": "way/27715355",
+      "display_name": "Αγία Σοφία, Καθηγητού Κεραμοπούλου, 1η Κοινότητα Θεσσαλονίκης, Δημοτική Ενότητα Θεσαλονίκης, Δήμος Θεσσαλονίκης, Μητροπολιτική Ενότητα Θεσσαλονίκης, Περιφέρεια Κεντρικής Μακεδονίας, Αποκεντρωμένη Διοίκηση Μακεδονίας - Θράκης, 546 22, Ελλάς",
+      "lat": 40.6328137,
+      "lng": 22.9469795,
+      "country_code": "gr",
+      "importance": 0.4681489810215199
+    },
+    {
+      "provider_id": "way/192225327",
+      "display_name": "Ayasofya, Kılıçaslan Caddesi, Mahmut Çelebi, İznik, Bursa, Marmara Bölgesi, 16860, Türkiye",
+      "lat": 40.4291863,
+      "lng": 29.7201963,
+      "country_code": "tr",
+      "importance": 0.2861574737770128
+    }
+  ],
+  "|harbour bridge, sydney, australia": [
+    {
+      "provider_id": "relation/3178788",
+      "display_name": "Sydney Harbour Bridge, Cahill Walk, Milsons Point, Lower North Shore, Sydney, New South Wales, 2061, Australia",
+      "lat": -33.8521165,
+      "lng": 151.2107812,
+      "country_code": "au",
+      "importance": 0.49408233952409736
+    },
+    {
+      "provider_id": "node/12827917933",
+      "display_name": "Harbour Bridge, Alfred Street South, Milsons Point, Lower North Shore, Sydney, New South Wales, 2061, Australia",
+      "lat": -33.849751,
+      "lng": 151.2118403,
+      "country_code": "au",
+      "importance": 8.246051728079679e-05
+    }
+  ],
+  "|ho chi minh mausoleum, hanoi": [
+    {
+      "provider_id": "way/37625751",
+      "display_name": "Lăng Chủ tịch Hồ Chí Minh, 1, Đường Hùng Vương, Phường Ba Đình, Thành phố Hà Nội, 11120, Việt Nam",
+      "lat": 21.0367831,
+      "lng": 105.8346888,
+      "country_code": "vn",
+      "importance": 0.4332019127802897
+    }
+  ],
+  "|hoan kiem lake, hanoi": [
+    {
+      "provider_id": "relation/198437",
+      "display_name": "Hồ Hoàn Kiếm, Phường Hoàn Kiếm, Thành phố Hà Nội, 11024, Việt Nam",
+      "lat": 21.0288313,
+      "lng": 105.8525357,
+      "country_code": "vn",
+      "importance": 0.44650336583499306
+    }
+  ],
+  "|hồ hoàn kiếm": [
+    {
+      "provider_id": "relation/198437",
+      "display_name": "Hồ Hoàn Kiếm, Phường Hoàn Kiếm, Thành phố Hà Nội, 11024, Việt Nam",
+      "lat": 21.0288313,
+      "lng": 105.8525357,
+      "country_code": "vn",
+      "importance": 0.44650336583499306
+    }
+  ],
+  "|jeronimos monastery, lisbon, portugal": [
+    {
+      "provider_id": "relation/3258300",
+      "display_name": "Mosteiro dos Jerónimos, Praça do Império, São Francisco Xavier, Belém, Lisboa, 1400-206, Portugal",
+      "lat": 38.6977531,
+      "lng": -9.2055912,
+      "country_code": "pt",
+      "importance": 0.490485597781388
+    },
+    {
+      "provider_id": "relation/11318514",
+      "display_name": "Mosteiro dos Jerónimos, Rua dos Jerónimos, São Francisco Xavier, Belém, Lisboa, 1400-211, Portugal",
+      "lat": 38.6980083,
+      "lng": -9.2057435,
+      "country_code": "pt",
+      "importance": 0.490485597781388
+    }
+  ],
+  "|jim thompson house": [
+    {
+      "provider_id": "way/341577338",
+      "display_name": "พิพิธภัณฑ์บ้านจิม ทอมป์สัน, 6, ซอยเกษมสันต์ 2, แขวงวังใหม่, เขตปทุมวัน, กรุงเทพมหานคร, 10330, ประเทศไทย",
+      "lat": 13.7492268,
+      "lng": 100.5282811,
+      "country_code": "th",
+      "importance": 0.3511138876399894
+    },
+    {
+      "provider_id": "way/897909009",
+      "display_name": "Jim Thompson House, ซอยเกษมสันต์ 2, แขวงวังใหม่, เขตปทุมวัน, กรุงเทพมหานคร, 10330, ประเทศไทย",
+      "lat": 13.7493134,
+      "lng": 100.5284842,
+      "country_code": "th",
+      "importance": 7.662546730750007e-05
+    }
+  ],
+  "|kinkakuji golden pavilion, kyoto": [
+    {
+      "provider_id": "way/98115917",
+      "display_name": "金閣寺, 金閣寺町, 馬喰町, 北区, 京都市, 京都府, 603-8361, 日本",
+      "lat": 35.0395293,
+      "lng": 135.7295373,
+      "country_code": "jp",
+      "importance": 0.46239436852783805
+    }
+  ],
+  "|kiyomizu-dera": [
+    {
+      "provider_id": "way/336641107",
+      "display_name": "清水寺, Kiyomizu Slope, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.994303,
+      "lng": 135.7844389,
+      "country_code": "jp",
+      "importance": 0.48358141372444075
+    }
+  ],
+  "|kiyomizudera temple, kyoto": [
+    {
+      "provider_id": "way/336641107",
+      "display_name": "清水寺, 茶わん坂, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.994303,
+      "lng": 135.7844389,
+      "country_code": "jp",
+      "importance": 0.48358141372444075
+    },
+    {
+      "provider_id": "node/3648228389",
+      "display_name": "「清水寺」境界標, 常盤橋, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.9950145,
+      "lng": 135.7852377,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    },
+    {
+      "provider_id": "node/3478237301",
+      "display_name": "清水寺瀧, 常盤橋, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.9951021,
+      "lng": 135.7843257,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    },
+    {
+      "provider_id": "node/3478407068",
+      "display_name": "清水寺　奥の院道, 音羽道, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.9931123,
+      "lng": 135.78534,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    },
+    {
+      "provider_id": "node/3475015543",
+      "display_name": "清水寺瀧, 音羽道, 清水一丁目, 辰巳町, 東山区, 京都市, 京都府, 605-0862, 日本",
+      "lat": 34.9948477,
+      "lng": 135.7840927,
+      "country_code": "jp",
+      "importance": 7.531471732657385e-05
+    }
+  ],
+  "|la boqueria market": [],
+  "|la sagrada familia": [
+    {
+      "provider_id": "relation/4127730",
+      "display_name": "la Sagrada Família, l'Eixample, Barcelona, Barcelonès, Barcelona, Catalunya, España",
+      "lat": 41.4044407,
+      "lng": 2.1748611,
+      "country_code": "es",
+      "importance": 0.41288171956074493
+    },
+    {
+      "provider_id": "node/5008601208",
+      "display_name": "La Sagrada Familia, Tanquián de Escobedo, San Luis Potosí, México",
+      "lat": 21.6592963,
+      "lng": -98.6635517,
+      "country_code": "mx",
+      "importance": 0.1333733340962844
+    },
+    {
+      "provider_id": "node/9041616086",
+      "display_name": "La Sagrada Familia, Jesús María, Región Altos Sur, Jalisco, 47950, México",
+      "lat": 20.617785,
+      "lng": -102.2154758,
+      "country_code": "mx",
+      "importance": 0.1333733340962844
+    },
+    {
+      "provider_id": "way/934825219",
+      "display_name": "La sagrada familia, San Pedro, Casco urbano de Chía, Chía, Sabana Centro, Cundinamarca, RAP (Especial) Central, Colombia",
+      "lat": 4.8680755,
+      "lng": -74.0549373,
+      "country_code": "co",
+      "importance": 0.0800538803692683
+    },
+    {
+      "provider_id": "way/1245298191",
+      "display_name": "La Sagrada Familia, Vereda La Capilla, Vélez, Santander, RAP Gran Santander, Colombia",
+      "lat": 5.9964047,
+      "lng": -73.6680981,
+      "country_code": "co",
+      "importance": 0.08004924925612265
+    }
+  ],
+  "|le louvre": [
+    {
+      "provider_id": "node/4433081237",
+      "display_name": "Le Louvre, Vernix, Avranches, Manche, Normandie, France métropolitaine, 50370, France",
+      "lat": 48.7162025,
+      "lng": -1.242691,
+      "country_code": "fr",
+      "importance": 0.13339786144808116
+    },
+    {
+      "provider_id": "node/11141120358",
+      "display_name": "Le Louvre, Bobital, Dinan, Côtes-d'Armor, Bretagne, France métropolitaine, 22100, France",
+      "lat": 48.4078932,
+      "lng": -2.1011099,
+      "country_code": "fr",
+      "importance": 0.1333961417563134
+    },
+    {
+      "provider_id": "node/11225108362",
+      "display_name": "Le Louvre, Pluduno, Val-d'Arguenon, Dinan, Côtes-d'Armor, Bretagne, France métropolitaine, 22130, France",
+      "lat": 48.5445747,
+      "lng": -2.2695939,
+      "country_code": "fr",
+      "importance": 0.13339510566872662
+    },
+    {
+      "provider_id": "node/13521204999",
+      "display_name": "Le Louvre, Saint-Médard-sur-Ille, Rennes, Ille-et-Vilaine, Bretagne, France métropolitaine, 35250, France",
+      "lat": 48.2735753,
+      "lng": -1.6602434,
+      "country_code": "fr",
+      "importance": 0.13339505989166092
+    },
+    {
+      "provider_id": "node/3197683302",
+      "display_name": "Le Louvre, Beaumont-sur-Lèze, Muret, Haute-Garonne, Occitanie, France métropolitaine, 31870, France",
+      "lat": 43.3532063,
+      "lng": 1.358996,
+      "country_code": "fr",
+      "importance": 0.10673114137483784
+    }
+  ],
+  "|louvre museum, paris, france": [
+    {
+      "provider_id": "relation/7515426",
+      "display_name": "Musée du Louvre, Galerie Véro-Dodat, Quartier Les Halles, Paris 1er Arrondissement, Paris, Île-de-France, France métropolitaine, 75001, France",
+      "lat": 48.8611473,
+      "lng": 2.3380277,
+      "country_code": "fr",
+      "importance": 0.7007075748892404
+    }
+  ],
+  "|lumphini park, thailand": [
+    {
+      "provider_id": "way/23483299",
+      "display_name": "สวนลุมพินี, 192, เขตปทุมวัน, กรุงเทพมหานคร, 10330, ประเทศไทย",
+      "lat": 13.7306004,
+      "lng": 100.5415377,
+      "country_code": "th",
+      "importance": 0.3771535532601069
+    }
+  ],
+  "|lx factory": [
+    {
+      "provider_id": "way/221960606",
+      "display_name": "LX Factory, 103, Alcântara, Lisboa, 1300-501, Portugal",
+      "lat": 38.7026001,
+      "lng": -9.1786619,
+      "country_code": "pt",
+      "importance": 0.04539457909600718
+    }
+  ],
+  "|marina bay sands skypark": [],
+  "|marina bay sands, singapore, singapore": [
+    {
+      "provider_id": "node/4302905987",
+      "display_name": "Marina Bay Sands, 10, Bayfront Avenue, Bayfront Subzone, Civic District, Downtown Core, Central Region, Singapore, 018956, Singapore",
+      "lat": 1.2836965,
+      "lng": 103.8607226,
+      "country_code": "sg",
+      "importance": 0.46658588691550174
+    },
+    {
+      "provider_id": "node/7147947015",
+      "display_name": "Marina Bay Sands, Bayfront Avenue, Bayfront, Civic District, Downtown Core, Central Region, Singapore, 018971, Singapore",
+      "lat": 1.2856301,
+      "lng": 103.8610186,
+      "country_code": "sg",
+      "importance": 8.432822156095243e-05
+    }
+  ],
+  "|meiji jingu shrine, tokyo, japan": [
+    {
+      "provider_id": "way/469908925",
+      "display_name": "明治神宮, 1, 代々木神園町, 渋谷区, 東京都, 151-8557, 日本",
+      "lat": 35.6748417,
+      "lng": 139.6996266,
+      "country_code": "jp",
+      "importance": 0.49342063745846637
+    },
+    {
+      "provider_id": "way/1135849071",
+      "display_name": "明治神宮ミュージアム, 南参道, 代々木神園町, 渋谷区, 東京都, 151-0052, 日本",
+      "lat": 35.6723495,
+      "lng": 139.7021698,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    }
+  ],
+  "|meiji shrine, tokyo": [
+    {
+      "provider_id": "way/469908925",
+      "display_name": "明治神宮, 1, 代々木神園町, 渋谷区, 東京都, 151-8557, 日本",
+      "lat": 35.6748417,
+      "lng": 139.6996266,
+      "country_code": "jp",
+      "importance": 0.49342063745846637
+    }
+  ],
+  "|mercat de la boqueria": [
+    {
+      "provider_id": "relation/6288735",
+      "display_name": "Mercat de Sant Josep - La Boqueria, 91, La Rambla, el Raval, Ciutat Vella, Barcelona, Barcelonès, Barcelona, Catalunya, 08001, España",
+      "lat": 41.381736,
+      "lng": 2.1715515,
+      "country_code": "es",
+      "importance": 0.40842317558839564
+    }
+  ],
+  "|merlion park": [
+    {
+      "provider_id": "way/687917300",
+      "display_name": "Merlion Park, Civic District, Downtown Core, Central Region, Singapore",
+      "lat": 1.2856852,
+      "lng": 103.8541592,
+      "country_code": "sg",
+      "importance": 0.08008432822156097
+    },
+    {
+      "provider_id": "way/164881352",
+      "display_name": "Merlion Park, Clifford Pier, Civic District, Downtown Core, Central Region, Singapore, 049215, Singapore",
+      "lat": 1.2869646,
+      "lng": 103.8544639,
+      "country_code": "sg",
+      "importance": 0.053417661554894295
+    }
+  ],
+  "|merlion statue, singapore, singapore": [
+    {
+      "provider_id": "node/5643671052",
+      "display_name": "Merlion Guardian Statue, Ang Mo Kio Avenue 1, Shangri-la, Kebun Baru, Ang Mo Kio, North-east Region, Singapore, 560218, Singapore",
+      "lat": 1.3647769,
+      "lng": 103.8411217,
+      "country_code": "sg",
+      "importance": 8.432822156095243e-05
+    },
+    {
+      "provider_id": "node/5643671051",
+      "display_name": "Merlion Guardian Statue, Ang Mo Kio Avenue 1, Shangri-la, Kebun Baru, Ang Mo Kio, North-east Region, Singapore, 560220, Singapore",
+      "lat": 1.3648317,
+      "lng": 103.8409209,
+      "country_code": "sg",
+      "importance": 8.432822156095243e-05
+    }
+  ],
+  "|moma": [
+    {
+      "provider_id": "way/278346578",
+      "display_name": "MoMA, 11, West 53rd Street, Midtown East, Manhattan Community Board 5, Manhattan, New York County, New York, 10019, United States",
+      "lat": 40.7616124,
+      "lng": -73.9774992,
+      "country_code": "us",
+      "importance": 0.6600292462155531
+    },
+    {
+      "provider_id": "relation/11981794",
+      "display_name": "Moma, Nampula, Zona Norte, Moçambique",
+      "lat": -16.7627577,
+      "lng": 39.2216925,
+      "country_code": "mz",
+      "importance": 0.40842317558839564
+    }
+  ],
+  "|monkey forest, ubud": [
+    {
+      "provider_id": "relation/9732447",
+      "display_name": "Mandala Wisata Wenara Wana, Ubud, Mas, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.5187349,
+      "lng": 115.2583202,
+      "country_code": "id",
+      "importance": 0.24782860043147328
+    },
+    {
+      "provider_id": "way/1485870211",
+      "display_name": "subak monkey forest, Ubud, Mas, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.5283906,
+      "lng": 115.2599277,
+      "country_code": "id",
+      "importance": 0.10672619439993894
+    },
+    {
+      "provider_id": "way/704829272",
+      "display_name": "Jalan Monkey Forest, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.514377,
+      "lng": 115.2605265,
+      "country_code": "id",
+      "importance": 0.053392861066605596
+    },
+    {
+      "provider_id": "way/1090921320",
+      "display_name": "Jalan Monkey Forest, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.5082077,
+      "lng": 115.2619454,
+      "country_code": "id",
+      "importance": 0.053392861066605596
+    },
+    {
+      "provider_id": "node/6516440785",
+      "display_name": "Sensatia Botanicals Monkey Forest, Jalan Monkey Forest, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.5082543,
+      "lng": 115.2619254,
+      "country_code": "id",
+      "importance": 5.952773327225174e-05
+    }
+  ],
+  "|montmartre": [
+    {
+      "provider_id": "relation/6438767",
+      "display_name": "Montmartre, Paris, Île-de-France, France métropolitaine, France",
+      "lat": 48.8854619,
+      "lng": 2.3391535,
+      "country_code": "fr",
+      "importance": 0.5949966022664689
+    },
+    {
+      "provider_id": "node/1863664714",
+      "display_name": "Montmartre, Paris, Île-de-France, France métropolitaine, 75018, France",
+      "lat": 48.8867054,
+      "lng": 2.3415715,
+      "country_code": "fr",
+      "importance": 0.5949966022664689
+    },
+    {
+      "provider_id": "node/256897079",
+      "display_name": "Grands Boulevards, Boulevard Poissonnière, Quartier du Faubourg-Montmartre, Paris 9e Arrondissement, Paris, Île-de-France, France métropolitaine, 75002, France",
+      "lat": 48.8714412,
+      "lng": 2.3434953,
+      "country_code": "fr",
+      "importance": 0.47131484759845954
+    },
+    {
+      "provider_id": "relation/14686099",
+      "display_name": "Montmartre, Saskatchewan, S0G 3M0, Canada",
+      "lat": 50.2176095,
+      "lng": -103.4483712,
+      "country_code": "ca",
+      "importance": 0.18671353246356906
+    }
+  ],
+  "|musee d'orsay": [
+    {
+      "provider_id": "way/63178753",
+      "display_name": "Musée d'Orsay, 1, Rue de la Légion d'Honneur, Quartier Saint-Thomas-d'Aquin, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75007, France",
+      "lat": 48.8599179,
+      "lng": 2.3265849,
+      "country_code": "fr",
+      "importance": 0.6388631434938513
+    },
+    {
+      "provider_id": "node/2379542204",
+      "display_name": "Musée d'Orsay, 62, Rue de Lille, Quartier Saint-Thomas-d'Aquin, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75343, France",
+      "lat": 48.8605888,
+      "lng": 2.3259096,
+      "country_code": "fr",
+      "importance": 0.3955795074137208
+    }
+  ],
+  "|myeongdong": [
+    {
+      "provider_id": "node/6036160341",
+      "display_name": "명동, 퇴계로, 충무로1가, 명동, 중구, 서울특별시, 04631, 대한민국",
+      "lat": 37.5608977,
+      "lng": 126.9863762,
+      "country_code": "kr",
+      "importance": 0.406866891643569
+    },
+    {
+      "provider_id": "node/13050815153",
+      "display_name": "명동, 심포리, 김제시, 전북특별자치도, 54301, 대한민국",
+      "lat": 35.8572843,
+      "lng": 126.7164738,
+      "country_code": "kr",
+      "importance": 0.13338771267261768
+    }
+  ],
+  "|n seoul tower": [
+    {
+      "provider_id": "node/14007758601",
+      "display_name": "Viewpoint of the N Seoul Tower, 녹사평대로, 용산동4가, 이태원2동, 용산구, 서울특별시, 04345, 대한민국",
+      "lat": 37.5349513,
+      "lng": 126.9870892,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    },
+    {
+      "provider_id": "node/3863007895",
+      "display_name": "N서울타워 기프트샵, 서울한양도성 3코스 남산구간, 예장동, 필동, 중구, 서울특별시, 04340, 대한민국",
+      "lat": 37.55127,
+      "lng": 126.9882805,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    }
+  ],
+  "|namsan tower": [
+    {
+      "provider_id": "node/770883301",
+      "display_name": "남산타워, 서울한양도성 3코스 남산구간, 예장동, 필동, 중구, 서울특별시, 04340, 대한민국",
+      "lat": 37.5523732,
+      "lng": 126.9872924,
+      "country_code": "kr",
+      "importance": 7.29800869763793e-05
+    },
+    {
+      "provider_id": "relation/16474080",
+      "display_name": "남산서울타워, 105, 남산공원길, 용산동2가, 용산2가동, 용산구, 서울특별시, 04340, 대한민국",
+      "lat": 37.5512692,
+      "lng": 126.9882959,
+      "country_code": "kr",
+      "importance": 0.41081406578491936
+    }
+  ],
+  "|nishiki market": [
+    {
+      "provider_id": "node/11507956923",
+      "display_name": "Nishiki Ramen & Sushi, Center Point Way, Kentlands Market Square, Kentlands, Gaithersburg, Montgomery County, Maryland, 20878, United States",
+      "lat": 39.1216259,
+      "lng": -77.2379224,
+      "country_code": "us",
+      "importance": 5.64332036316017e-05
+    }
+  ],
+  "|nishiki market, kyoto": [],
+  "|notre-dame, paris, france": [
+    {
+      "provider_id": "way/201611261",
+      "display_name": "Cathédrale Notre-Dame de Paris, 6, Parvis Notre-Dame - Place Jean-Paul II, Quartier Les Îles, Paris 4e Arrondissement, Paris, Île-de-France, France métropolitaine, 75004, France",
+      "lat": 48.8529371,
+      "lng": 2.3500501,
+      "country_code": "fr",
+      "importance": 0.6112868730397327
+    }
+  ],
+  "|old quarter, hanoi": [
+    {
+      "provider_id": "node/5070808921",
+      "display_name": "Old Quarter, Phố Tạ Hiện, Tổ dân phố Hàng Buồm 3, Phường Hoàn Kiếm, Thành phố Hà Nội, 11024, Việt Nam",
+      "lat": 21.0349204,
+      "lng": 105.852144,
+      "country_code": "vn",
+      "importance": 7.283054856179167e-05
+    },
+    {
+      "provider_id": "node/11090978626",
+      "display_name": "Khu phố cổ, Tổ dân phố Hàng Buồm 1, Phường Hoàn Kiếm, Thành phố Hà Nội, 11024, Việt Nam",
+      "lat": 21.0353243,
+      "lng": 105.8500395,
+      "country_code": "vn",
+      "importance": 0.13340616388189516
+    },
+    {
+      "provider_id": "relation/20663236",
+      "display_name": "Khu phố cổ, Phường Hoàn Kiếm, Thành phố Hà Nội, 11024, Việt Nam",
+      "lat": 21.0348155,
+      "lng": 105.8503474,
+      "country_code": "vn",
+      "importance": 0.0667394972152285
+    }
+  ],
+  "|pantheon, rome, italy": [
+    {
+      "provider_id": "relation/3374342",
+      "display_name": "Pantheon, Piazza della Rotonda, Colonna, Municipio Roma I, Roma, Roma Capitale, Lazio, 00186, Italia",
+      "lat": 41.898616,
+      "lng": 12.4768334,
+      "country_code": "it",
+      "importance": 0.5765802934853728
+    }
+  ],
+  "|parc guell": [
+    {
+      "provider_id": "way/66713401",
+      "display_name": "Parc Güell, Carrer de Sant Eudald, el Coll, Gràcia, Barcelona, Barcelonès, Barcelona, Catalunya, 08023, España",
+      "lat": 41.4142348,
+      "lng": 2.1524576,
+      "country_code": "es",
+      "importance": 0.48802381862418537
+    },
+    {
+      "provider_id": "way/576889603",
+      "display_name": "Parc Guell, Avinguda del Santuari de Sant Josep de la Muntanya, la Salut, Gràcia, Barcelona, Barcelonès, Barcelona, Catalunya, 08023, España",
+      "lat": 41.4128267,
+      "lng": 2.1521648,
+      "country_code": "es",
+      "importance": 8.435721370255616e-05
+    },
+    {
+      "provider_id": "node/7292451793",
+      "display_name": "Parc Guell, Carretera del Carmel, el Carmel, Horta-Guinardó, Barcelona, Barcelonès, Barcelona, Catalunya, 08024, España",
+      "lat": 41.4151333,
+      "lng": 2.1547494,
+      "country_code": "es",
+      "importance": 8.435721370255616e-05
+    },
+    {
+      "provider_id": "node/7292455985",
+      "display_name": "Parc Guell, Viaducte de Dalt, la Salut, Gràcia, Barcelona, Barcelonès, Barcelona, Catalunya, 08023, España",
+      "lat": 41.4161007,
+      "lng": 2.1535757,
+      "country_code": "es",
+      "importance": 8.435721370255616e-05
+    },
+    {
+      "provider_id": "node/4717176036",
+      "display_name": "Parc Güell, Carretera del Carmel, el Carmel, Horta-Guinardó, Barcelona, Barcelonès, Barcelona, Catalunya, 08024, España",
+      "lat": 41.4153832,
+      "lng": 2.1548517,
+      "country_code": "es",
+      "importance": 8.435721370255616e-05
+    }
+  ],
+  "|park guell": [
+    {
+      "provider_id": "way/66713401",
+      "display_name": "Parc Güell, Carrer de Sant Eudald, el Coll, Gràcia, Barcelona, Barcelonès, Barcelona, Catalunya, 08023, España",
+      "lat": 41.4142348,
+      "lng": 2.1524576,
+      "country_code": "es",
+      "importance": 0.48802381862418537
+    },
+    {
+      "provider_id": "way/493922790",
+      "display_name": "Park Guell, Douglas County, Colorado, United States",
+      "lat": 39.5467567,
+      "lng": -104.7979576,
+      "country_code": "us",
+      "importance": 0.08003500190737771
+    }
+  ],
+  "|praca do comercio": [
+    {
+      "provider_id": "way/677181958",
+      "display_name": "Praça do Comércio, São Nicolau, Santa Maria Maior, Madalena, Lisboa, 1100-148, Portugal",
+      "lat": 38.7077151,
+      "lng": -9.1365238,
+      "country_code": "pt",
+      "importance": 0.4362046242762565
+    },
+    {
+      "provider_id": "way/162393602",
+      "display_name": "Praça do Comércio, Vila Redenção, Goiânia, Goiás, Região Centro-Oeste, Brasil",
+      "lat": -16.7190969,
+      "lng": -49.2429676,
+      "country_code": "br",
+      "importance": 0.08006660791943233
+    },
+    {
+      "provider_id": "way/172031102",
+      "display_name": "Praça do Comércio, Vale do Jatobá, Barreiro, Belo Horizonte, Minas Gerais, Região Sudeste, Brasil",
+      "lat": -20.008874,
+      "lng": -44.0376169,
+      "country_code": "br",
+      "importance": 0.08006198290989544
+    },
+    {
+      "provider_id": "way/400980241",
+      "display_name": "Praça do Comércio, Pitarana, Montalvânia, Minas Gerais, Região Sudeste, Brasil",
+      "lat": -14.3168586,
+      "lng": -44.4598077,
+      "country_code": "br",
+      "importance": 0.08006017013809412
+    },
+    {
+      "provider_id": "way/1534115269",
+      "display_name": "Praça do Comércio, Itapeipu, Jacobina, Bahia, Região Nordeste, Brasil",
+      "lat": -11.3165866,
+      "lng": -40.3523273,
+      "country_code": "br",
+      "importance": 0.08005903181506062
+    }
+  ],
+  "|pura luhur uluwatu": [
+    {
+      "provider_id": "way/707659668",
+      "display_name": "Pura Luhur Uluwatu, Jalan Raya Uluwatu, Pecatu, Kuta Selatan, Badung, Bali, 80361, Indonesia",
+      "lat": -8.8293693,
+      "lng": 115.0843428,
+      "country_code": "id",
+      "importance": 0.3946371813123099
+    }
+  ],
+  "|roman forum, rome, italy": [
+    {
+      "provider_id": "relation/1841080",
+      "display_name": "Forum Romanum, Via Sacra, Campitelli, Municipio Roma I, Roma, Roma Capitale, Lazio, 00184, Italia",
+      "lat": 41.8916414,
+      "lng": 12.4867296,
+      "country_code": "it",
+      "importance": 0.5816580094614815
+    }
+  ],
+  "|royal botanic garden, sydney, australia": [
+    {
+      "provider_id": "relation/3744999",
+      "display_name": "Royal Botanic Garden, Sydney, New South Wales, Australia",
+      "lat": -33.8627694,
+      "lng": 151.215711,
+      "country_code": "au",
+      "importance": 0.4493771408372394
+    }
+  ],
+  "|sacre-coeur": [
+    {
+      "provider_id": "way/23762981",
+      "display_name": "Basilique du Sacré-Cœur, Rue du Chevalier de la Barre, Quartier de Clignancourt, Paris 18e Arrondissement, Paris, Île-de-France, France métropolitaine, 75018, France",
+      "lat": 48.8868058,
+      "lng": 2.3430153,
+      "country_code": "fr",
+      "importance": 0.5325382896543615
+    },
+    {
+      "provider_id": "relation/7719069",
+      "display_name": "Sacré-Coeur, La Haute-Côte-Nord, Côte-Nord, Québec, G0T 1Y0, Canada",
+      "lat": 48.233363,
+      "lng": -69.800262,
+      "country_code": "ca",
+      "importance": 0.3151525238377993
+    },
+    {
+      "provider_id": "node/5861947634",
+      "display_name": "Sacré-Coeur, Quartier Nord Rocade, Avignon, Vaucluse, Provence-Alpes-Côte d'Azur, France métropolitaine, 84000, France",
+      "lat": 43.9398615,
+      "lng": 4.8141691,
+      "country_code": "fr",
+      "importance": 0.13340554436560614
+    }
+  ],
+  "|sagrada familia": [
+    {
+      "provider_id": "relation/9194723",
+      "display_name": "Basílica de la Sagrada Família, Carrer de Provença, la Sagrada Família, l'Eixample, Barcelona, Barcelonès, Barcelona, Catalunya, 08013, España",
+      "lat": 41.4035046,
+      "lng": 2.1744283,
+      "country_code": "es",
+      "importance": 0.5397707924352323
+    },
+    {
+      "provider_id": "relation/242721",
+      "display_name": "Sagrada Família, Rio Grande do Sul, Região Sul, Brasil",
+      "lat": -27.7085454,
+      "lng": -53.1364113,
+      "country_code": "br",
+      "importance": 0.525616767572948
+    },
+    {
+      "provider_id": "relation/1902990",
+      "display_name": "Sagrada Família, Alfredo Chaves, Espírito Santo, Região Sudeste, 29253-000, Brasil",
+      "lat": -20.5789219,
+      "lng": -40.6985161,
+      "country_code": "br",
+      "importance": 0.525616767572948
+    },
+    {
+      "provider_id": "relation/541829",
+      "display_name": "Sagrada Familia, Provincia de Curicó, Región del Maule, 3400000, Chile",
+      "lat": -34.9990365,
+      "lng": -71.3817116,
+      "country_code": "cl",
+      "importance": 0.38288639822487014
+    }
+  ],
+  "|sao jorge castle, lisbon, portugal": [
+    {
+      "provider_id": "way/1382432568",
+      "display_name": "Castelo de São Jorge, Rua de Santa Cruz do Castelo, Castelo, Santa Maria Maior, Madalena, Lisboa, 1100-129, Portugal",
+      "lat": 38.7139258,
+      "lng": -9.133483,
+      "country_code": "pt",
+      "importance": 0.4562703992788498
+    }
+  ],
+  "|seminyak beach": [
+    {
+      "provider_id": "relation/17822273",
+      "display_name": "Pantai Seminyak, Seminyak, Tibubeneng, Kuta, Badung, Bali, 80361, Indonesia",
+      "lat": -8.6848781,
+      "lng": 115.1527965,
+      "country_code": "id",
+      "importance": 0.10672619439993894
+    },
+    {
+      "provider_id": "node/10598403158",
+      "display_name": "Pantai Seminyak, Gang Sinta, Seminyak, Kuta, Badung, Bali, 80361, Indonesia",
+      "lat": -8.6901643,
+      "lng": 115.1565532,
+      "country_code": "id",
+      "importance": 5.952773327225174e-05
+    }
+  ],
+  "|senso-ji temple, tokyo": [
+    {
+      "provider_id": "way/173154847",
+      "display_name": "金龍山 浅草寺, 1, 浅草二丁目, 浅草, 台東区, 東京都, 111-0032, 日本",
+      "lat": 35.7134032,
+      "lng": 139.7955265,
+      "country_code": "jp",
+      "importance": 0.45987298670095283
+    }
+  ],
+  "|sentosa island, singapore": [
+    {
+      "provider_id": "relation/9574725",
+      "display_name": "Sentosa, Singapore",
+      "lat": 1.2489459,
+      "lng": 103.8343056,
+      "country_code": "sg",
+      "importance": 0.47558748422352304
+    }
+  ],
+  "|shibuya crossing, tokyo": [
+    {
+      "provider_id": "way/1335178864",
+      "display_name": "渋谷駅前交差点, 渋谷センター街, 宇田川町, 渋谷区, 東京都, 150-0042, 日本",
+      "lat": 35.6594951,
+      "lng": 139.7004982,
+      "country_code": "jp",
+      "importance": 0.3874552331902155
+    },
+    {
+      "provider_id": "node/291758776",
+      "display_name": "渋谷駅前, 神宮通り, 道玄坂二丁目, 道玄坂, 渋谷区, 東京都, 150-0043, 日本",
+      "lat": 35.6594821,
+      "lng": 139.7005723,
+      "country_code": "jp",
+      "importance": 0.3874552331902155
+    }
+  ],
+  "|shibuya scramble, tokyo, japan": [
+    {
+      "provider_id": "way/617560918",
+      "display_name": "渋谷スクランブルスクエア, 12, 渋谷二丁目, 渋谷, 渋谷区, 東京都, 150-0002, 日本",
+      "lat": 35.6583792,
+      "lng": 139.7022161,
+      "country_code": "jp",
+      "importance": 0.43745051855579875
+    },
+    {
+      "provider_id": "node/291758776",
+      "display_name": "渋谷駅前, 神宮通り, 道玄坂二丁目, 道玄坂, 渋谷区, 東京都, 150-0043, 日本",
+      "lat": 35.6594821,
+      "lng": 139.7005723,
+      "country_code": "jp",
+      "importance": 0.3874552331902155
+    },
+    {
+      "provider_id": "node/14336269401",
+      "display_name": "Shibuya Scramble Square Japan Tax-Free Counter, 12, 渋谷二丁目, 渋谷, 渋谷区, 東京都, 150-0002, 日本",
+      "lat": 35.6586529,
+      "lng": 139.7023835,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    },
+    {
+      "provider_id": "node/12452551976",
+      "display_name": "MAKE UP FOR EVER Shibuya Scramble Square, 12, 渋谷二丁目, 渋谷, 渋谷区, 東京都, 150-0002, 日本",
+      "lat": 35.6583068,
+      "lng": 139.7024863,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    },
+    {
+      "provider_id": "node/12452551995",
+      "display_name": "Matsue, 12, 渋谷二丁目, 渋谷, 渋谷区, 東京都, 150-0002, 日本",
+      "lat": 35.6583643,
+      "lng": 139.701998,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    }
+  ],
+  "|singapore zoo, singapore, singapore": [
+    {
+      "provider_id": "way/262885931",
+      "display_name": "Singapore Zoo, 80, Mandai Lake Road, Central Water Catchment, Mandai Nature Precinct, Central Water Catchment, North Region, Singapore, 729826, Singapore",
+      "lat": 1.4037076,
+      "lng": 103.7940374,
+      "country_code": "sg",
+      "importance": 0.3834517876427295
+    },
+    {
+      "provider_id": "node/1857029103",
+      "display_name": "Singapore Zoo, Entrance Plaza, Central Water Catchment, Mandai Nature Precinct, Central Water Catchment, North Region, Singapore, 729826, Singapore",
+      "lat": 1.4045935,
+      "lng": 103.7907296,
+      "country_code": "sg",
+      "importance": 0.3834517876427295
+    },
+    {
+      "provider_id": "node/410467286",
+      "display_name": "Singapore Zoo, Mandai Lake Road, Central Water Catchment, Mandai Nature Precinct, Central Water Catchment, North Region, Singapore, 729826, Singapore",
+      "lat": 1.4045641,
+      "lng": 103.7893113,
+      "country_code": "sg",
+      "importance": 8.432822156095243e-05
+    }
+  ],
+  "|sistine chapel": [
+    {
+      "provider_id": "way/215289671",
+      "display_name": "Cappella Sistina, Cortile Borgia, Civitas Vaticana - Città del Vaticano, 00120, Civitas Vaticana - Città del Vaticano",
+      "lat": 41.9029338,
+      "lng": 12.4544043,
+      "country_code": "va",
+      "importance": 0.5935027422889277
+    }
+  ],
+  "|spanish steps": [
+    {
+      "provider_id": "way/642325163",
+      "display_name": "Spanish Steps, Woodhill, North Weston, Portishead, North Somerset, England, United Kingdom",
+      "lat": 51.4918433,
+      "lng": -2.7611128,
+      "country_code": "gb",
+      "importance": 0.08005051575494007
+    },
+    {
+      "provider_id": "relation/12942437",
+      "display_name": "Spanish Steps, London Borough of Brent, Greater London, England, HA9 0SN, United Kingdom",
+      "lat": 51.5573111,
+      "lng": -0.2809099,
+      "country_code": "gb",
+      "importance": 0.053426412603952055
+    },
+    {
+      "provider_id": "way/24098531",
+      "display_name": "Spanish Steps, Campo Marzio, Municipio Roma I, Roma, Roma Capitale, Lazio, 00187, Italia",
+      "lat": 41.9059757,
+      "lng": 12.4825543,
+      "country_code": "it",
+      "importance": 0.040088962386511016
+    },
+    {
+      "provider_id": "way/1499624953",
+      "display_name": "Spanish Steps, Kalorama Heights, Ward 2, Washington, District of Columbia, 20036, United States",
+      "lat": 38.913794,
+      "lng": -77.0488205,
+      "country_code": "us",
+      "importance": 0.04008492942702372
+    }
+  ],
+  "|statue of liberty": [
+    {
+      "provider_id": "way/32965412",
+      "display_name": "Statue of Liberty, Flagpole Plaza, Manhattan Community Board 1, Manhattan, New York County, New York, 10004, United States",
+      "lat": 40.6892532,
+      "lng": -74.0445482,
+      "country_code": "us",
+      "importance": 0.6041199923361206
+    },
+    {
+      "provider_id": "way/1270384253",
+      "display_name": "Suomen Vapaudenpatsas, Hovioikeudenpuistikko, Keskusta 4, Vaasa, Vaasan seutukunta, Österbotten, Manner-Suomi, 65101, Suomi / Finland",
+      "lat": 63.0961877,
+      "lng": 21.6155624,
+      "country_code": "fi",
+      "importance": 0.3095991533582804
+    },
+    {
+      "provider_id": "node/465294103",
+      "display_name": "Statue de la Liberté, Pont de Grenelle - Cadets de Saumur, Quartier de Javel, Paris 15e Arrondissement, Paris, Île-de-France, France métropolitaine, 75016, France",
+      "lat": 48.8500236,
+      "lng": 2.2797012,
+      "country_code": "fr",
+      "importance": 0.24782860043147328
+    }
+  ],
+  "|sultanahmet mosque": [
+    {
+      "provider_id": "relation/18055570",
+      "display_name": "Sultanahmet Camii, 7, Atmeydanı Caddesi, Sultan Ahmet Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0053843,
+      "lng": 28.9768534,
+      "country_code": "tr",
+      "importance": 0.5065690323564912
+    },
+    {
+      "provider_id": "way/112174257",
+      "display_name": "İshak Paşa Cami, 10, Akbıyık Caddesi, Cankurtaran Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0063704,
+      "lng": 28.9816251,
+      "country_code": "tr",
+      "importance": 0.3268260957230098
+    }
+  ],
+  "|sydney opera house, sydney, australia": [
+    {
+      "provider_id": "relation/9596872",
+      "display_name": "Sydney Opera House, 2, Macquarie Street, Quay Quarter, Sydney, New South Wales, 2000, Australia",
+      "lat": -33.857198,
+      "lng": 151.2151234,
+      "country_code": "au",
+      "importance": 0.5741158437301086
+    }
+  ],
+  "|tanah lot": [
+    {
+      "provider_id": "way/480035623",
+      "display_name": "Tanah Lot, Jalan Enjung Pura, Batugaing, Beraban, Kediri, Tabanan, Bali, 82121, Indonesia",
+      "lat": -8.6212286,
+      "lng": 115.0868849,
+      "country_code": "id",
+      "importance": 0.38566576300623984
+    },
+    {
+      "provider_id": "node/6930069190",
+      "display_name": "Tanah Lot, Jalan Enjung Pura, Batugaing, Beraban, Kediri, Tabanan, Bali, 82121, Indonesia",
+      "lat": -8.6212249,
+      "lng": 115.0868804,
+      "country_code": "id",
+      "importance": 0.38566576300623984
+    },
+    {
+      "provider_id": "way/142074762",
+      "display_name": "Tanah Lot, Quilicura, Santa Luisa, Santiago, Provincia de Santiago, Región Metropolitana de Santiago, 8320000, Chile",
+      "lat": -33.3499585,
+      "lng": -70.7489684,
+      "country_code": "cl",
+      "importance": 0.05338387502861063
+    }
+  ],
+  "|taronga zoo, sydney, australia": [
+    {
+      "provider_id": "way/4354532",
+      "display_name": "Taronga Zoo, Rainforest Trail, Mosman, Lower North Shore, Sydney, New South Wales, 2088, Australia",
+      "lat": -33.8438318,
+      "lng": 151.2413746,
+      "country_code": "au",
+      "importance": 0.4263602961431367
+    },
+    {
+      "provider_id": "node/5413375060",
+      "display_name": "Taronga Zoo, Athol Wharf Road, Mosman, Lower North Shore, Sydney, New South Wales, 2088, Australia",
+      "lat": -33.8463913,
+      "lng": 151.2395952,
+      "country_code": "au",
+      "importance": 8.246051728079679e-05
+    }
+  ],
+  "|tate modern": [
+    {
+      "provider_id": "way/24642569",
+      "display_name": "Tate Modern, Bankside, Southwark, London Borough of Southwark, Greater London, England, SE1 9TG, United Kingdom",
+      "lat": 51.5074293,
+      "lng": -0.0993416,
+      "country_code": "gb",
+      "importance": 0.5621652978250319
+    }
+  ],
+  "|tate modern, london": [
+    {
+      "provider_id": "way/24642569",
+      "display_name": "Tate Modern, Bankside, Southwark, London Borough of Southwark, Greater London, England, SE1 9TG, United Kingdom",
+      "lat": 51.5074293,
+      "lng": -0.0993416,
+      "country_code": "gb",
+      "importance": 0.5621652978250319
+    }
+  ],
+  "|tegallalang rice terrace": [
+    {
+      "provider_id": "way/1353154625",
+      "display_name": "Mupu Rice Terrace, Tangkup, Kedisan, Tegallalang, Gianyar, Bali, 80561, Indonesia",
+      "lat": -8.428549,
+      "lng": 115.2798755,
+      "country_code": "id",
+      "importance": 0.0800488570992599
+    },
+    {
+      "provider_id": "node/2047754415",
+      "display_name": "Abian desa Rice Terrace, Jalan I Wayan Lunga, Apuh, Kedisan, Tegallalang, Gianyar, Bali, 80561, Indonesia",
+      "lat": -8.427608,
+      "lng": 115.2792402,
+      "country_code": "id",
+      "importance": 4.885709925989193e-05
+    },
+    {
+      "provider_id": "node/12436695569",
+      "display_name": "Rice terrace parking, Jalan I Wayan Lunga, Apuh, Kedisan, Tegallalang, Gianyar, Bali, 80561, Indonesia",
+      "lat": -8.4277125,
+      "lng": 115.2792537,
+      "country_code": "id",
+      "importance": 4.885709925989193e-05
+    },
+    {
+      "provider_id": "node/2854256832",
+      "display_name": "Rice terrace cafe, Jalan I Wayan Lunga, Apuh, Tegallalang, Gianyar, Bali, 80561, Indonesia",
+      "lat": -8.4337296,
+      "lng": 115.2787976,
+      "country_code": "id",
+      "importance": 4.885709925989193e-05
+    },
+    {
+      "provider_id": "node/13313259901",
+      "display_name": "Rice terrace viewpoint, Jalan I Wayan Lunga, Apuh, Kedisan, Tegallalang, Gianyar, Bali, 80561, Indonesia",
+      "lat": -8.4352254,
+      "lng": 115.2805822,
+      "country_code": "id",
+      "importance": 4.885709925989193e-05
+    }
+  ],
+  "|temple of literature, hanoi": [
+    {
+      "provider_id": "way/1582902103",
+      "display_name": "Văn Miếu - Quốc Tử Giám, Phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội, 11508, Việt Nam",
+      "lat": 21.0287903,
+      "lng": 105.8359533,
+      "country_code": "vn",
+      "importance": 0.4396350872746759
+    },
+    {
+      "provider_id": "node/5441956721",
+      "display_name": "Literaturtempel-Ticketverkaufsstelle, Phố Quốc Tử Giám, Thanh Giám, Phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội, 11508, Việt Nam",
+      "lat": 21.0276446,
+      "lng": 105.8352035,
+      "country_code": "vn",
+      "importance": 7.283054856179167e-05
+    }
+  ],
+  "|temple of the reclining buddha": [
+    {
+      "provider_id": "relation/11169995",
+      "display_name": "วัดพระเชตุพนวิมลมังคลารามราชวรมหาวิหาร, ถนนท้ายวัง, ท่าเตียน, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.7463456,
+      "lng": 100.4927381,
+      "country_code": "th",
+      "importance": 0.4177265377721238
+    }
+  ],
+  "|the rocks, sydney, australia": [
+    {
+      "provider_id": "relation/5729505",
+      "display_name": "The Rocks, Sydney, New South Wales, Australia",
+      "lat": -33.859992,
+      "lng": 151.2083216,
+      "country_code": "au",
+      "importance": 0.42931382435612403
+    }
+  ],
+  "|times square": [
+    {
+      "provider_id": "relation/14942838",
+      "display_name": "Times Square, Manhattan Community Board 5, Manhattan, New York County, New York, 10036, United States",
+      "lat": 40.7570095,
+      "lng": -73.9859724,
+      "country_code": "us",
+      "importance": 0.5993951332589262
+    },
+    {
+      "provider_id": "way/702540318",
+      "display_name": "Times Square, Manhattan Community Board 5, Manhattan, New York County, New York, 10036, United States",
+      "lat": 40.7572614,
+      "lng": -73.9858998,
+      "country_code": "us",
+      "importance": 0.5993951332589262
+    },
+    {
+      "provider_id": "node/7613305940",
+      "display_name": "Times Square, West 42nd Street, Times Square, Manhattan Community Board 5, Manhattan, New York County, New York, 10110, United States",
+      "lat": 40.7555923,
+      "lng": -73.9858388,
+      "country_code": "us",
+      "importance": 0.5271403640607235
+    },
+    {
+      "provider_id": "way/294351176",
+      "display_name": "時代廣場 Times Square, 1, 摩利臣山 Morrison Hill, 灣仔區 Wan Chai District, 香港島 Hong Kong Island, 香港 Hong Kong, 中国",
+      "lat": 22.2783587,
+      "lng": 114.1821064,
+      "country_code": "cn",
+      "importance": 0.43802392276794555
+    },
+    {
+      "provider_id": "way/1315783397",
+      "display_name": "Times Square, Manhattan Community Board 5, Manhattan, New York County, New York, 10036, United States",
+      "lat": 40.7584763,
+      "lng": -73.9852945,
+      "country_code": "us",
+      "importance": 0.3756911839236167
+    }
+  ],
+  "|tirta empul": [
+    {
+      "provider_id": "node/10208648218",
+      "display_name": "Tirta Empul, Jalan Mawar, Mancingan, Manukaya, Tampaksiring, Gianyar, Bali, 80661, Indonesia",
+      "lat": -8.4143876,
+      "lng": 115.3159951,
+      "country_code": "id",
+      "importance": 4.1506828412253263e-05
+    }
+  ],
+  "|tokyo skytree, tokyo": [
+    {
+      "provider_id": "way/288269147",
+      "display_name": "東京スカイツリー, 2, 押上一丁目, 押上, 墨田区, 東京都, 131-0045, 日本",
+      "lat": 35.7100543,
+      "lng": 139.8107141,
+      "country_code": "jp",
+      "importance": 0.5250361548644508
+    },
+    {
+      "provider_id": "node/10879341507",
+      "display_name": "とうきょうスカイツリー, とうきょうスカイツリー駅;1番線, 押上一丁目, 押上, 墨田区, 東京都, 131-0045, 日本",
+      "lat": 35.7106748,
+      "lng": 139.8110163,
+      "country_code": "jp",
+      "importance": 0.41300133700796254
+    },
+    {
+      "provider_id": "node/3666779222",
+      "display_name": "とうきょうスカイツリー, とうきょうスカイツリー駅;2番線, 押上一丁目, 押上, 墨田区, 東京都, 131-0045, 日本",
+      "lat": 35.7106916,
+      "lng": 139.8110139,
+      "country_code": "jp",
+      "importance": 0.41300133700796254
+    },
+    {
+      "provider_id": "node/7486300186",
+      "display_name": "とうきょうスカイツリー, とうきょうスカイツリー駅;2番線, 押上一丁目, 押上, 墨田区, 東京都, 131-0045, 日本",
+      "lat": 35.7107044,
+      "lng": 139.8110139,
+      "country_code": "jp",
+      "importance": 0.41300133700796254
+    }
+  ],
+  "|tokyo tower, tokyo, japan": [
+    {
+      "provider_id": "relation/4247312",
+      "display_name": "東京タワー, タクシー乗り場, 芝公園四丁目, 芝公園, 港区, 東京都, 105-0011, 日本",
+      "lat": 35.6584491,
+      "lng": 139.745536,
+      "country_code": "jp",
+      "importance": 0.5412881471858949
+    }
+  ],
+  "|topkapi palace, istanbul": [
+    {
+      "provider_id": "node/10284696709",
+      "display_name": "Topkapı Sarayı, Harem Ağaları Taşlığı, Cankurtaran Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.011344,
+      "lng": 28.9832034,
+      "country_code": "tr",
+      "importance": 0.5545465133420028
+    },
+    {
+      "provider_id": "way/335415778",
+      "display_name": "Topkapı Sarayı, Valide Taşlığı, Cankurtaran Mahallesi, İstanbul, Fatih, İstanbul, Marmara Bölgesi, 34122, Türkiye",
+      "lat": 41.0129795,
+      "lng": 28.9840659,
+      "country_code": "tr",
+      "importance": 0.5545465133420028
+    }
+  ],
+  "|torre de belem": [
+    {
+      "provider_id": "way/24341353",
+      "display_name": "Torre de Belém, Avenida de Brasília, Pedrouços, São Francisco Xavier, Belém, Lisboa, 1400-038, Portugal",
+      "lat": 38.691586,
+      "lng": -9.2159288,
+      "country_code": "pt",
+      "importance": 0.4800292222848527
+    },
+    {
+      "provider_id": "way/733957590",
+      "display_name": "Torre de Belém, Calle del Álamo, Torrejón de Ardoz, Comunidad de Madrid, 28850, España",
+      "lat": 40.4455509,
+      "lng": -3.4561779,
+      "country_code": "es",
+      "importance": 5.915999084454135e-05
+    },
+    {
+      "provider_id": "way/194996000",
+      "display_name": "Torre de Belém, Avenida Marginal, Zona 2, Condóminio Copacabana-Laginha, Montes, Mindelo, São Vicente, 2110, Cabo Verde",
+      "lat": 16.8843259,
+      "lng": -24.9898958,
+      "country_code": "cv",
+      "importance": 5.423895628285675e-05
+    }
+  ],
+  "|tour eiffel": [
+    {
+      "provider_id": "way/5013364",
+      "display_name": "Tour Eiffel, 5, Avenue Anatole France, Quartier du Gros-Caillou, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75007, France",
+      "lat": 48.8582599,
+      "lng": 2.2945006,
+      "country_code": "fr",
+      "importance": 0.6205937724353116
+    },
+    {
+      "provider_id": "node/3135278479",
+      "display_name": "Le Jules Verne, 6, Avenue Gustave Eiffel, Quartier du Gros-Caillou, Paris 7e Arrondissement, Paris, Île-de-France, France métropolitaine, 75007, France",
+      "lat": 48.8581328,
+      "lng": 2.2944968,
+      "country_code": "fr",
+      "importance": 0.2917175836992075
+    }
+  ],
+  "|tower bridge, london": [
+    {
+      "provider_id": "way/378541210",
+      "display_name": "Tower Bridge, Tower Wharf, East Smithfield, Tower Hill, Wapping, London Borough of Tower Hamlets, Greater London, England, EC3N 4AB, United Kingdom",
+      "lat": 51.5055158,
+      "lng": -0.0753665,
+      "country_code": "gb",
+      "importance": 0.5276612077010296
+    },
+    {
+      "provider_id": "node/2079674503",
+      "display_name": "Tower Bridge, Butler's Wharf, Bermondsey Village, Bermondsey, London Borough of Tower Hamlets, Greater London, England, SE1 2LY, United Kingdom",
+      "lat": 51.5055166,
+      "lng": -0.0753662,
+      "country_code": "gb",
+      "importance": 0.5276612077010296
+    },
+    {
+      "provider_id": "way/24951423",
+      "display_name": "Tower Bridge, East Smithfield, Tower Hill, Wapping, London Borough of Tower Hamlets, Greater London, England, EC3N 4AE, United Kingdom",
+      "lat": 51.5063827,
+      "lng": -0.0747727,
+      "country_code": "gb",
+      "importance": 0.053426412603952055
+    },
+    {
+      "provider_id": "way/153173959",
+      "display_name": "Tower Bridge, Butler's Wharf, Bermondsey Village, Bermondsey, London Borough of Southwark, Greater London, England, SE1 2LY, United Kingdom",
+      "lat": 51.50467,
+      "lng": -0.0759323,
+      "country_code": "gb",
+      "importance": 0.053426412603952055
+    },
+    {
+      "provider_id": "way/153173958",
+      "display_name": "Tower Bridge, East Smithfield, Tower Hill, Wapping, London Borough of Tower Hamlets, Greater London, England, SE1 2LY, United Kingdom",
+      "lat": 51.5056661,
+      "lng": -0.0752626,
+      "country_code": "gb",
+      "importance": 0.053426412603952055
+    }
+  ],
+  "|tower of london, london": [
+    {
+      "provider_id": "way/370870741",
+      "display_name": "Tower of London, Tower Hill, East Smithfield, Tower Hill, Whitechapel, London Borough of Tower Hamlets, Greater London, England, EC3N 4AB, United Kingdom",
+      "lat": 51.508217,
+      "lng": -0.0761879,
+      "country_code": "gb",
+      "importance": 0.6304391034230564
+    },
+    {
+      "provider_id": "way/369136658",
+      "display_name": "Chapel of Saint Peter ad Vincula, Tower Hill, East Smithfield, Tower Hill, Whitechapel, London Borough of Tower Hamlets, Greater London, England, EC3N 4AB, United Kingdom",
+      "lat": 51.5085433,
+      "lng": -0.0769017,
+      "country_code": "gb",
+      "importance": 0.39447880025774196
+    }
+  ],
+  "|train street coffee": [],
+  "|trevi fountain, rome, italy": [
+    {
+      "provider_id": "relation/13448560",
+      "display_name": "Fontana di Trevi, Piazza di Trevi, Trevi, Municipio Roma I, Roma, Roma Capitale, Lazio, 00187, Italia",
+      "lat": 41.9009778,
+      "lng": 12.4832848,
+      "country_code": "it",
+      "importance": 0.5128187562941472
+    }
+  ],
+  "|tsukiji outer market, tokyo, japan": [
+    {
+      "provider_id": "way/606978548",
+      "display_name": "築地場外市場, 晴海通り, 築地一丁目, 築地, 中央区, 東京都, 104-0045, 日本",
+      "lat": 35.6653884,
+      "lng": 139.7704732,
+      "country_code": "jp",
+      "importance": 0.4369550014316256
+    },
+    {
+      "provider_id": "node/7079144581",
+      "display_name": "築地場外市場, 新大橋通り, 築地四丁目, 築地, 中央区, 東京都, 104-0045, 日本",
+      "lat": 35.6652527,
+      "lng": 139.7693024,
+      "country_code": "jp",
+      "importance": 8.593499656667457e-05
+    }
+  ],
+  "|ubud monkey forest": [
+    {
+      "provider_id": "relation/9732447",
+      "display_name": "Mandala Wisata Wenara Wana, Ubud, Mas, Ubud, Gianyar, Bali, 80571, Indonesia",
+      "lat": -8.5187349,
+      "lng": 115.2583202,
+      "country_code": "id",
+      "importance": 0.24782860043147328
+    }
+  ],
+  "|uluwatu temple": [
+    {
+      "provider_id": "way/707659668",
+      "display_name": "Pura Luhur Uluwatu, Jalan Raya Uluwatu, Pecatu, Kuta Selatan, Badung, Bali, 80361, Indonesia",
+      "lat": -8.8293693,
+      "lng": 115.0843428,
+      "country_code": "id",
+      "importance": 0.3946371813123099
+    }
+  ],
+  "|vatican museums": [
+    {
+      "provider_id": "way/255959482",
+      "display_name": "Musei Vaticani, Viale Oscar Romero, Civitas Vaticana - Città del Vaticano, 00120, Civitas Vaticana - Città del Vaticano",
+      "lat": 41.904961,
+      "lng": 12.4546617,
+      "country_code": "va",
+      "importance": 0.5807141010044568
+    },
+    {
+      "provider_id": "way/112137587",
+      "display_name": "Musei Vaticani, Viale della Zitella, Civitas Vaticana - Città del Vaticano, 00120, Civitas Vaticana - Città del Vaticano",
+      "lat": 41.9062438,
+      "lng": 12.4527428,
+      "country_code": "va",
+      "importance": 0.5807141010044568
+    }
+  ],
+  "|văn miếu (temple of literature)": [
+    {
+      "provider_id": "way/1582902103",
+      "display_name": "Văn Miếu - Quốc Tử Giám, Phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội, 11508, Việt Nam",
+      "lat": 21.0287903,
+      "lng": 105.8359533,
+      "country_code": "vn",
+      "importance": 0.4396350872746759
+    },
+    {
+      "provider_id": "node/5441956721",
+      "display_name": "Literaturtempel-Ticketverkaufsstelle, Phố Quốc Tử Giám, Thanh Giám, Phường Văn Miếu - Quốc Tử Giám, Thành phố Hà Nội, 11508, Việt Nam",
+      "lat": 21.0276446,
+      "lng": 105.8352035,
+      "country_code": "vn",
+      "importance": 7.283054856179167e-05
+    }
+  ],
+  "|wat arun": [
+    {
+      "provider_id": "way/23481741",
+      "display_name": "วัดอรุณ, 158, ถนนวังเดิม, แขวงวัดอรุณ, เขตบางกอกใหญ่, กรุงเทพมหานคร, 10600, ประเทศไทย",
+      "lat": 13.7438976,
+      "lng": 100.4885137,
+      "country_code": "th",
+      "importance": 0.4162648857824267
+    },
+    {
+      "provider_id": "relation/11355119",
+      "display_name": "แขวงวัดอรุณ, เขตบางกอกใหญ่, กรุงเทพมหานคร, 10600, ประเทศไทย",
+      "lat": 13.7437072,
+      "lng": 100.488904,
+      "country_code": "th",
+      "importance": 0.18674329213397417
+    }
+  ],
+  "|wat arun, bangkok": [
+    {
+      "provider_id": "way/23481741",
+      "display_name": "วัดอรุณ, 158, ถนนวังเดิม, แขวงวัดอรุณ, เขตบางกอกใหญ่, กรุงเทพมหานคร, 10600, ประเทศไทย",
+      "lat": 13.7438976,
+      "lng": 100.4885137,
+      "country_code": "th",
+      "importance": 0.4162648857824267
+    },
+    {
+      "provider_id": "relation/11355119",
+      "display_name": "แขวงวัดอรุณ, เขตบางกอกใหญ่, กรุงเทพมหานคร, 10600, ประเทศไทย",
+      "lat": 13.7437072,
+      "lng": 100.488904,
+      "country_code": "th",
+      "importance": 0.18674329213397417
+    }
+  ],
+  "|wat pho, bangkok": [
+    {
+      "provider_id": "relation/11169995",
+      "display_name": "วัดพระเชตุพนวิมลมังคลารามราชวรมหาวิหาร, ถนนท้ายวัง, ท่าเตียน, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.7463456,
+      "lng": 100.4927381,
+      "country_code": "th",
+      "importance": 0.4177265377721238
+    },
+    {
+      "provider_id": "node/13452383201",
+      "display_name": "Wat Pho, ซอยปานสุข, ชุมชนท่าเตียน, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.7440374,
+      "lng": 100.4915217,
+      "country_code": "th",
+      "importance": 7.662546730750007e-05
+    },
+    {
+      "provider_id": "way/376312450",
+      "display_name": "วัดโพธิ์, ถนนวัดโพธิ์, แขวงบางระมาด, เขตตลิ่งชัน, กรุงเทพมหานคร, กระทุ่มล้ม, 10170, ประเทศไทย",
+      "lat": 13.7689467,
+      "lng": 100.4270843,
+      "country_code": "th",
+      "importance": 7.662546730750007e-05
+    },
+    {
+      "provider_id": "way/23630142",
+      "display_name": "พระวิหารพระพุทธไสยาส, ถนนท้ายวัง, ท่าเตียน, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.746504,
+      "lng": 100.4916918,
+      "country_code": "th",
+      "importance": 7.662546730750007e-05
+    },
+    {
+      "provider_id": "node/12542131313",
+      "display_name": "วัดโพธิ์, ถนนมหาราช, ท่าเตียน, แขวงพระบรมมหาราชวัง, เขตพระนคร, กรุงเทพมหานคร, 10200, ประเทศไทย",
+      "lat": 13.7455397,
+      "lng": 100.491784,
+      "country_code": "th",
+      "importance": 7.662546730750007e-05
+    }
+  ],
+  "|west lake": [
+    {
+      "provider_id": "node/4170391718",
+      "display_name": "West Lake, Anderson Avenue Southwest, Battle Hill Haven, Atlanta, Fulton County, Georgia, 39310, United States",
+      "lat": 33.7533207,
+      "lng": -84.4453009,
+      "country_code": "us",
+      "importance": 0.2636224323479305
+    },
+    {
+      "provider_id": "relation/2308774",
+      "display_name": "西湖, 西湖区, 杭州市, 浙江省, 中国",
+      "lat": 30.2459837,
+      "lng": 120.1431317,
+      "country_code": "cn",
+      "importance": 0.5339483818136931
+    },
+    {
+      "provider_id": "node/9106033637",
+      "display_name": "West Lake, Ibiúna, São Paulo, Região Sudeste, 18150-000, Brasil",
+      "lat": -23.6537071,
+      "lng": -47.1665992,
+      "country_code": "br",
+      "importance": 0.1467248943312733
+    },
+    {
+      "provider_id": "relation/3822884",
+      "display_name": "West Lake, Melton West, Melbourne, Victoria, Australia",
+      "lat": -37.6807543,
+      "lng": 144.5497367,
+      "country_code": "au",
+      "importance": 0.13341378576333254
+    },
+    {
+      "provider_id": "way/1273087555",
+      "display_name": "West Lake, Floreat, Perth, Western Australia, Australia",
+      "lat": -31.9423936,
+      "lng": 115.7819971,
+      "country_code": "au",
+      "importance": 0.13340818722819867
+    }
+  ],
+  "|westminster": [
+    {
+      "provider_id": "node/7646215719",
+      "display_name": "Westminster, Millbank, City of Westminster, Greater London, England, SW1P 3JX, United Kingdom",
+      "lat": 51.5004439,
+      "lng": -0.1265398,
+      "country_code": "gb",
+      "importance": 0.6178458015201538
+    },
+    {
+      "provider_id": "relation/51781",
+      "display_name": "City of Westminster, Greater London, England, United Kingdom",
+      "lat": 51.4973206,
+      "lng": -0.137149,
+      "country_code": "gb",
+      "importance": 0.6069443598512478
+    },
+    {
+      "provider_id": "relation/112777",
+      "display_name": "Westminster, Adams County, Colorado, United States",
+      "lat": 39.8366528,
+      "lng": -105.0372046,
+      "country_code": "us",
+      "importance": 0.5356785263680175
+    },
+    {
+      "provider_id": "relation/112986",
+      "display_name": "Westminster, Orange County, California, United States",
+      "lat": 33.7578725,
+      "lng": -117.9859054,
+      "country_code": "us",
+      "importance": 0.49349060598450745
+    },
+    {
+      "provider_id": "relation/133570",
+      "display_name": "Westminster, Carroll County, Maryland, 21157, United States",
+      "lat": 39.5751717,
+      "lng": -76.9959168,
+      "country_code": "us",
+      "importance": 0.4810518668891806
+    }
+  ]
+}

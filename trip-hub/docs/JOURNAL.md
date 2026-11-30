@@ -27,6 +27,7 @@
 | 2026-11-30 | Booking expense refresh | Notify on successful mutations; refresh totals without discarding the expense draft |
 | 2026-11-30 | Booking images | Validate and strip metadata before uncached vision calls; explicit missing-model error |
 | 2026-12-01 | Pivot: Preserve intercity geocoding | Recorded replay caught an overstrict distance guard; consistent neighbour country preserves legitimate stops |
+| 2026-12-01 | Task 14a: Recorded regression gate | Replay actual captured responses without network fallback; require original targets and no baseline drop |
 
 ---
 
@@ -908,3 +909,48 @@ Recorded replay exposed it, and I repaired the rule rather than relaxing the sco
 2. Is every geocode now correct? - No; uncertainty and label review remain explicit.
 
 **Next steps:** Commit the deterministic replay gate and release automation.
+
+---
+
+## [2026-12-01] Task 14a: Recorded regression gate
+
+**What was done:** Exported 122 public geocoder cache records into JSON and added
+`python -m evals.run --recorded --check`, reusing the captured Qwen responses.
+Missing recordings fail closed; the gate rejects partial datasets, nonfinite
+scores, original-target failures and any drop from the recorded baseline.
+
+**Why (problem / goal):** The gold-answer oracle only tests evaluation plumbing.
+CI needs repeatable evidence of actual model outputs, without live service calls.
+
+**Expected output:** Deterministic scores and a nonzero exit on regression, with
+no network or model dependency.
+
+**Actual outcome:** The full replay passed: extraction F1 0.97188755, geocode
+accuracy 0.86776859, merge F1 0.91525424, schema validity 1.0. Unit checks cover
+missing recordings, oracle distinction, small drops and invalid numbers.
+
+**Alternatives considered:** Live inference in every PR (slow and nondeterministic);
+oracle-only CI (cannot detect model-output handling regressions); captured replay
+(chosen).
+
+**Why this path:** It exercises the real pipeline on fixed external outputs while
+preserving a separate opt-in live evaluation.
+
+**Trade-offs / risks:** Replay cannot measure new model versions, changed external
+data or inference speed. Zero replay latency is a cache artifact, not a benchmark.
+Gold-label gaps remain; the historical live report was not overwritten.
+
+**Evidence:** `backend/evals/recorded.py`, `evals/fixtures/geocode.json`,
+`evals/results/recorded-baseline.json`, `tests/test_eval_metrics.py`.
+
+**AI concepts demonstrated:** Captured-response regression testing separates
+pipeline changes from changes in stochastic or external providers.
+
+**Interview talking point:** "My CI tests recorded model behavior, not an oracle
+that returns the expected answer. Missing evidence is a failure, never a live fallback."
+
+**Likely follow-up questions:**
+1. What drop is allowed? - None, apart from numeric comparison tolerance.
+2. Is this a fresh quality benchmark? - No; new model quality requires a live run.
+
+**Next steps:** Wire the gate into CI alongside tests, build and secret scanning.

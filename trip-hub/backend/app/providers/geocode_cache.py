@@ -7,6 +7,10 @@ from app.models.geocode_cache import GeocodeCache
 from app.providers.nominatim import GeoCandidate, Geocoder
 
 
+def geocode_key(query: str, country_code: str | None = None) -> str:
+    return f"{(country_code or '').lower()}|{' '.join(query.lower().split())}"
+
+
 class CachedGeocoder:
     """DB cache in front of any geocoder. Empty results are cached too (no repeat misses)."""
 
@@ -17,7 +21,7 @@ class CachedGeocoder:
         self.misses = 0
 
     async def search(self, query: str, country_code: str | None = None) -> list[GeoCandidate]:
-        key = f"{(country_code or '').lower()}|{' '.join(query.lower().split())}"
+        key = geocode_key(query, country_code)
         row = self._db.scalar(select(GeocodeCache).where(GeocodeCache.cache_key == key))
         if row is not None:
             self.hits += 1

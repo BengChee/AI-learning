@@ -1,10 +1,12 @@
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from evals.metrics import match_names, pairwise_prf, prf
-from evals.run import DATA, evaluate
+from evals.recorded import MissingRecordingError, NoNetworkBackend, RecordedGeocoder
+from evals.run import DATA, evaluate, regression_errors
 
 
 def test_prf_handles_empty_and_partial() -> None:
@@ -50,3 +52,32 @@ async def test_oracle_run_scores_perfectly(case: dict[str, Any]) -> None:
     assert scores["extraction_f1"] == 1.0
     assert scores["geocode_accuracy"] == 1.0
     assert scores["merge_f1"] == 1.0
+
+
+async def test_missing_recordings_never_use_network(tmp_path: Path) -> None:
+    with pytest.raises(MissingRecordingError):
+        await NoNetworkBackend("unknown").complete([])
+    path = tmp_path / "geocode.json"
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(MissingRecordingError):
+        await RecordedGeocoder(path).search("missing")
+
+
+async def test_recorded_eval_is_not_the_gold_answer_oracle() -> None:
+    totals, scores = await evaluate(CASES, "recorded", None)
+    assert totals.tokens > 0
+    assert scores["extraction_f1"] < 1
+    assert totals.needs_review > 0
+    assert not any("Nishiki Market -> ok" in e or "West Lake -> ok" in e for e in totals.errors)
+
+
+def test_regression_gate_rejects_small_drops_and_invalid_scores() -> None:
+    baseline = {
+        "extraction_f1": 0.95,
+        "geocode_accuracy": 0.9,
+        "merge_f1": 0.92,
+        "schema_valid_rate": 1.0,
+    }
+    assert regression_errors(baseline, baseline) == []
+    assert regression_errors({**baseline, "merge_f1": 0.919}, baseline)
+    assert regression_errors({**baseline, "merge_f1": float("nan")}, baseline)
