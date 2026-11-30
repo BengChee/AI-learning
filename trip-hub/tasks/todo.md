@@ -27,7 +27,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ## Phase 2: AI pipeline
 
-- [x] **Task 3: Provider interfaces and OpenAI-compatible LLM client (Ollama default)** (M)  _(unit-verified; live Ollama call pending install)_
+- [x] **Task 3: Provider interfaces and OpenAI-compatible LLM client (Ollama default)** (M)  _(unit checks, live baseline and real-provider workflow verified; slow local inference timeout is configurable)_
   - Acceptance:
     - `LLMProvider.structured(system, user, schema)` returns validated Pydantic objects, retrying with validation errors fed back (max 2).
     - OpenAI-compatible client configured via env (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`); responses cached by prompt hash; usage and latency recorded.
@@ -44,7 +44,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 3
   - Files: `pipeline/extract.py`, `pipeline/prompts.py`, `schemas/place.py`, `tests/test_extract.py`
 
-- [x] **Task 5: Geocode stage with cache and ambiguity flags** (M)  _(hand-written Nominatim-shaped fixtures; live API not yet called)_
+- [x] **Task 5: Geocode stage with cache and ambiguity flags** (M)  _(live Nominatim and recorded replay verified; wrong-country guards preserve same-country intercity stops)_
   - Acceptance:
     - Nominatim client with User-Agent, 1 req/s limiter, DB cache.
     - Trip context (country, neighboring stops) disambiguates; multiple plausible candidates produce `needs_review` with the candidates listed.
@@ -75,7 +75,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ## Phase 3: Product features
 
-- [x] **Task 8: Import flow API and review UI** (M)  _(API + UI tested with fakes; manual flow with a real LLM not yet run)_
+- [x] **Task 8: Import flow API and review UI** (M)  _(isolated browser flow and real-provider API workflow passed; human review remains open)_
   - Acceptance:
     - `POST /trips/{id}/import` accepts N sources and runs the pipeline; saves places and a run record.
     - UI: paste sources, see merged list grouped by day, resolve flagged ambiguities, save.
@@ -84,13 +84,13 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 6, 2
   - Files: `api/imports.py`, `models/place.py`, `frontend/src/pages/Import.tsx`, `frontend/src/components/PlaceList.tsx`
 
-- [x] **Task 9: Map view** (S)  _(render-tested in jsdom; manual browser check pending)_
+- [x] **Task 9: Map view** (S)  _(render tests, isolated Chrome workflow, markers and responsive layouts verified)_
   - Acceptance: Leaflet map shows saved places with day-coloured markers and detail popups; flagged places are visually distinct.
   - Verify: Vitest render test; manual check on seed trip.
   - Dependencies: 8
   - Files: `frontend/src/components/TripMap.tsx`, `frontend/src/pages/Trip.tsx`
 
-- [x] **Task 10: Transport recommendations** (M)  _(unit-tested with recorded/fake responses; live OSRM call not yet verified; ORS key optional)_
+- [x] **Task 10: Transport recommendations** (M)  _(unit/browser checks and live OSRM verified; live ORS remains unverified and optional)_
   - Acceptance:
     - OpenRouteService client (driving/walking/cycling) with cache.
     - For consecutive stops: options with distance, duration and estimated cost; one recommended with a short rationale; transit marked approximate.
@@ -120,25 +120,39 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - [x] Frontend: place/start selection, loading/errors, ranked stop lists with time/distance; recommendations never reorder the itinerary.
   - [x] Verify: backend 133 passed / 1 skipped; frontend 27 passed; lint/type/build checks clean. Isolated React-to-FastAPI browser flow and live OSRM smoke with five public landmarks passed; journal/handoff updated.
 - [x] **Follow-up: Selected-route transport** (2026-11-30): route-card selection refreshes Getting around with that route's ordered stops and per-leg mode recommendations; loading/error/retry, stale-request cancellation and reset to itinerary order. Backend 143 passed / 1 skipped, frontend 31 passed, lint/format/types/build clean; isolated-browser rapid switching and responsive checks passed.
-- [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human.
+- [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human. _(automated browser and live-provider flows passed on a new trip; importing into an already populated sample appends, so the existing-place dedupe gap below remains)_
 - [x] React UI refresh (2026-11-30): shared visual styles, trip library, responsive itinerary/map, booking/expense presentation, accessible controls and keyboard skip link. Frontend 20 tests, lint/build and isolated-Chrome layout checks passed; browser data was synthetic, so the full live-data checkpoint above remains open.
 - [x] Map mouse-wheel zoom (2026-11-30): scroll up to zoom in and down to zoom out over the map; normal page scrolling elsewhere. Regression test, 21 frontend tests, lint/build and isolated-Chrome wheel checks passed.
 
 ## Phase 4: Showcase
 
-- [x] **Task 13: Seed data and run records view** (S) _(implemented; SQLite migration/seed/API and React checks passed; fresh Compose/browser verification tracked below)_
+- [x] **Task 13: Seed data and run records view** (S)  _(clean native checkout, SQLite migration/seed/API and real browser passed; fresh Compose remains unverified)_
   - Acceptance: first start loads a sample trip with itineraries and bookings; a page lists pipeline runs with model, tokens, latency and cost.
   - Verify: fresh `docker compose up` shows the seeded trip; run page renders.
   - Dependencies: 12
   - Files: `backend/app/seed.py`, `frontend/src/pages/Runs.tsx`
 
-- [ ] **Task 14: README, architecture diagram, CI, demo** (M)
+- [x] **Task 14: README, architecture diagram, CI, demo** (M) _(deliverables implemented; clean native checkout verified; hosted CI and Compose acceptance remain open below)_
   - Acceptance:
     - README: quickstart, architecture diagram, eval table, cost per import, design decisions, demo video link.
     - GitHub Actions runs backend and frontend tests and lint, the fixture eval with a regression threshold, and a secret scan.
   - Verify: CI green on a PR; clean clone follows README successfully.
   - Dependencies: 13
-  - Files: `README.md`, `docs/architecture.md`, `.github/workflows/ci.yml`
+  - Files: `README.md`, `docs/architecture.md`, `docs/demo.webm`, repository-root `.github/workflows/trip-hub-ci.yml`
+
+### Verification and remaining gates (2026-12-01)
+- [x] Native checks: backend 168 passed / 3 opt-in skips; frontend 34 passed; lint/format/types/build clean; npm audit zero findings; recorded eval gate passed without changing gold labels.
+- [x] Clean local checkout: fresh dependency installation, migrations, sample EUR 690, API readiness, backend/frontend checks and complete Chrome workflow passed. Browser fixture concurrency regression also passed.
+- [x] Real-provider API workflow: three-source Qwen/Nominatim import, five expected Paris locations within 500 m, all 24 route orders, three selections with matching transport, unchanged itinerary, two bookings, EUR 690 and run history; passed in 538.38 seconds with an explicit 600-second model-request timeout.
+- [x] Existing native app upgraded to migration 0008 after a verified SQLite backup; all existing trip/place/run/booking/expense values preserved. API 8000 and UI 5173 are reachable.
+- [ ] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including all container checks. Docker is unavailable; machine-wide installation was declined.
+- [ ] Hosted GitHub Actions green and required branch-protection checks. Workflow is implemented and syntax-checked, but this pass has not been pushed.
+- [ ] Live vision extraction. Requires an installed vision model; additional model downloads were declined.
+- [ ] Human review of gold labels, flagged places, itinerary UX and release readiness. Automated evidence is not human sign-off.
+
+### Known original-spec gaps
+- [ ] Full stored prompts and per-stage debugging outputs. The run page currently exposes metadata, usage, failures and estimated cost, not a complete trace.
+- [ ] Dedupe against already saved places when importing into a populated trip. Dedupe currently applies within each import; subsequent imports append. The original seed-trip success criterion is not fully met by the new-trip walkthrough.
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.

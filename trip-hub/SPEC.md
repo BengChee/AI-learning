@@ -146,6 +146,13 @@ Conventions: snake_case Python, PascalCase React components, no business logic i
 
 ## Success Criteria
 
+Implementation note (2026-12-01): the shipped frontend uses React 19 and oxlint,
+not the original React 18/eslint/prettier tooling proposal. Full stored prompts
+and per-stage traces remain incomplete; imports dedupe within a batch but append
+to existing saved places. These are recorded gaps, not changes to the success
+criteria below. Native and isolated-browser evidence is documented in
+`docs/JOURNAL.md`; Docker/hosted CI, live vision and human sign-off remain open.
+
 1. `docker compose up --build` on a clean machine with only `.env` keys starts all services and serves a seeded sample trip.
 2. Pasting 3 messy itineraries for the sample trip yields one merged list with no duplicate places and flagged ambiguities.
 3. Eval report committed with targets: extraction F1 ≥ 0.85, geocode accuracy ≥ 0.85 (within 500 m), merge pairwise F1 ≥ 0.85, schema-valid output ≥ 98%.

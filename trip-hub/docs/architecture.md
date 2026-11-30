@@ -93,6 +93,14 @@ uniquely named cascade-test trip. Do not run it against a deployed service.
 ## Evidence and remaining gates
 
 - Native automated checks, browser workflow and generated video are locally verified.
+- A fresh local checkout passed dependency setup, SQLite migrations/seed, API
+  readiness, backend/frontend gates and Chrome smoke. A single-connection fixture
+  rollback race was reproduced and fixed with async session serialization; a
+  concurrent-create regression now runs before the walkthrough.
+- The separate real-provider API workflow passed in 538.38 seconds using existing
+  Qwen, Nominatim and routing providers: all five expected locations were within
+  500 m, three routes and their transport worked, and bookings/expenses totaled
+  EUR 690. It used synthetic inputs and a disposable database/cache.
 - The recording was decoded by installed Chrome: 1440x1000, 9.8 seconds.
 - Docker/Compose/PostgreSQL and hosted CI execution: not verified locally.
 - Vision transport/validation/retries are tested with fakes; no live vision model

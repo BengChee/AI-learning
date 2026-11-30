@@ -1,60 +1,54 @@
 # Trip Hub: Session Handoff
 
-Updated: 2026-11-30 · Read this first, then `tasks/todo.md`, `SPEC.md`, `docs/JOURNAL.md`.
+Updated: 2026-12-01. Read this, then `tasks/todo.md`, `README.md` and `docs/JOURNAL.md`.
 
 ## Goal
-Interview-portfolio project. Paste messy itineraries from several sources; an LLM pipeline (extract, geocode, merge/dedupe) yields one geocoded place list. Also map, transport, bookings, expenses, eval harness. Stack: FastAPI, React (Vite, TS), Postgres, Docker Compose. User is new to React: add short "why" comments in UI code.
+Local travel-planning showcase: merge messy itineraries, review locations, map stops, compare routes, manage bookings/expenses and inspect model usage. FastAPI + React/TypeScript; Compose PostgreSQL or native SQLite.
 
 ## Current state
-- Completion pass approved: CI/dependency changes and additive schema changes.
-  No Docker/system-tool installation or model downloads. Geocoding guards now
-  flag remote unqualified matches and use trip-region context; 148 backend tests
-  passed / 1 skipped with lint/format/types clean. Historical live scores unchanged.
-- Tasks 1-12 done, with Task 7's live baseline and 42 LLM recordings included in this change. All configured aggregate eval targets met; Tasks 13-14 and human Pipeline/Features reviews remain open.
-- Latest work: selecting a recommended route refreshes Getting around in its stop order, after the top-three optimizer, React refresh and mouse-wheel zoom. New work is committed locally, not pushed; use `git log` for current IDs. Feature contract: `SPEC-route-recommendations.md`.
-- Publication target confirmed by the user: existing `origin/master`, not a new `main` branch. `.env` and the local geocoder database remain ignored; fresh checkouts still need Nominatim for live geocoding.
-- `notes/` was committed at the user's explicit request (earlier "never commit" rule is superseded).
-- Existing `backend/dev.db` is untracked and was left untouched. Do not include it in a commit.
+- Tasks 1-14 implementation deliverables are present. Complete/release checkpoints remain open; see explicit gates and original-spec gaps in `tasks/todo.md`.
+- Completion work includes guarded geocoding, one-time Paris sample, paginated run history/cost estimates, validated opt-in booking images, immediate expense refresh, recorded eval gate, CI, browser smoke, README/architecture and `docs/demo.webm`.
+- Latest code/test checkpoint: `efd7379` (clean browser fix: `1ff5fc2`); final docs follow it. Use `git log` for HEAD. All completion commits are local, not pushed.
+- Publication target previously confirmed: existing `origin/master`, not a new `main`. This pass does not authorize remote publication.
+- Normal API is running on 8000 (detached `trip-hub-api`), UI on 5173, existing Ollama on 11434 (`trip-hub-ollama`). API was restarted with current code and migration 0008.
+- `backend/dev.db` was backed up using SQLite's backup API before migration. Every pre-existing trip/place/run/booking/expense value was compared and preserved. Backup is private in this session's `files` directory, never in Git.
 
 ## Decisions
-- LLM: installed local Ollama, OpenAI-compatible `http://localhost:11434/v1`, model `qwen2.5:7b-instruct`; live smoke test and baseline completed. The CLI assistant model is separate from the app's runtime model. `trip-hub/.env` exists and is gitignored; keep it private.
-- Layers: `StructuredLLM` -> `CachingBackend` -> `OpenAICompatBackend`; `FakeBackend` for tests.
-- UI stays on React: light cream/forest palette, shared CSS tokens, trip sidebar, desktop itinerary/map split, stacked mobile sections, native labelled controls. No new UI dependencies. Reference rationale is in the journal's React UI refresh entry.
-- Map: react-leaflet CircleMarkers coloured by day; flagged = bigger dashed black ring. Mouse wheel over the map zooms in on scroll up and out on scroll down; outside the map, normal page scrolling remains. `Import` reports places via optional `onPlacesChange`; `pages/Trip.tsx` composes map, legs, import, bookings, expenses.
-- Transport: ORS if `ORS_API_KEY` set, else keyless OSRM demo (driving; walk/cycle estimated), then straight-line fallback (all marked approximate); transit derived from drive and marked approximate; rule-based recommendation; costs are rough USD constants; `route_cache` table.
-- Best routes: select 2–8 mapped places and a start; `POST /trips/{trip_id}/route-recommendations` compares every fixed-start order (up to 5,040), using at most 49 directed pair lookups with a 60-second deadline. Up to three results, sorted by driving time, distance, then IDs. Missing legs exclude orders; any fallback flags the whole comparison. No itinerary mutation, live traffic, opening hours or stop times. Cache fill collisions reuse the already-committed edge.
-- Selected-route transport: **Show transport for Route N** calls `GET /trips/{trip_id}/legs` with repeated ordered `place_ids` (2–8). Existing mode recommendations now follow that order; driving-only ranking is unchanged. No query means original itinerary order. `Trip` owns the temporary selection; `GettingAround` cancels/ignores superseded requests and resets loading state when the order changes. **Use itinerary order**, changed planner inputs or places reset selection.
-- Bookings: text and PDF (pypdf) only. **Images rejected with 415** (no OCR/vision); gap vs spec. Manual edit sets confidence to 1.0.
-- Expenses: booking costs merged at read time; static rates in `backend/app/data/fx_rates.json` (per USD, illustrative); unknown currencies excluded and flagged. Money is float, rounded at output.
-- All tables user-scoped (`DEFAULT_USER_ID`), except `geocode_cache` and `route_cache`. Migrations 0001-0006.
-- `evals/` lives in `backend/evals/` (spec says `trip-hub/evals/`).
+- User approved CI/dependencies and additive seed/cost migrations. Do not install machine-wide tools or download models. A session-local video encoder was explicitly approved.
+- Installed runtime model: `qwen2.5:7b-instruct`, OpenAI-compatible `http://localhost:11434/v1`; separate from the CLI assistant model.
+- `LLM_TIMEOUT_SECONDS` defaults to 120; native app explicitly uses 600 after real local requests exceeded two minutes. This is per-request, not an import deadline.
+- One-time seed preserves existing trips and does not recreate a deleted sample. Five Paris stops, fictional bookings and EUR 690 total; no fabricated model run.
+- Costs use explicitly configured token prices; unknown historical/failed-source usage stays null. Native API uses zero Ollama API rates; hardware costs are not measured.
+- Images: validated single-frame PNG/JPEG/WebP, 5 MB input/output, 20 megapixels, metadata stripped, uncached vision. Requires `LLM_VISION_MODEL`; scanned PDFs still need text or conversion.
+- Routes: 2-8 mapped stops, fixed start/open finish, exhaustively rank up to 5,040 orders. Choosing a route refreshes transport but never persists an itinerary reorder. Existing mode/estimate labels remain.
+- Imports dedupe within one batch and append to existing saved places. Run history is metadata, not full stored prompts/per-stage traces; both original-spec gaps remain explicit.
+- Default-user scoping is not authentication. Use synthetic data; text responses can remain in the local model cache after deleting a trip.
 
 ## Verified vs not verified
-- Latest checks: frontend 31 tests passed, lint/build clean; backend 143 passed, 1 skipped, ruff/format/mypy clean. Existing Starlette/httpx deprecation warning remains. Tests include ordered transport, ownership/selection validation, deadline, rapid route switching, late responses, retry, planner reset and place removal, alongside earlier ranking/cache coverage.
-- Selected-route browser check: real React -> isolated FastAPI/in-memory data/fake router; selected stop order and walking/cycling recommendations, delayed Route 1 followed by Route 2, error/retry, original itinerary restoration, unchanged place records, named controls and 320/768/1024/1440 layouts all passed. Temporary server/browser helpers were stopped and removed.
-- Route UI: isolated Chrome -> real FastAPI with in-memory test data/fake routing verified five-place selection, 24-order top three, fallback/empty/error/retry states, unchanged itinerary, named controls and widths 320/768/1024/1440 without page overflow. A separate live OSRM smoke on five public Paris landmarks returned 24 feasible orders and three results without fallback (fastest 2,333 s / 14,190.8 m). No user database mutations during verification.
-- UI verified in isolated Chrome using synthetic API responses: map/tiles, booking and expense displays, 320/768/1024/1440 widths without page overflow, named controls and keyboard skip navigation; no console errors/warnings. Not a full live-data product walkthrough or accessibility certification.
-- Live baseline: 15 itineraries / 30 sources; extraction F1 0.972, geocode 0.868, merge F1 0.915, schema validity 1.000. See `backend/evals/results/qwen2.5_7b-instruct.md`. Rerun reused caches; 1801.6s is summed uncached LLM latency, not a cold-run benchmark.
-- Risks: Nishiki Market and West Lake were confidently geocoded thousands of kilometres away. Some extraction errors reflect incomplete gold labels; coordinates still need spot-checking. Do not equate aggregate target attainment with production readiness.
-- Not verified: full real-data workflow, live ORS, Postgres, Docker Compose, cascade deletes on Postgres. Docker is not installed. Expenses section does not refresh when a booking is added until reload.
+- Backend: 168 passed, 3 opt-in skips; ruff/format/mypy clean. Frontend: 34 passed, lint/build clean, npm audit zero findings. Existing Starlette/httpx deprecation warning remains.
+- Recorded replay: extraction F1 .972, geocode .868, merge F1 .915, schema 1.000. Gate requires original targets and no baseline drop. Missing recordings fail closed; gold labels/historical live report unchanged.
+- Real-provider API flow passed in 538.38 seconds: three sources, five expected Paris locations within 500 m, 24 orders/top three, selected-route transport, unchanged itinerary, two bookings, EUR 690 and run history.
+- Real Chrome flow passed in the main and clean checkout, including six concurrent fixture creates, 320/768/1024/1440 layouts and no console warnings/errors. Fixtures are synthetic; the 9.8-second demo uses live OSM tiles.
+- Clean native checkout passed dependency install, migrations, sample seed, API readiness and all backend/frontend gates. A fixture-only shared-connection rollback race was reproduced and fixed with async session serialization; no retries/sleeps hide it.
+- Independent code review found no significant issues in the completion pass. A deliberately inverted geocode condition failed its regression; file restoration was hash-verified.
+- Actionlint and staged/full-history Gitleaks checks passed. Hosted CI/branch protection, Docker/Postgres, live vision and human release review remain unverified. No machine-wide tools/models were installed.
 
 ## Commands
-- Backend (from `trip-hub/backend`): `.\.venv\Scripts\pytest -q`, `ruff check . --fix`, `ruff format .`, `mypy .`, `python -m evals.run [--live] [--model M]`.
-- Frontend (from `trip-hub/frontend`): `npm test`, `npm run lint`, `npm run build`.
-- The API on 8000 was restarted to load selected-route transport (`DATABASE_URL=sqlite:///./dev.db`); frontend on 5173 was left running. API runs as detached shell `trip-hub-api`, without auto-reload. Health and the OpenAPI `place_ids` parameter were verified. Refresh, open a trip, generate **Best routes**, then choose **Show transport for Route N**. Full live import/bookings flow remains unverified. Native setup: backend with `DATABASE_URL=sqlite:///./dev.db`, `alembic upgrade head`, `uvicorn app.main:app`; frontend `npm run dev`.
+- Backend from `trip-hub\backend`: `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
+- Frontend from `trip-hub\frontend`: `npm test`; `npm run lint`; `npm run build`; set `TRIPHUB_PYTHON` to the backend venv Python, then `npm run test:e2e`. Installed Chrome required; test ports 8011/5181 must be free.
+- Native API: `DATABASE_URL=sqlite:///./dev.db`, `alembic upgrade head`, `python -m app.seed`, `python -m uvicorn app.main:app`. Use PowerShell env syntax; full commands are in README.
+- Opt-in synthetic live flow: `RUN_LIVE_WORKFLOW=1`, `LLM_TIMEOUT_SECONDS=600`, then `pytest -q tests\test_live_workflow.py`.
 
 ## Gotchas
-- Windows PowerShell 5.1. `create` tool fails if the file exists (use `edit`). `Stop-Process` is blocked: run servers async and use `stop_powershell`.
-- Don't import one test module from another (mypy duplicate names). React tests need `cleanup()`; match text with `/^Name/`.
-- Ruff: B008 needs `Annotated[..., Depends()]`; ISC004 rejects implicit string concat. oxlint: no setState synchronously in effects; only export components from component files.
-- SQLAlchemy: a column named `date` shadows the `date` type in annotations; use `import datetime as dt`.
-- Git: `git add trip-hub docs/intent`. Commit trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`.
+- Never commit `.env`, databases, caches, browser outputs or personal confirmations. Notes were previously committed at the user's explicit request.
+- Native settings read `backend\.env`, not parent `trip-hub\.env`; restart the non-reloading API after backend/config changes.
+- Keep default tests/replay offline. Oracle eval is plumbing, not model-quality evidence. Do not edit gold labels or lower targets to make checks pass.
+- Do not import one test module from another. Browser fixture serialization is test-only; PostgreSQL concurrency is not verified by it.
 
 ## Next steps
-1. User review of route selection and Getting around with five familiar places; then review the baseline's wrong-location matches and label gaps. Keep the Pipeline checkpoint open until human review.
-2. "Features" checkpoint: full-flow review with the user (see commands above); optionally write a seed script (overlaps Task 13) so the map, legs and totals can be checked without an LLM.
-3. Task 13 seed data and runs page, Task 14 README/CI/demo.
+1. Human review of flags/gold labels, itinerary UX and demo; do not mark sign-off automatically.
+2. Address the tracked stored-trace and existing-place dedupe gaps with explicit data-retention/import semantics before claiming every original success criterion.
+3. After authorization, publish to `origin/master`, inspect hosted CI/Compose results and configure required checks. Live vision requires a separately approved installed model.
 
 ## Rules
-- Follow `C:\Users\bengchee\AI_learning\ideas\.github\copilot-instructions.md`: run `project-journal` after every task (journal in `docs/JOURNAL.md`, update the Summary table, mark the todo).
-- Don't invent results; write "Not yet verified" where true.
+Follow `C:\Users\bengchee\AI_learning\ideas\.github\copilot-instructions.md`; append the project journal and update its Summary after meaningful tasks. Use focused tests before commits and the Copilot co-author trailer. Preserve user data and report unverified gates plainly.

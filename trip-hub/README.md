@@ -187,6 +187,7 @@ confirmed after publication; local checks do not prove CI green.
   costs and straight-line fallbacks are estimates, visibly labeled.
 - Static illustrative FX, not live exchange rates or accounting-grade money.
 - Single-user/local showcase, not a hardened public service.
+- Run history is metadata, not a complete stored-prompt/per-stage debugging trace.
 - Docker/PostgreSQL execution, live vision and human release sign-off remain open.
 
 Map/geocoding data: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

@@ -15,7 +15,7 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 - **Pipeline stages as pure-ish functions:** extract, normalize, geocode, merge each take and return Pydantic models, so each can be unit-tested and evaluated alone.
 - **User-scoped data from day one:** every table has `user_id`, with a fixed default user in v1, so multi-user is a later addition.
 - **Geocode cache in Postgres:** respects Nominatim's rate limit and makes reruns cheap.
-- **Run records:** each pipeline run stores prompts, model, tokens, latency, cost and per-stage outputs.
+- **Run records (target):** each pipeline run stores prompts, model, tokens, latency, cost and per-stage outputs. Current implementation stores metadata/usage/cost; full prompts and stage traces remain an explicit gap in `todo.md`.
 
 ## Task List (see `tasks/todo.md` for full acceptance criteria)
 
@@ -66,7 +66,7 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 
 ## Open Questions
 
-- Default Ollama model (`qwen2.5:7b-instruct`): confirm from the Task 7 baseline eval on your hardware.
+- `qwen2.5:7b-instruct` met aggregate Task 7 targets and passed the isolated real-provider workflow. Human label/location review and the remaining release gates are tracked in `todo.md`.
 
 ## Completion pass (2026-11-30)
 
