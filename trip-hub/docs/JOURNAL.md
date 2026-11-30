@@ -20,6 +20,7 @@
 | 2026-11-30 | React UI refresh | Keep React and existing APIs; introduce a consistent travel workspace with responsive layouts and visible review states |
 | 2026-11-30 | Map mouse-wheel zoom | Enable Leaflet's existing wheel handler at the user's request; preserve page scrolling outside the map |
 | 2026-11-30 | Top-three driving routes | Exhaustively rank 2–8 selected places with a fixed start using cached directed travel times; recommendations do not alter the itinerary |
+| 2026-11-30 | Selected-route transport | Keep route selection in UI state and refresh Getting around with validated ordered IDs; ignore superseded requests |
 
 ---
 
@@ -592,3 +593,39 @@
 3. What happens beyond eight places? - The request is rejected; a heuristic or other search strategy needs a separately agreed scope.
 
 **Next steps:** With permission, restarted the existing API on 8000; its health and new endpoint are available, and the frontend on 5173 remains running. User review: refresh, open a trip, choose **Best routes**, select places/start and click **Find top 3 routes**. No user database data was changed for verification. Human Pipeline/Features reviews and Tasks 13–14 remain open.
+
+---
+
+## [2026-11-30] Selected-route transport
+
+**What was done:** Added **Show transport for Route N** buttons, a visible selected state and a link to Getting around. The legs endpoint accepts optional ordered `place_ids`, validated against the current trip and default user. Getting around now loads only consecutive pairs in that selected order using the existing mode/cost/rationale logic. **Use itinerary order** restores the original view; planner changes and place edits invalidate selection.
+
+**Why (problem / goal):** The user wanted to select each candidate route and have Getting around refresh its places and recommended transportation when switching routes.
+
+**Expected output:** Selecting A -> C -> B shows A -> C then C -> B, not the saved A -> B -> C order. A later selection wins even if an older request completes last. No place/day records change.
+
+**Actual outcome:** Backend 143 tests passed / 1 skipped; frontend 31 passed; ruff/format/mypy and frontend lint/build passed. Isolated Chrome exercised the real UI and FastAPI with in-memory places and fake routing: selected route order, walking/cycling recommendations, slow Route 1 followed by Route 2, errors, retry and restoring the original itinerary all worked. Place records were unchanged; controls had accessible names and layouts had no horizontal overflow at 320/768/1024/1440. No JavaScript console errors/warnings. The API was restarted and its new query parameter verified; the user's database was not changed during verification.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Persist the selected order in places | One shared order everywhere | Changes the itinerary just to compare candidates |
+| Return all transport modes for every candidate in the ranking response | Immediate switching | Extra provider work even for routes the user never selects |
+| Fetch legs for the selected order (chosen) | Reuses existing recommendation rules/cache; keeps itinerary intact | Needs loading, retry and protection from stale responses |
+
+**Why this path:** Lift the temporary route selection to the trip page and isolate transport fetching in `GettingAround`. A changed request identity remounts that component, clearing previous legs immediately. Abort and ignore superseded requests. The additive query preserves old callers that omit `place_ids`; selected queries are bounded to eight places and 60 seconds.
+
+**Trade-offs / risks:** The order is optimized for driving, while per-leg recommendations may favor walking or cycling; the UI states this distinction. Client cancellation prevents stale display but does not guarantee immediate cancellation of server/provider work; selected requests have a server deadline. Saved itinerary data and ranking logic remain unchanged.
+
+**Evidence:** `backend/tests/test_transport.py`, `backend/tests/test_route_recommendations.py`, `frontend/src/pages/Trip.test.tsx`; backend slice `f9c47f1`. The ordered-legs tests failed before implementation, returning saved-order pairs or accepting invalid selections. Browser screenshots are session artifacts. The browser helper needed bounded retries for a Windows port-file lock and explicit handling of canceled CDP interceptions; no application workaround was added.
+
+**AI concepts demonstrated:** No new model calls. The interface connects deterministic route search to the existing transport recommendation rules and retains approximate labels.
+
+**Interview talking point:** "Comparing alternatives should not overwrite the itinerary. I keep selection local, request only its ordered legs and prevent older asynchronous responses from replacing the current choice."
+
+**Likely follow-up questions:**
+1. Why preserve GET without a selection? - Existing callers still need transport for the imported itinerary.
+2. How do you handle fast switching? - New inputs reset loading state, abort previous client requests and guard against late results.
+3. Does choosing a route save it? - No; this is a temporary comparison view.
+
+**Next steps:** Refresh `http://localhost:5173`, generate routes and choose **Show transport for Route N**. Human Pipeline/Features reviews and Tasks 13–14 remain open.

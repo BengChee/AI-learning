@@ -16,9 +16,17 @@ export type Leg = {
   rationale: string
 }
 
-export async function listLegs(tripId: number): Promise<Leg[]> {
-  const res = await fetch(`${API_URL}/trips/${tripId}/legs`)
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+export async function listLegs(
+  tripId: number, placeIds?: number[], signal?: AbortSignal,
+): Promise<Leg[]> {
+  const query = new URLSearchParams()
+  placeIds?.forEach(id => query.append('place_ids', String(id)))
+  const res = await fetch(`${API_URL}/trips/${tripId}/legs${query.size ? `?${query}` : ''}`, { signal })
+  if (!res.ok) {
+    throw new Error(res.status === 504
+      ? 'Transport calculation timed out. Please try again.'
+      : 'Could not load transport options. Please try again.')
+  }
   return (await res.json()) as Leg[]
 }
 

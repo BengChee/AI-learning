@@ -1,6 +1,6 @@
-# Spec Delta: Top-three driving routes — V1
+# Spec Delta: Top-three driving routes — V1.1
 
-Status: implemented (scope confirmed in conversation on 2026-11-30).
+Status: implemented (scope confirmed in conversation on 2026-11-30; route-selection follow-up requested later that day).
 Inherits project conventions and boundaries from `SPEC.md`.
 
 ## Objective
@@ -21,7 +21,7 @@ It does not compare alternative visit orders.
   24 orders; eight mean 5,040. Break ties by distance, then ordered place IDs.
 - Show up to three distinct feasible routes with ordered place names, total estimated
   driving time and distance, and the number of orders compared.
-- Keep imported day assignments, place records and existing transport recommendations
+- Keep imported day assignments, place records and transport recommendation rules
   unchanged. These recommendations ignore days, opening hours and time at attractions.
 - Use the existing cached routing provider. Fetch each required directed pair only once
   per calculation (at most 49 pairs), not once per candidate order. Direction matters.
@@ -61,6 +61,24 @@ this trip. Start must be selected. Reject unlocated or invalid coordinates with 
 missing/foreign resources with 404, provider failure with 502 and timeout with 504.
 The endpoint only writes the existing route cache, never itinerary records.
 
+## Selected-route transport follow-up (2026-11-30)
+
+- Each route card has a **Show transport for Route N** button and a visible selected state.
+  Selection refreshes **Getting around** to show only that route's consecutive stops,
+  in its exact order, with the existing per-leg mode recommendations.
+- Add the optional repeated `place_ids` query parameter to `GET /trips/{trip_id}/legs`.
+  Example: `?place_ids=1&place_ids=3&place_ids=2` returns legs 1 -> 3 and 3 -> 2.
+  Validate 2–8 distinct positive IDs, ownership and valid coordinates before routing.
+  Missing/foreign places return 404, invalid selection returns 422, provider failures
+  return 502 and the selected-route 60-second deadline returns 504.
+- Without this parameter, preserve the existing saved-itinerary order and behavior.
+- Cancel abandoned client requests, hide previous legs while loading, ignore late
+  responses and show an explicit error/retry control on failure.
+- **Use itinerary order**, changed planner inputs, a new calculation or changed places
+  reset the active selection. Selection is temporary UI state, not a saved reorder.
+- Route ranking stays driving-only; Getting around can recommend walking, cycling,
+  driving or estimated transit for each leg, using the existing rules and labels.
+
 ## Implementation and verification
 
 1. Add request/result schemas and exhaustive ranking in the transport pipeline; expose
@@ -86,13 +104,16 @@ Commands from `frontend`: `npm test`, `npm run lint`, `npm run build`.
   bounded at 5,040 orders and 49 pair lookups.
 - The UI displays names, units and limitations, never presents estimates as live
   traffic or guaranteed drivable routes, and does not silently reorder the itinerary.
+- Switching route cards updates transport in the selected order, including rapid
+  switches with out-of-order responses; resets restore the original itinerary order.
 
 ## Boundaries and deferred work
 
 No new dependencies, database schema, paid services, auth changes or LLM calls.
-No live traffic, road-alternative routing between the same two stops, walking/cycling,
-round trips, fixed finish, opening-hour constraints, applying an order, or route-line
-drawing. More than eight places needs a separately agreed optimization strategy.
+No live traffic, road-alternative routing between the same two stops, walking/cycling
+optimization, round trips, fixed finish, opening-hour constraints, saving an order to
+the itinerary, or route-line drawing. More than eight places needs a separately agreed
+optimization strategy.
 
 ## Open questions
 

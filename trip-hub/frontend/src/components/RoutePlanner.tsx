@@ -2,15 +2,22 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Place } from '../api/imports'
 import { recommendRoutes, type RouteRecommendations } from '../api/transport'
 
-type Props = { tripId: number; places: Place[] }
+export type RouteSelection = { rank: number; placeIds: number[] }
 
-export default function RoutePlanner({ tripId, places }: Props) {
-  // A changed itinerary invalidates both the selection and any in-flight calculation.
-  const revision = JSON.stringify(places.map(p => [p.id, p.name, p.lat, p.lng, p.status, p.day_conflict]))
-  return <RoutePlannerForm key={`${tripId}:${revision}`} tripId={tripId} places={places} />
+type Props = {
+  tripId: number
+  places: Place[]
+  selectedRoute?: RouteSelection | null
+  onRouteSelect?: (route: RouteSelection | null) => void
 }
 
-function RoutePlannerForm({ tripId, places }: Props) {
+export default function RoutePlanner(props: Props) {
+  // A changed itinerary invalidates both the selection and any in-flight calculation.
+  const revision = JSON.stringify(props.places.map(p => [p.id, p.name, p.lat, p.lng, p.day, p.status, p.day_conflict]))
+  return <RoutePlannerForm key={`${props.tripId}:${revision}`} {...props} />
+}
+
+function RoutePlannerForm({ tripId, places, selectedRoute, onRouteSelect }: Props) {
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [startId, setStartId] = useState('')
   const [result, setResult] = useState<RouteRecommendations | null>(null)
@@ -24,11 +31,16 @@ function RoutePlannerForm({ tripId, places }: Props) {
   const valid = selected.length >= 2 && selected.length <= 8 && selectedIds.includes(Number(startId))
   const nameById = new Map(places.map(p => [p.id, p.name]))
 
+  function clearResults() {
+    setResult(null)
+    setError(null)
+    onRouteSelect?.(null)
+  }
+
   function togglePlace(id: number) {
     setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])
     if (startId === String(id)) setStartId('')
-    setResult(null)
-    setError(null)
+    clearResults()
   }
 
   async function calculate(event: FormEvent) {
@@ -37,8 +49,7 @@ function RoutePlannerForm({ tripId, places }: Props) {
     const controller = new AbortController()
     request.current = controller
     setBusy(true)
-    setResult(null)
-    setError(null)
+    clearResults()
     try {
       const routes = await recommendRoutes(tripId, selectedIds, Number(startId), controller.signal)
       if (!controller.signal.aborted) setResult(routes)
@@ -95,8 +106,7 @@ function RoutePlannerForm({ tripId, places }: Props) {
               Starting place
               <select value={startId} required disabled={busy || selected.length === 0} onChange={event => {
                 setStartId(event.target.value)
-                setResult(null)
-                setError(null)
+                clearResults()
               }}>
                 <option value="">Choose a selected place</option>
                 {selected.map(place => <option key={place.id} value={place.id}>{place.name}</option>)}
@@ -115,6 +125,7 @@ function RoutePlannerForm({ tripId, places }: Props) {
         {result && <p className="notice">
           Compared {result.orders_evaluated.toLocaleString()} visit orders; {result.feasible_orders.toLocaleString()} feasible.
           {' '}Showing {result.routes.length} {result.routes.length === 1 ? 'route' : 'routes'}, ranked by estimated driving time.
+          {selectedRoute && <> Route {selectedRoute.rank} selected. <a href="#transport">View Getting around</a>.</>}
         </p>}
       </div>
       {error && <p role="alert">{error}</p>}
@@ -130,7 +141,7 @@ function RoutePlannerForm({ tripId, places }: Props) {
       {result && result.routes.length > 0 && (
         <ol className="route-results" aria-label="Recommended driving routes">
           {result.routes.map((route, index) => (
-            <li className="route-result" key={route.place_ids.join('-')}>
+            <li className="route-result" key={route.place_ids.join('-')} data-selected={selectedRoute?.rank === index + 1}>
               <h3>Route {index + 1}{index === 0 ? ' - Fastest estimate' : ''}</h3>
               <dl className="route-metrics">
                 <div><dt>Driving time</dt><dd>{Math.ceil(route.duration_s / 60)} min</dd></div>
@@ -140,6 +151,17 @@ function RoutePlannerForm({ tripId, places }: Props) {
                 {route.place_ids.map(id => <li key={id}>{nameById.get(id)}</li>)}
               </ol>
               {route.approximate && <p className="notice warning">Includes approximate legs</p>}
+              <button
+                type="button" className="secondary"
+                aria-pressed={selectedRoute?.rank === index + 1}
+                onClick={() => {
+                  if (selectedRoute?.rank !== index + 1) {
+                    onRouteSelect?.({ rank: index + 1, placeIds: route.place_ids })
+                  }
+                }}
+              >
+                Show transport for Route {index + 1}
+              </button>
             </li>
           ))}
         </ol>

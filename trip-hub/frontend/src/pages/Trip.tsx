@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Place } from '../api/imports'
-import { listLegs, type Leg } from '../api/transport'
 import type { Trip as TripType } from '../api/trips'
-import Legs from '../components/Legs'
-import RoutePlanner from '../components/RoutePlanner'
+import GettingAround from '../components/GettingAround'
+import RoutePlanner, { type RouteSelection } from '../components/RoutePlanner'
 import TripMap from '../components/TripMap'
 import Bookings from './Bookings'
 import Expenses from './Expenses'
@@ -12,26 +11,13 @@ import Import from './Import'
 export default function Trip({ trip }: { trip: TripType }) {
   // Lifting state up: Import owns the place list and reports changes so the map stays in sync.
   const [places, setPlaces] = useState<Place[]>([])
-  const [legs, setLegs] = useState<Leg[]>([])
-  const [legsError, setLegsError] = useState<string | null>(null)
-
-  // Derive during render: with fewer than two located places there are no legs to show.
-  const canRoute = places.filter((p) => p.lat !== null).length >= 2
+  const [selection, setSelection] = useState<{
+    tripId: number; places: Place[]; route: RouteSelection
+  } | null>(null)
+  const activeRoute = selection?.tripId === trip.id && selection.places === places ? selection.route : null
   const reviewCount = places.filter((p) => p.status !== 'ok' || p.day_conflict).length
-
-  // Refetch the legs whenever the places change (an import, a resolved ambiguity or a delete).
-  useEffect(() => {
-    if (!canRoute) return
-    listLegs(trip.id)
-      .then((result) => {
-        setLegs(result)
-        setLegsError(null)
-      })
-      .catch(() => {
-        setLegs([])
-        setLegsError('Could not load transport options')
-      })
-  }, [trip.id, places, canRoute])
+  // Remount transport when its inputs change so old legs never appear under a new route.
+  const transportKey = JSON.stringify([trip.id, places.map(p => [p.id, p.lat, p.lng, p.day]), activeRoute])
 
   return (
     <>
@@ -58,17 +44,18 @@ export default function Trip({ trip }: { trip: TripType }) {
           <p className="map-help">Select a marker for details. Dashed rings mark places that need attention.</p>
         </section>
       </div>
-      <RoutePlanner tripId={trip.id} places={places} />
-      <div id="transport" className="transport-section" tabIndex={-1}>
-        {canRoute && legsError && <p role="alert">{legsError}</p>}
-        <Legs places={places} legs={canRoute ? legs : []} />
-        {(!canRoute || legs.length === 0) && (
-          <section className="panel">
-            <h2>Getting around</h2>
-            <p className="muted">{canRoute ? 'Transport options will appear here when available.' : 'Add at least two mapped places to compare transport options.'}</p>
-          </section>
+      <RoutePlanner
+        tripId={trip.id} places={places} selectedRoute={activeRoute}
+        onRouteSelect={route => setSelection(route ? { tripId: trip.id, places, route } : null)}
+      />
+      <section id="transport" className="transport-section" aria-label="Getting around" tabIndex={-1}>
+        {activeRoute && (
+          <div className="form-actions">
+            <button type="button" className="secondary" onClick={() => setSelection(null)}>Use itinerary order</button>
+          </div>
         )}
-      </div>
+        <GettingAround key={transportKey} tripId={trip.id} places={places} route={activeRoute} />
+      </section>
       <div className="trip-details">
         <Bookings trip={trip} />
         <Expenses trip={trip} />

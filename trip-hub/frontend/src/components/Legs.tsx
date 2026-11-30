@@ -8,7 +8,9 @@ function formatOption(o: TransportOption): string {
   return `${o.mode}: ${km} km, ${minutes} min, ${cost}${o.approximate ? ' (approximate)' : ''}`
 }
 
-export default function Legs({ places, legs }: { places: Place[]; legs: Leg[] }) {
+export default function Legs({
+  places, legs, description = 'Compare the journey between stops. Costs are estimates in USD.',
+}: { places: Place[]; legs: Leg[]; description?: string }) {
   // Look places up by id so each leg can show names instead of numbers.
   const nameById = new Map(places.map((p) => [p.id, p.name]))
 
@@ -16,7 +18,7 @@ export default function Legs({ places, legs }: { places: Place[]; legs: Leg[] })
   return (
     <section className="panel">
       <div className="section-heading">
-        <div><h2>Getting around</h2><p className="muted">Compare the journey between stops. Costs are estimates in USD.</p></div>
+        <div><h2>Getting around</h2><p className="muted">{description}</p></div>
       </div>
       <ol className="transport-list">
         {legs.map((leg) => (
