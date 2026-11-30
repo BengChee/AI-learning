@@ -3,7 +3,7 @@
 from typing import Literal, Protocol
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Profile = Literal["driving-car", "foot-walking", "cycling-regular"]
 PROFILES: tuple[Profile, ...] = ("driving-car", "foot-walking", "cycling-regular")
@@ -14,8 +14,8 @@ class RoutingError(Exception):
 
 
 class RouteResult(BaseModel):
-    distance_m: float
-    duration_s: float
+    distance_m: float = Field(ge=0, allow_inf_nan=False)
+    duration_s: float = Field(ge=0, allow_inf_nan=False)
     approximate: bool = False
 
 

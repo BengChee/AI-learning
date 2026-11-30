@@ -40,6 +40,9 @@ Build the Trip Hub in vertical slices so each task ends with something runnable.
 - Task 10: Transport recommendations
 - Task 11: Booking parsing
 - Task 12: Expenses tab
+- Follow-up (approved 2026-11-30): top-three driving route recommendations.
+  See `SPEC-route-recommendations.md`; backend ranking/API precedes the React
+  selection/results UI, followed by deterministic and isolated-browser verification.
 
 ### Checkpoint: Features
 

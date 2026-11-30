@@ -44,6 +44,17 @@ async def test_osrm_http_error_is_wrapped() -> None:
         await client.route("driving-car", PARIS, TOWER)
 
 
+@pytest.mark.parametrize("value", [-1, "NaN", "Infinity"])
+@pytest.mark.parametrize("field", ["distance", "duration"])
+async def test_osrm_rejects_invalid_costs_before_route_ranking(field: str, value: object) -> None:
+    route = {"distance": 1000, "duration": 120, field: value}
+    client = osrm(
+        httpx.MockTransport(lambda r: httpx.Response(200, json={"code": "Ok", "routes": [route]}))
+    )
+    with pytest.raises(RoutingError):
+        await client.route("driving-car", PARIS, TOWER)
+
+
 class FixedDriving:
     async def route(
         self, profile: Profile, origin: tuple[float, float], dest: tuple[float, float]
