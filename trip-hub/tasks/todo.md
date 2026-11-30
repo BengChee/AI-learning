@@ -146,9 +146,13 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] Real-provider API workflow: three-source Qwen/Nominatim import, five expected Paris locations within 500 m, all 24 route orders, three selections with matching transport, unchanged itinerary, two bookings, EUR 690 and run history; passed in 538.38 seconds with an explicit 600-second model-request timeout.
 - [x] Existing native app upgraded to migration 0008 after a verified SQLite backup; all existing trip/place/run/booking/expense values preserved. API 8000 and UI 5173 are reachable.
 - [ ] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including all container checks. Docker is unavailable; machine-wide installation was declined.
-- [ ] Hosted GitHub Actions green and required branch-protection checks. Workflow is implemented and syntax-checked, but this pass has not been pushed.
+- [ ] Hosted GitHub Actions green and required branch-protection checks. Workflow is implemented and syntax-checked; verify hosted outcomes after the authorized `origin/master` publication. Local checks do not establish this gate.
 - [ ] Live vision extraction. Requires an installed vision model; additional model downloads were declined.
-- [ ] Human review of gold labels, flagged places, itinerary UX and release readiness. Automated evidence is not human sign-off.
+- [x] Human sample walkthrough (2026-12-01): itinerary/map/pins/responsive layout, route ranking/selection/reset, and booking details/EUR 690 expense presentation passed. This did not cover a new import or establish model quality.
+- [ ] Full human review of gold labels, flagged places and release readiness. The user accepts disclosed evaluation limitations for the local demo only; no gold-label edits or release approval.
+- [ ] Human video review: the user could not play `docs/demo.webm` and chose to skip it. Deferred, not passed.
+- [x] Native data-integrity safeguards (2026-12-01): reproduced missing cascades/stale-place inheritance; enabled SQLite foreign keys per application connection and added migration 0009 for non-reusing trip IDs above all orphan references. Backend 175 passed / 3 opt-in skips; lint/format/types and isolated browser workflow passed. Rehearsed and applied locally after a verified backup, preserving every row in all eight application tables and all 11 existing orphan rows. API restarted; sample remains five Paris stops, two bookings and EUR 690.
+- [ ] Legacy orphan recovery: preserved unchanged by explicit user decision. Any restoration, reassignment or deletion needs separate approval; preventive safeguards do not recover historical trip metadata.
 
 ### Known original-spec gaps
 - [ ] Full stored prompts and per-stage debugging outputs. The run page currently exposes metadata, usage, failures and estimated cost, not a complete trace.

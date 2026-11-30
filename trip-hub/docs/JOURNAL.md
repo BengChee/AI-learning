@@ -1,5 +1,10 @@
 # Project Journal
 
+Each new entry includes **Skills used**: name the skills actually invoked or
+applied for that task, distinguishing newly invoked skills from previously loaded
+skills reused in the session. Do not list skills merely because they were
+available or infer unverified historical usage.
+
 ## Summary
 | Date | Title | Key decision |
 |---|---|---|
@@ -33,6 +38,10 @@
 | 2026-12-01 | Task 14c: CI and container checks | Pinned read-only Actions, offline quality gates and a separate fresh Compose/PostgreSQL smoke |
 | 2026-12-01 | Pivot: Browser fixture transaction isolation | Serialize sessions on the fixture's single SQLite connection; never hide races with retry or slow motion |
 | 2026-12-01 | Completion-pass verification and handoff | Native clean checkout and real-provider flow passed; preserve data and keep external/spec gaps explicit |
+| 2026-12-01 | Human review and sample preparation | Sample UI walkthrough passed; gold/location and video review deferred; preserve orphan records and track ID-reuse risk |
+| 2026-12-01 | Native SQLite integrity safeguards | Enable connection-scoped foreign keys; reserve orphan-referenced trip IDs without changing legacy rows |
+| 2026-12-01 | Journal skill tracking | Record actual skill usage per task; repository-only convention |
+| 2026-12-01 | Publication preparation | User authorized existing origin/master; separate implementation and documentation commits |
 
 ---
 
@@ -1227,3 +1236,164 @@ I cannot yet make."
 **Next steps:** Human review, resolve the documented import/trace semantics,
 then authorized publication and hosted Compose/CI verification. Do not equate
 implemented showcase deliverables with a completed release checkpoint.
+
+---
+
+## [2026-12-01] Human review and sample preparation
+
+**Skills used:** Invoked `context-engineering`, `incremental-implementation`,
+`debugging-and-error-recovery`, `documentation-and-adrs` and
+`git-workflow-and-versioning`.
+
+**What was done:** Began the requested guided human review. The user could not
+find the sample; the live API returned no trips and the native database already
+had its one-time initialization marker. The user explicitly approved adding a
+fictional review trip with five stops, two bookings and EUR 690.
+
+**Why this path:** Reused the existing sample generator in an in-memory database,
+then inserted only its trip/place/booking/expense data into the native database.
+Resetting initialization or replacing the database would violate data preservation.
+A consistent private SQLite backup was created and passed its integrity check.
+
+**Actual outcome:** The first insert reused trip ID 1, exposing pre-existing orphan
+places through the sample's API. Moved only the newly inserted sample records to
+unused trip ID 2. Compared all pre-existing trip/place/run/booking/expense rows
+and the initialization marker against the backup; they were unchanged. The live
+API then returned exactly the five expected Paris stops with matching coordinates
+and days, two bookings, and EUR 690 (transport 180, lodging 420, activities 50,
+food 40). No model run was fabricated; no application code or schema changed.
+
+**Human feedback:** The user passed the five sample places, map pins and responsive
+layout ("all looks good"), route ranking/selection/reset, and booking details and
+expense presentation ("all good"). The user accepts the disclosed evaluation
+limitations for a local demo only; full gold-label/location review remains open.
+Although the video form's selected option said pass, the accompanying feedback
+said it could not be played and could be skipped. Recorded video review as
+deferred, not passed.
+
+**Trade-offs / risks:** These passes cover the inspected sample UI, not imports,
+model quality, video playback, deployment or release readiness.
+The underlying orphan/deletion/ID-reuse issue remains unresolved; the history of
+the orphan records has not been established. Preserve them until a recovery
+decision is made. No gold labels were edited, and nothing was committed or pushed.
+
+**Evidence:** Running API trip 2 and its places/bookings/expense-summary endpoints;
+`app/seed.py`; private session backup `files\trip-hub-dev-before-human-review.db`
+in session `676515a4-be24-4286-a122-81c0e148a00a` (never commit).
+
+**Next steps:** Investigate the tracked native data-integrity issue before further
+create/delete walkthroughs, then resolve import/trace semantics. Full gold/location
+review, video playback review and release sign-off remain open.
+
+---
+
+## [2026-12-01] Native SQLite integrity safeguards
+
+**Skills used:** Invoked `test-driven-development`, `source-driven-development`,
+`security-and-hardening`, `deprecation-and-migration` and `code-review-and-quality`.
+Reused the already loaded `incremental-implementation`,
+`debugging-and-error-recovery`, `git-workflow-and-versioning` and
+`documentation-and-adrs` for the execution, debugging and handoff.
+
+**What was done:** Reproduced both missing deletion cascades and stale-place
+inheritance in isolated API tests. SQLite connections did not enable foreign keys,
+so declared cascades were ignored; default integer IDs could then be reused.
+The user explicitly approved the full safeguard, backed-up local migration and
+API restart while preserving existing orphan records.
+
+**Why this path:** Application connections and relational API/browser/seed fixtures
+now share an engine-scoped foreign-key hook. Migration 0009 rebuilds only SQLite's
+trips table with AUTOINCREMENT and reserves IDs above every existing trip or child
+reference. PostgreSQL schema behavior is unchanged. Alembic deliberately retains
+its separate FK-off connection for the parent-table copy, now in an explicit
+transaction: an injected failure after the table drop otherwise left a temporary
+table behind. No automatic orphan deletion, reassignment or guessed trip recovery.
+
+**Actual outcome:** Seven regression cases failed before their respective fixes.
+The full backend suite passed: 175 tests, 3 opt-in skips; ruff check,
+ruff format --check and mypy passed. Existing route-boundary fixtures now create
+real alternate parent trips instead of orphan rows; their assertions are unchanged.
+`npm run test:e2e` passed the isolated Chrome workflow with foreign keys enforced.
+The existing Starlette/httpx deprecation warning remains.
+
+A private-copy rehearsal and the live upgrade both preserved every existing row
+in all eight application tables and the same 11 legacy foreign-key violations.
+SQLite integrity checks passed; migration is 0009. The API was restarted on port
+8000 with the existing local model settings (600-second timeout and zero API token
+rates); health, all five expected sample places, two bookings and EUR 690 passed.
+UI 5173 remains reachable. The private pre-migration backup is
+`files\trip-hub-dev-before-0009.db` in session
+`676515a4-be24-4286-a122-81c0e148a00a`; never commit it.
+
+**Review:** Direct review covered ownership boundaries, child-row preservation,
+transaction rollback, the empty-parent-table migration path and downgrade/re-upgrade.
+An inverted SQLite enforcement condition failed its native-connection regression;
+the original source was restored with a matching SHA-256 hash. No significant
+remaining implementation issue was found. Rehearsal and mutation scratch files
+were removed; no dependencies, gold labels or CI configuration changed.
+
+**Trade-offs / risks:** AUTOINCREMENT has modest write overhead and does not
+reconstruct historical IDs with no surviving references. Downgrading below 0009
+removes the non-reuse guarantee. Existing orphan records remain inaccessible,
+unchanged and awaiting a separate recovery decision. Docker/PostgreSQL runtime
+verification and all previously open release gates remain open. No commit or push.
+
+**Sources:** SQLAlchemy 2.1 / Alembic installed versions were checked before implementation.
+Connection pragma pattern:
+https://docs.sqlalchemy.org/en/21/dialects/sqlite.html#foreign-key-support ;
+SQLite ID/sequence semantics: https://www.sqlite.org/autoinc.html ;
+parent-table copy constraints:
+https://alembic.sqlalchemy.org/en/latest/batch.html#dealing-with-referencing-foreign-keys .
+
+**Evidence:** `app/db.py`, `app/models/trip.py`, `alembic/env.py`,
+`alembic/versions/0009_sqlite_trip_ids.py`, `tests/test_trips.py`,
+`tests/test_sqlite_integrity.py`; backend commands `pytest -q`,
+`ruff check .`, `ruff format --check .`, `mypy .`; frontend `npm run test:e2e`.
+
+**Next steps:** Define retention/import semantics for stored traces and dedupe
+against saved places before implementing those remaining original-spec gaps.
+Keep orphan recovery and human/external release gates explicitly open.
+
+---
+
+## [2026-12-01] Journal skill tracking
+
+**Skills used:** Reused `documentation-and-adrs` and `git-workflow-and-versioning`.
+
+**What was done:** At the user's request, added a per-entry skill-usage convention
+and backfilled the two preceding entries from this session's known usage.
+
+**Decision / scope:** This convention applies only to this repository. Distinguish
+newly invoked skills from reused session context; older entries remain unchanged
+because their skill usage has not been verified. The handoff records the rule for
+future sessions.
+
+---
+
+## [2026-12-01] Publication preparation
+
+**Skills used:** Reused `git-workflow-and-versioning`, `security-and-hardening`,
+`code-review-and-quality` and `documentation-and-adrs`.
+
+**Authorization:** The user requested commit/push to `origin/master`, correcting
+the preceding `origin/main` request. Confirmed the repository is
+`BengChee/AI-learning`, the current/default branch is `master`, and a fresh fetch
+showed zero remote-only commits and 22 local-only commits before this session's
+new commits. Publication does not imply release sign-off.
+
+**What was done:** Reviewed the pending/outgoing scope and existing verification
+evidence. The full Git history (41 commits) and staged implementation passed
+Gitleaks with no findings. The scanner was the CI-pinned 8.30.1 release, downloaded
+only into session storage and verified against its official SHA-256 checksum;
+no machine-wide installation or repository dependency was added.
+
+**Checkpoint:** `c8650bc` commits the SQLite integrity fix, regression tests and
+native-upgrade guidance. A separate documentation commit records the human-review
+outcomes, skill-tracking convention and updated handoff. Both use the Copilot
+co-author trailer. Private databases, backups, caches and scanner reports stay
+outside Git. The unchanged implementation's evidence remains 175 backend tests
+passed / 3 opt-in skips, clean lint/format/types and the isolated browser pass.
+
+**Next step / limits:** Push normally to `origin/master`, verify the remote SHA
+and inspect Actions. Do not force-push, create `main`, or report hosted CI and
+Compose as passed before their runs finish.
