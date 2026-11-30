@@ -183,3 +183,10 @@ async def test_trip_region_qualifies_an_unqualified_place() -> None:
     geocoder = FakeGeocoder([])
     await geocode_place(place("West Lake"), geocoder, region="Hanoi, Vietnam")
     assert geocoder.calls == [("West Lake, Hanoi, Vietnam", None)]
+
+
+async def test_same_country_supports_intercity_stops_without_a_city_hint() -> None:
+    bali = cand("Bali coast", -8.69, 115.16).model_copy(update={"country_code": "id"})
+    temple = cand("Tirta Empul", -8.415, 115.315).model_copy(update={"country_code": "id"})
+    result = await geocode_place(place("Tirta Empul"), FakeGeocoder([temple]), neighbours=[bali])
+    assert result.chosen == temple

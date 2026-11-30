@@ -80,10 +80,19 @@ async def geocode_place(
                 candidates=found,
                 reason="no results confirmed in the requested country",
             )
+    neighbour_countries = {n.country_code for n in neighbours or [] if n.country_code}
+    country_matches = [
+        c
+        for c in eligible
+        if len(neighbour_countries) == 1 and c.country_code in neighbour_countries
+    ]
+    if not place.city and not place.country and country_matches:
+        eligible = country_matches
     if (
         neighbours
         and not place.city
         and not place.country
+        and not country_matches
         and not any(
             haversine_km(n, c.lat, c.lng) <= NEIGHBOUR_RADIUS_KM
             for n in neighbours

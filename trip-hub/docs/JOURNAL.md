@@ -26,6 +26,7 @@
 | 2026-11-30 | Task 13b: Run history | Persist configured cost estimates; paginated scoped history with honest unknowns and retries |
 | 2026-11-30 | Booking expense refresh | Notify on successful mutations; refresh totals without discarding the expense draft |
 | 2026-11-30 | Booking images | Validate and strip metadata before uncached vision calls; explicit missing-model error |
+| 2026-12-01 | Pivot: Preserve intercity geocoding | Recorded replay caught an overstrict distance guard; consistent neighbour country preserves legitimate stops |
 
 ---
 
@@ -863,3 +864,47 @@ its content, strip metadata and make model capability an explicit requirement."
 2. Are images stored? - Not by this pipeline or its response cache.
 
 **Next steps:** Offline eval regression gate, CI, docs and full workflow checks.
+
+---
+
+## [2026-12-01] Pivot: Preserve intercity geocoding
+
+**What was done:** Replayed captured model and public geocoder responses against
+the new guard. Restricted unqualified candidates to a consistent known neighbour
+country when available, rather than requiring every stop to be within 30 km.
+
+**Why (problem / goal):** The first guard incorrectly flagged Tirta Empul on a
+multi-stop Bali trip and reduced geocode accuracy from 0.868 to 0.860.
+
+**Expected output:** Preserve legitimate same-country intercity stops while
+keeping the reproduced Nishiki Market and West Lake wrong-country cases reviewable.
+
+**Actual outcome:** The focused regression failed before the refinement. Recorded
+accuracy returned to 0.868 without changing gold labels. A deliberate inversion
+of the country guard failed the regression again; the original file was restored
+and its hash verified. The full backend suite then passed (168 passed, 3 opt-in
+checks skipped); lint/format/types passed after formatting the new live check.
+
+**Alternatives considered:** Lower the baseline (hides regression); exempt named
+landmarks (overfits); use the existing country context (chosen).
+
+**Why this path:** Context is more informative than a universal distance limit,
+without new requests or dependencies.
+
+**Trade-offs / risks:** Country context is not proof of the correct city. The
+first unresolved stop still has no neighbour evidence; human review remains needed.
+
+**Evidence:** `backend/tests/test_geocode.py`,
+`backend/app/pipeline/geocode.py`, recorded evaluation report.
+
+**AI concepts demonstrated:** Regression evaluation checks that a guardrail
+fixes its target failure without sacrificing other valid cases.
+
+**Interview talking point:** "My safety fix made a valid intercity example worse.
+Recorded replay exposed it, and I repaired the rule rather than relaxing the score."
+
+**Likely follow-up questions:**
+1. Did you relabel examples to pass? - No; dataset and historical report are unchanged.
+2. Is every geocode now correct? - No; uncertainty and label review remain explicit.
+
+**Next steps:** Commit the deterministic replay gate and release automation.
