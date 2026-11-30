@@ -12,6 +12,7 @@ it('only clears the workspace when its selected trip is deleted', async () => {
   ]
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (init?.method === 'DELETE') return new Response(null, { status: 204 })
+    if (new URL(url).pathname.endsWith('/runs')) return new Response(JSON.stringify({ items: [], next_offset: null }))
     const body = url.endsWith('/trips') ? trips
       : url.endsWith('/summary') ? { items: [], home_currency: 'USD' }
         : url.endsWith('/health') ? { status: 'ok' } : []

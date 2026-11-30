@@ -43,6 +43,7 @@ function mockApi(onLegs: (ids: number[], signal?: AbortSignal | null) => Promise
     }
     if (parsed.pathname.endsWith('/route-recommendations')) return json(recommendations)
     if (parsed.pathname.endsWith('/places')) return json(savedPlaces)
+    if (parsed.pathname.endsWith('/runs')) return json({ items: [], next_offset: null })
     if (parsed.pathname.endsWith('/legs')) {
       const selected = parsed.searchParams.getAll('place_ids').map(Number)
       return onLegs(selected.length ? selected : savedPlaces.map(p => p.id), init?.signal)

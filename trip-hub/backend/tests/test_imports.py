@@ -5,8 +5,12 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config import settings
+from app.db import get_db
 from app.deps import get_geocoder, get_llm
 from app.main import app
+from app.models.place import ImportRun
+from app.models.trip import Trip
 from app.providers.llm import LLMError, StructuredLLM
 from app.providers.nominatim import GeoCandidate
 
@@ -141,3 +145,43 @@ def test_delete_place(client: TestClient, trip_id: int) -> None:
     ][0]
     assert client.delete(f"/trips/{trip_id}/places/{saved['id']}").status_code == 204
     assert client.get(f"/trips/{trip_id}/places").json() == []
+
+
+def test_run_history_paginates_and_preserves_cost_estimate(
+    client: TestClient,
+    trip_id: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "llm_input_usd_per_million", 2.0, raising=False)
+    monkeypatch.setattr(settings, "llm_output_usd_per_million", 4.0, raising=False)
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    for _ in range(2):
+        response = client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]})
+        assert response.status_code == 201
+    page = client.get(f"/trips/{trip_id}/runs?limit=1").json()
+    assert len(page["items"]) == 1
+    assert page["items"][0]["cost_usd"] == pytest.approx(0.00004)
+    assert page["items"][0]["created_at"]
+    monkeypatch.setattr(settings, "llm_input_usd_per_million", 999)
+    older = client.get(f"/trips/{trip_id}/runs?limit=1&offset={page['next_offset']}").json()
+    assert older["next_offset"] is None
+    assert older["items"][0]["id"] < page["items"][0]["id"]
+    assert older["items"][0]["cost_usd"] == pytest.approx(0.00004)
+    assert client.get(f"/trips/{trip_id}/runs?limit=101").status_code == 422
+
+
+def test_run_history_is_scoped_and_unknown_cost_is_not_zero(
+    client: TestClient, trip_id: int
+) -> None:
+    for db in app.dependency_overrides[get_db]():
+        db.add(ImportRun(trip_id=trip_id, sources_count=1, places_count=0))
+        db.add(ImportRun(user_id="other", trip_id=trip_id, sources_count=1, places_count=0))
+        other = Trip(user_id="other", name="Private trip")
+        db.add(other)
+        db.commit()
+        other_id = other.id
+    page = client.get(f"/trips/{trip_id}/runs").json()
+    assert len(page["items"]) == 1
+    assert page["items"][0]["cost_usd"] is None
+    assert client.get(f"/trips/{other_id}/runs").status_code == 404
+    assert client.get("/trips/999/runs").status_code == 404

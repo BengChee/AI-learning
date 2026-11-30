@@ -13,9 +13,11 @@ import PlaceList from '../components/PlaceList'
 export default function Import({
   trip,
   onPlacesChange,
+  onImported,
 }: {
   trip: Trip
   onPlacesChange?: (places: Place[]) => void
+  onImported?: () => void
 }) {
   const [places, setPlaces] = useState<Place[]>([])
 
@@ -51,6 +53,7 @@ export default function Import({
         filled.map((text, i) => ({ label: `Source ${i + 1}`, text })),
       )
       setRun(result.run)
+      onImported?.()
       setPlaces((current) => [...current, ...result.places])
       setSources([''])
     } catch {

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -33,13 +34,20 @@ class ImportRunRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    created_at: datetime
     model: str
     sources_count: int
     places_count: int
     llm_calls: int
     tokens: int
     latency_ms: float
+    cost_usd: float | None
     failed_sources: list[str]
+
+
+class RunPage(BaseModel):
+    items: list[ImportRunRead]
+    next_offset: int | None
 
 
 class ImportResponse(BaseModel):

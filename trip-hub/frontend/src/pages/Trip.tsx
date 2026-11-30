@@ -7,10 +7,12 @@ import TripMap from '../components/TripMap'
 import Bookings from './Bookings'
 import Expenses from './Expenses'
 import Import from './Import'
+import Runs from './Runs'
 
 export default function Trip({ trip }: { trip: TripType }) {
   // Lifting state up: Import owns the place list and reports changes so the map stays in sync.
   const [places, setPlaces] = useState<Place[]>([])
+  const [runVersion, setRunVersion] = useState(0)
   const [selection, setSelection] = useState<{
     tripId: number; places: Place[]; route: RouteSelection
   } | null>(null)
@@ -28,6 +30,7 @@ export default function Trip({ trip }: { trip: TripType }) {
         <a href="#transport">Transport</a>
         <a href="#bookings">Bookings</a>
         <a href="#expenses">Expenses</a>
+        <a href="#runs">Run history</a>
       </nav>
       <div className="trip-summary" aria-label="Trip overview">
         <p><strong>{places.length}</strong> places collected</p>
@@ -35,7 +38,7 @@ export default function Trip({ trip }: { trip: TripType }) {
         <p className={reviewCount > 0 ? 'review-count' : undefined}><strong>{reviewCount}</strong> to review</p>
       </div>
       <div className="trip-planning-grid">
-        <Import trip={trip} onPlacesChange={setPlaces} />
+        <Import trip={trip} onPlacesChange={setPlaces} onImported={() => setRunVersion(n => n + 1)} />
         <section id="trip-map" className="panel map-panel" aria-labelledby="map-title" tabIndex={-1}>
           <div className="section-heading">
             <div><h2 id="map-title">Places on the map</h2><p className="muted">A little perspective on your plans.</p></div>
@@ -60,6 +63,7 @@ export default function Trip({ trip }: { trip: TripType }) {
         <Bookings trip={trip} />
         <Expenses trip={trip} />
       </div>
+      <Runs key={`${trip.id}-${runVersion}`} tripId={trip.id} />
     </>
   )
 }

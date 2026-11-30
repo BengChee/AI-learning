@@ -126,7 +126,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ## Phase 4: Showcase
 
-- [ ] **Task 13: Seed data and run records view** (S)
+- [x] **Task 13: Seed data and run records view** (S) _(implemented; SQLite migration/seed/API and React checks passed; fresh Compose/browser verification tracked below)_
   - Acceptance: first start loads a sample trip with itineraries and bookings; a page lists pipeline runs with model, tokens, latency and cost.
   - Verify: fresh `docker compose up` shows the seeded trip; run page renders.
   - Dependencies: 12

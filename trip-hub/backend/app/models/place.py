@@ -38,4 +38,5 @@ class ImportRun(Base):
     llm_calls: Mapped[int] = mapped_column(Integer, default=0)
     tokens: Mapped[int] = mapped_column(Integer, default=0)
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    cost_usd: Mapped[float | None] = mapped_column(Float, default=None)
     failed_sources: Mapped[list[str]] = mapped_column(JSON, default=list)

@@ -32,6 +32,12 @@ export type ImportRun = {
 
 export type SourceInput = { label: string; text: string }
 
+export type RunHistory = ImportRun & { created_at: string; cost_usd: number | null }
+export type RunPage = { items: RunHistory[]; next_offset: number | null }
+
+export const listRuns = (tripId: number, offset = 0, signal?: AbortSignal) =>
+  request<RunPage>(`/trips/${tripId}/runs?offset=${offset}`, { signal })
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },

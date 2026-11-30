@@ -23,6 +23,7 @@
 | 2026-11-30 | Selected-route transport | Keep route selection in UI state and refresh Getting around with validated ordered IDs; ignore superseded requests |
 | 2026-11-30 | Geocoding context guard | Flag remote unqualified matches before single-result/prominence selection; include trip region in queries |
 | 2026-11-30 | Task 13a: First-start sample | Synthetic Paris trip; durable initialization marker prevents recreation after deletion |
+| 2026-11-30 | Task 13b: Run history | Persist configured cost estimates; paginated scoped history with honest unknowns and retries |
 
 ---
 
@@ -725,3 +726,47 @@ never resurrects content the user deleted."
 2. Is the EUR 690 estimated by an LLM? - No; it is 180 + 420 + 50 + 40.
 
 **Next steps:** Run-history API/UI and persisted cost estimates.
+
+---
+
+## [2026-11-30] Task 13b: Run history
+
+**What was done:** Added a paginated, trip/user-scoped runs endpoint and a React
+history section that refreshes after import. Migration `0008` adds nullable
+`cost_usd`; configured input/output token rates produce a persisted estimate.
+
+**Why (problem / goal):** Make model, tokens, latency, failures and cost visible
+after a page reload, not only immediately after importing.
+
+**Expected output:** Newest runs first, older-page navigation and explicit
+loading/error/retry/empty states. Unknown historical costs never become zero.
+
+**Actual outcome:** Backend 154 passed / 1 skipped; frontend 33 passed. Backend
+lint/format/types and frontend lint/build passed. Full browser check remains in
+the completion pass, not claimed here.
+
+**Alternatives considered:** Recompute old costs using today's prices (misleading);
+persist estimates at import (chosen); fabricate a sample model run (rejected).
+
+**Why this path:** Optional rates default to unknown. Explicit zero rates are
+appropriate for local Ollama's API charges, but do not measure hardware costs.
+
+**Trade-offs / risks:** Tokens include cache replays; LLM latency is not wall time.
+Failed-source costs remain unknown. Retry totals with mixed cache hits can
+overestimate charges; these are estimates, not billing records.
+
+**Evidence:** `tests/test_imports.py`, `tests/test_seed.py`,
+`frontend/src/pages/Runs.test.tsx`; scoped pagination and unchanged historical
+cost after a pricing change are covered.
+
+**AI concepts demonstrated:** Observable inference usage with uncertainty preserved.
+
+**Interview talking point:** "I distinguish measured usage, estimated cost and
+missing data instead of reporting an attractive but unjustified zero."
+
+**Likely follow-up questions:**
+1. Are failed imports free? - Not necessarily; incomplete usage means cost is unknown.
+2. Is latency end-to-end? - No; it is summed LLM latency, explicitly labeled.
+
+**Next steps:** Booking image support and live expense refresh; complete browser
+and release checks.

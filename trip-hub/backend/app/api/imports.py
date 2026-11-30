@@ -1,7 +1,7 @@
 from collections import Counter
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,7 @@ from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place
 from app.models.trip import Trip
 from app.pipeline.merge import MergedPlace
-from app.pipeline.orchestrate import run_pipeline
+from app.pipeline.orchestrate import PipelineResult, run_pipeline
 from app.providers.llm import LLMProvider
 from app.providers.nominatim import GeoCandidate, Geocoder
 from app.schemas.place_api import (
@@ -19,6 +19,7 @@ from app.schemas.place_api import (
     ImportRunRead,
     PlaceRead,
     ResolveRequest,
+    RunPage,
 )
 
 router = APIRouter(prefix="/trips/{trip_id}", tags=["import"])
@@ -51,6 +52,24 @@ def _day_of(merged: MergedPlace) -> int | None:
 def _source_ids(labels: list[str]) -> list[str]:
     ids = [label.strip() or f"Source {i + 1}" for i, label in enumerate(labels)]
     return [f"{sid} ({i + 1})" if ids.count(sid) > 1 else sid for i, sid in enumerate(ids)]
+
+
+def _cost_estimate(result: PipelineResult) -> float | None:
+    if any(r.extract_failed for r in result.sources):
+        return None  # Failed calls may have consumed tokens that were not reported.
+    uncached = [u for u in result.usages if not u.cached]
+    if not uncached:
+        return 0.0
+    input_rate, output_rate = (
+        settings.llm_input_usd_per_million,
+        settings.llm_output_usd_per_million,
+    )
+    if input_rate is None or output_rate is None:
+        return None
+    return (
+        sum(u.prompt_tokens * input_rate + u.completion_tokens * output_rate for u in uncached)
+        / 1_000_000
+    )
 
 
 @router.post("/import", response_model=ImportResponse, status_code=status.HTTP_201_CREATED)
@@ -91,6 +110,7 @@ async def import_sources(
         llm_calls=sum(u.attempts for u in result.usages),
         tokens=sum(u.prompt_tokens + u.completion_tokens for u in result.usages),
         latency_ms=sum(u.latency_ms for u in result.usages),
+        cost_usd=_cost_estimate(result),
         failed_sources=[r.source_id for r in result.sources if r.extract_failed],
     )
     db.add_all([*places, run])
@@ -98,6 +118,29 @@ async def import_sources(
     return ImportResponse(
         run=ImportRunRead.model_validate(run),
         places=[PlaceRead.model_validate(p) for p in places],
+    )
+
+
+@router.get("/runs", response_model=RunPage)
+def list_runs(
+    trip_id: int,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> RunPage:
+    _get_trip(db, trip_id)
+    rows = list(
+        db.scalars(
+            select(ImportRun)
+            .where(ImportRun.trip_id == trip_id, ImportRun.user_id == DEFAULT_USER_ID)
+            .order_by(ImportRun.id.desc())
+            .offset(offset)
+            .limit(limit + 1)
+        )
+    )
+    return RunPage(
+        items=[ImportRunRead.model_validate(row) for row in rows[:limit]],
+        next_offset=offset + limit if len(rows) > limit else None,
     )
 
 
@@ -131,3 +174,6 @@ def delete_place(trip_id: int, place_id: int, db: DbSession) -> Response:
     db.delete(_get_place(db, trip_id, place_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+from app.config import settings
