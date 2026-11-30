@@ -41,7 +41,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }
 
-export const getSummary = (tripId: number) => request<Summary>(`/trips/${tripId}/expenses/summary`)
+export const getSummary = (tripId: number, signal?: AbortSignal) =>
+  request<Summary>(`/trips/${tripId}/expenses/summary`, { signal })
 
 export const addExpense = (tripId: number, expense: NewExpense) =>
   request<unknown>(`/trips/${tripId}/expenses`, { method: 'POST', body: JSON.stringify(expense) })

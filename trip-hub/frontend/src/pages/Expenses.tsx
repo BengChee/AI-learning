@@ -26,8 +26,11 @@ function Totals({ title, totals, suffix }: { title: string; totals: Record<strin
   )
 }
 
-export default function Expenses({ trip }: { trip: Trip }) {
-  const [summary, setSummary] = useState<Summary | null>(null)
+export default function Expenses({ trip, bookingVersion = 0 }: { trip: Trip; bookingVersion?: number }) {
+  const [revision, setRevision] = useState(0)
+  const requestKey = `${trip.id}-${bookingVersion}-${revision}`
+  const [loaded, setLoaded] = useState<{ key: string; summary: Summary } | null>(null)
+  const summary = loaded?.key === requestKey ? loaded.summary : null
   const [error, setError] = useState<string | null>(null)
   // The form fields are controlled inputs, as in Trips.
   const [description, setDescription] = useState('')
@@ -36,16 +39,22 @@ export default function Expenses({ trip }: { trip: Trip }) {
   const [currency, setCurrency] = useState(trip.home_currency)
   const [date, setDate] = useState('')
 
-  const reload = () =>
-    getSummary(trip.id)
-      .then(setSummary)
-      .catch(() => setError('Could not load expenses'))
+  const reload = () => setRevision(n => n + 1)
 
   useEffect(() => {
-    getSummary(trip.id)
-      .then(setSummary)
-      .catch(() => setError('Could not load expenses'))
-  }, [trip.id])
+    const controller = new AbortController()
+    getSummary(trip.id, controller.signal)
+      .then(summary => {
+        if (!controller.signal.aborted) {
+          setLoaded({ key: requestKey, summary })
+          setError(null)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError('Could not load expenses')
+      })
+    return () => controller.abort()
+  }, [trip.id, requestKey])
 
   async function handleAdd(event: FormEvent) {
     event.preventDefault()
@@ -67,6 +76,7 @@ export default function Expenses({ trip }: { trip: Trip }) {
   }
 
   async function handleDelete(id: number) {
+    setError(null)
     try {
       await deleteExpense(trip.id, id)
       await reload()
@@ -124,7 +134,10 @@ export default function Expenses({ trip }: { trip: Trip }) {
         <button type="submit">Add expense</button>
       </form>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <div><p role="alert">{error}</p>
+        <button type="button" onClick={() => { setError(null); reload() }}>Retry expenses</button>
+      </div>}
+      {!summary && !error && <p role="status">Loading expenses...</p>}
       {summary && summary.items.length === 0 && <p className="empty-state">No expenses yet.</p>}
       {summary && summary.items.length > 0 && (
         <>
@@ -180,7 +193,7 @@ export default function Expenses({ trip }: { trip: Trip }) {
           </div>
         </>
       )}
-      <p className="muted">Converted totals use illustrative, static exchange rates. Refresh after changing bookings to update their costs here.</p>
+      <p className="muted">Converted totals use illustrative, static exchange rates. Booking changes update these totals automatically.</p>
     </section>
   )
 }

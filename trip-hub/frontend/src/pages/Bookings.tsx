@@ -102,7 +102,7 @@ function BookingRow({
   )
 }
 
-export default function Bookings({ trip }: { trip: Trip }) {
+export default function Bookings({ trip, onChanged }: { trip: Trip; onChanged?: () => void }) {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -122,6 +122,7 @@ export default function Bookings({ trip }: { trip: Trip }) {
     setError(null)
     try {
       await action()
+      onChanged?.()
       await reload()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')

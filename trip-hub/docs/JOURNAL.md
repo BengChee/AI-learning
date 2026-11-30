@@ -24,6 +24,7 @@
 | 2026-11-30 | Geocoding context guard | Flag remote unqualified matches before single-result/prominence selection; include trip region in queries |
 | 2026-11-30 | Task 13a: First-start sample | Synthetic Paris trip; durable initialization marker prevents recreation after deletion |
 | 2026-11-30 | Task 13b: Run history | Persist configured cost estimates; paginated scoped history with honest unknowns and retries |
+| 2026-11-30 | Booking expense refresh | Notify on successful mutations; refresh totals without discarding the expense draft |
 
 ---
 
@@ -770,3 +771,42 @@ missing data instead of reporting an attractive but unjustified zero."
 
 **Next steps:** Booking image support and live expense refresh; complete browser
 and release checks.
+
+---
+
+## [2026-11-30] Booking expense refresh
+
+**What was done:** Booking add/edit/delete now invalidates the sibling expense
+summary. Requests are aborted/ignored when superseded; loading and retry are
+explicit, and the expense form is not remounted.
+
+**Why (problem / goal):** Previously a successful booking change left old totals
+visible until a browser reload.
+
+**Expected output:** Totals update after every booking mutation while a partially
+written manual expense remains intact.
+
+**Actual outcome:** The integration regression failed on the old total before
+the fix. All 10 targeted trip/booking/expense tests, lint and build now pass.
+
+**Alternatives considered:** Reload the whole page (loses drafts); remount Expenses
+(also loses drafts); invalidate only summary data (chosen).
+
+**Why this path:** A parent revision connects siblings without a state library.
+
+**Trade-offs / risks:** Totals still use illustrative static FX; the change does
+not make transport/booking estimates real-time prices.
+
+**Evidence:** `frontend/src/pages/Trip.test.tsx`, `Bookings.tsx`, `Expenses.tsx`.
+
+**AI concepts demonstrated:** None added; reliable state synchronization around
+model-extracted booking data.
+
+**Interview talking point:** "I fixed the source of stale totals without using
+a page refresh that would throw away the user's work."
+
+**Likely follow-up questions:**
+1. What if the reload fails? - Show an explicit error and retry.
+2. Can an older request win? - Aborted responses are ignored.
+
+**Next steps:** Image uploads and end-to-end browser verification.

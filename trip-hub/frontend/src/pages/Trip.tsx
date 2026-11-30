@@ -13,6 +13,7 @@ export default function Trip({ trip }: { trip: TripType }) {
   // Lifting state up: Import owns the place list and reports changes so the map stays in sync.
   const [places, setPlaces] = useState<Place[]>([])
   const [runVersion, setRunVersion] = useState(0)
+  const [bookingVersion, setBookingVersion] = useState(0)
   const [selection, setSelection] = useState<{
     tripId: number; places: Place[]; route: RouteSelection
   } | null>(null)
@@ -60,8 +61,8 @@ export default function Trip({ trip }: { trip: TripType }) {
         <GettingAround key={transportKey} tripId={trip.id} places={places} route={activeRoute} />
       </section>
       <div className="trip-details">
-        <Bookings trip={trip} />
-        <Expenses trip={trip} />
+        <Bookings trip={trip} onChanged={() => setBookingVersion(n => n + 1)} />
+        <Expenses trip={trip} bookingVersion={bookingVersion} />
       </div>
       <Runs key={`${trip.id}-${runVersion}`} tripId={trip.id} />
     </>

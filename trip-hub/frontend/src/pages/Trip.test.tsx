@@ -73,6 +73,48 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+it('refreshes expenses after booking add, edit and removal without losing an expense draft', async () => {
+  let cost: number | null = null
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const path = new URL(url).pathname
+    const booking = () => ({
+      id: 1, type: 'hotel', provider: 'Demo Hotel', start_date: null, end_date: null,
+      origin: null, destination: null, confirmation_code: null, cost, currency: 'USD', confidence: 1,
+    })
+    if (path.includes('/bookings')) {
+      if (init?.method === 'POST') cost = 100
+      if (init?.method === 'PATCH') cost = JSON.parse(String(init.body)).cost
+      if (init?.method === 'DELETE') { cost = null; return new Response(null, { status: 204 }) }
+      return json(init?.method ? booking() : cost === null ? [] : [booking()])
+    }
+    if (path.endsWith('/summary')) return json({
+      home_currency: 'USD', total_home: cost ?? 0, by_category: {}, by_day: {}, by_currency: {},
+      unconverted: [], items: cost === null ? [] : [{
+        source: 'booking', source_id: 1, description: 'Demo Hotel', category: 'lodging',
+        amount: cost, currency: 'USD', home_amount: cost, date: null,
+      }],
+    })
+    if (path.endsWith('/runs')) return json({ items: [], next_offset: null })
+    return json([])
+  }))
+  render(<Trip trip={trip} />)
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Description'), 'Keep this draft')
+  const bookings = screen.getByRole('region', { name: 'Bookings' })
+  const expenses = screen.getByRole('region', { name: 'Expenses' })
+  await user.type(screen.getByLabelText('Paste a confirmation'), 'Demo Hotel, USD 100')
+  await user.click(within(bookings).getByRole('button', { name: 'Add booking' }))
+  expect(await within(expenses).findByText('Total: 100.00 USD')).toBeInTheDocument()
+  await user.click(within(bookings).getByRole('button', { name: 'Edit' }))
+  await user.clear(screen.getByLabelText('Cost'))
+  await user.type(screen.getByLabelText('Cost'), '120')
+  await user.click(within(bookings).getByRole('button', { name: 'Save' }))
+  expect(await within(expenses).findByText('Total: 120.00 USD')).toBeInTheDocument()
+  await user.click(within(bookings).getByRole('button', { name: 'Remove' }))
+  expect(await within(expenses).findByText('No expenses yet.')).toBeInTheDocument()
+  expect(screen.getByLabelText('Description')).toHaveValue('Keep this draft')
+})
+
 it('refreshes Getting around in the selected order and restores itinerary order', async () => {
   const request = mockApi()
   render(<Trip trip={trip} />)
