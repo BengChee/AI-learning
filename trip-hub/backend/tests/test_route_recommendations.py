@@ -225,8 +225,9 @@ def test_provider_failure_is_reported_without_internal_details(
     assert "private provider details" not in response.text
 
 
+@pytest.mark.parametrize("endpoint", ["route-recommendations", "legs"])
 def test_slow_provider_is_cancelled_at_calculation_deadline(
-    client: TestClient, route_trip: tuple[int, list[int], DirectedRouter]
+    client: TestClient, route_trip: tuple[int, list[int], DirectedRouter], endpoint: str
 ) -> None:
     trip_id, ids, _ = route_trip
     cancelled = []
@@ -243,9 +244,13 @@ def test_slow_provider_is_cancelled_at_calculation_deadline(
 
     app.dependency_overrides[get_router] = SlowRouter
     with patch("app.api.transport.ROUTE_TIMEOUT_SECONDS", 0.01):
-        response = client.post(
-            f"/trips/{trip_id}/route-recommendations",
-            json={"place_ids": ids, "start_place_id": ids[0]},
+        response = (
+            client.get(f"/trips/{trip_id}/legs", params={"place_ids": ids})
+            if endpoint == "legs"
+            else client.post(
+                f"/trips/{trip_id}/route-recommendations",
+                json={"place_ids": ids, "start_place_id": ids[0]},
+            )
         )
     assert response.status_code == 504
     assert cancelled == [True]

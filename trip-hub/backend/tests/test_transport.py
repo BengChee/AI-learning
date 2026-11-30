@@ -176,3 +176,69 @@ async def test_cached_router_handles_another_request_filling_the_same_edge(
     first = await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1))
     repeated = await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1))
     assert first == repeated == RouteResult(distance_m=1000, duration_s=100)
+
+
+def test_legs_follow_selected_route_order_without_changing_places(client: TestClient) -> None:
+    trip_id = client.post("/trips", json={"name": "Route selection"}).json()["id"]
+    session = next(app.dependency_overrides[get_db]())
+    places = [
+        Place(trip_id=trip_id, name=name, lat=0, lng=index / 100, status="ok", day=index + 1)
+        for index, name in enumerate(["A", "B", "C", "D"])
+    ]
+    session.add_all(places)
+    session.commit()
+    before = client.get(f"/trips/{trip_id}/places").json()
+    fake = FakeRouter(NEAR)
+    app.dependency_overrides[get_router] = lambda: fake
+    order = [places[2].id, places[0].id, places[3].id]
+
+    response = client.get(f"/trips/{trip_id}/legs", params={"place_ids": order})
+    assert response.status_code == 200
+    assert [(leg["from_place_id"], leg["to_place_id"]) for leg in response.json()] == [
+        (order[0], order[1]),
+        (order[1], order[2]),
+    ]
+    assert all(leg["recommended"] == "walk" for leg in response.json())
+    assert fake.calls == 6
+    assert client.get(f"/trips/{trip_id}/places").json() == before
+
+    original = client.get(f"/trips/{trip_id}/legs").json()
+    assert [(leg["from_place_id"], leg["to_place_id"]) for leg in original] == [
+        (places[0].id, places[1].id),
+        (places[1].id, places[2].id),
+        (places[2].id, places[3].id),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("selection", "status"),
+    [
+        ([1], 422),
+        ([1, 1], 422),
+        (list(range(1, 10)), 422),
+        ([0, 1], 422),
+        ([1, 999], 404),
+        ([1, 2], 404),
+        ([1, 3], 404),
+        ([1, 4], 422),
+    ],
+)
+def test_selected_legs_reject_invalid_or_inaccessible_places(
+    client: TestClient, selection: list[int], status: int
+) -> None:
+    trip_id = client.post("/trips", json={"name": "Route selection"}).json()["id"]
+    session = next(app.dependency_overrides[get_db]())
+    session.add_all(
+        [
+            Place(id=1, trip_id=trip_id, name="A", lat=0, lng=0, status="ok"),
+            Place(id=2, trip_id=trip_id, user_id="other", name="B", lat=0, lng=1, status="ok"),
+            Place(id=3, trip_id=999, name="C", lat=0, lng=2, status="ok"),
+            Place(id=4, trip_id=trip_id, name="Lost", lat=None, lng=None, status="not_found"),
+        ]
+    )
+    session.commit()
+    fake = FakeRouter(NEAR)
+    app.dependency_overrides[get_router] = lambda: fake
+    response = client.get(f"/trips/{trip_id}/legs", params={"place_ids": selection})
+    assert response.status_code == status
+    assert fake.calls == 0
