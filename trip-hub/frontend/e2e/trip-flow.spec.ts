@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('sample, three-source import, routes, bookings, expenses and run history', async ({ page }, testInfo) => {
+test('sample, three-source import, routes, bookings, expenses and run history', async ({ page, request }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -12,6 +12,19 @@ test('sample, three-source import, routes, bookings, expenses and run history', 
       body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64'),
     }))
   }
+  await test.step('Concurrent fixture requests preserve committed trips', async () => {
+    const api = 'http://127.0.0.1:8011'
+    const responses = await Promise.all(Array.from({ length: 6 }, (_, index) =>
+      request.post(`${api}/trips`, { data: { name: `Concurrency probe ${index}`, home_currency: 'EUR' } }),
+    ))
+    for (const response of responses) expect(response.status()).toBe(201)
+    const trips = await Promise.all(responses.map(response => response.json() as Promise<{ id: number }>))
+    expect(new Set(trips.map(trip => trip.id)).size).toBe(6)
+    for (const trip of trips) {
+      expect((await request.get(`${api}/trips/${trip.id}/runs`)).status()).toBe(200)
+      expect((await request.delete(`${api}/trips/${trip.id}`)).status()).toBe(204)
+    }
+  })
   await page.goto('/')
   await page.getByRole('button', { name: 'Open Paris weekend (sample)' }).click()
   await expect(page.getByText('Total: 690.00 EUR')).toBeVisible()

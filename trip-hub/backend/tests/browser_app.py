@@ -1,7 +1,8 @@
 """Isolated browser fixture server. Never import this module from production startup."""
 
+import asyncio
 import json
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -16,14 +17,17 @@ from app.providers.osrm import StraightLineRouter
 from app.seed import STOPS, seed_demo
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+db_lock = asyncio.Lock()
 Base.metadata.create_all(engine)
 with Session(engine) as db:
     seed_demo(db)
 
 
-def fixture_db() -> Iterator[Session]:
-    with Session(engine, expire_on_commit=False) as db:
-        yield db
+async def fixture_db() -> AsyncIterator[Session]:
+    # StaticPool shares one connection; overlapping sessions can roll back each other.
+    async with db_lock:
+        with Session(engine, expire_on_commit=False) as db:
+            yield db
 
 
 class FixtureBackend:

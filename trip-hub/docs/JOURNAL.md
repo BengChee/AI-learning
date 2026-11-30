@@ -31,6 +31,7 @@
 | 2026-12-01 | Pivot: Slow local inference timeout | Keep the 120-second default; allow an explicit finite timeout for slower installed models |
 | 2026-12-01 | Task 14b: Browser smoke and demo | Real React/API flow with isolated synthetic providers; production preview avoids the existing Vite dev lock |
 | 2026-12-01 | Task 14c: CI and container checks | Pinned read-only Actions, offline quality gates and a separate fresh Compose/PostgreSQL smoke |
+| 2026-12-01 | Pivot: Browser fixture transaction isolation | Serialize sessions on the fixture's single SQLite connection; never hide races with retry or slow motion |
 
 ---
 
@@ -1106,3 +1107,49 @@ a real PostgreSQL gate rather than claiming SQLite tests prove database parity."
 
 **Next steps:** Run the workflow after authorized publication and review the
 container evidence before closing the release checkpoint.
+
+---
+
+## [2026-12-01] Pivot: Browser fixture transaction isolation
+
+**What was done:** A clean-checkout browser run exposed a race in the isolated
+test server. Added an async lock around its database dependency and a browser
+regression that concurrently creates six trips, verifies each persists and deletes
+only those probes before the walkthrough.
+
+**Why (problem / goal):** SQLite `StaticPool` reuses one connection. Overlapping
+sessions can roll back another session's pending write when a reader closes.
+The UI received a created trip that subsequent API calls could not find.
+
+**Expected output:** Concurrent fixture requests preserve committed data, without
+touching production database behavior or slowing the browser to conceal the race.
+
+**Actual outcome:** A direct transaction probe reproduced the lost trip. After
+the fixture-only lock, the concurrency regression and complete browser flow passed
+without retries or slow motion. Lint, types and the build passed. Clean-checkout
+reverification is included in the final verification entry.
+
+**Alternatives considered:** Retry the browser test (hides the defect); add sleeps
+(timing dependent); serialize access to the shared test connection (chosen).
+
+**Why this path:** This fixture has one in-memory connection and no external
+provider waits. An async dependency lock preserves its isolation without blocking
+the event loop or requiring another database.
+
+**Trade-offs / risks:** The fixture intentionally serializes transactions and is
+not a PostgreSQL concurrency test. Production sessions are unchanged.
+
+**Evidence:** `backend/tests/browser_app.py`,
+`frontend/e2e/trip-flow.spec.ts`; clean-checkout failure and minimal transaction probe.
+
+**AI concepts demonstrated:** None added; reliable test infrastructure prevents
+misattributing a fixture failure to model quality or application state.
+
+**Interview talking point:** "A clean checkout found a race that my slower recording
+missed. I fixed transaction isolation instead of adding retries."
+
+**Likely follow-up questions:**
+1. Is the real API serialized too? - No; this dependency exists only in the test server.
+2. Why an async lock? - Waiting requests yield rather than occupying all worker threads.
+
+**Next steps:** Repeat the clean-checkout browser check with this fix.
