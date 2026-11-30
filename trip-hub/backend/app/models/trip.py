@@ -8,6 +8,7 @@ from app.db import DEFAULT_USER_ID, Base
 
 class Trip(Base):
     __tablename__ = "trips"
+    __table_args__ = ({"sqlite_autoincrement": True},)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[str] = mapped_column(String(64), index=True, default=DEFAULT_USER_ID)

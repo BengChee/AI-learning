@@ -9,6 +9,7 @@ from app.db import get_db
 from app.deps import get_router
 from app.main import app
 from app.models.place import Place
+from app.models.trip import Trip
 from app.pipeline.transport import Leg, build_leg
 from app.providers.ors import ORSRouter, Profile, RouteResult, RoutingError
 
@@ -228,6 +229,8 @@ def test_selected_legs_reject_invalid_or_inaccessible_places(
 ) -> None:
     trip_id = client.post("/trips", json={"name": "Route selection"}).json()["id"]
     session = next(app.dependency_overrides[get_db]())
+    session.add(Trip(id=999, name="Another trip"))
+    session.flush()
     session.add_all(
         [
             Place(id=1, trip_id=trip_id, name="A", lat=0, lng=0, status="ok"),

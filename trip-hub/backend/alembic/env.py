@@ -9,11 +9,18 @@ target_metadata = Base.metadata
 
 
 def run_migrations_online() -> None:
+    # Keep migration connections separate: SQLite table copies require foreign keys off.
     engine = create_engine(settings.database_url)
-    with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-        with context.begin_transaction():
-            context.run_migrations()
+    try:
+        with engine.begin() as connection:
+            if connection.dialect.name == "sqlite":
+                # Legacy sqlite3 mode otherwise leaves initial DDL outside the transaction.
+                connection.exec_driver_sql("BEGIN IMMEDIATE")
+            context.configure(connection=connection, target_metadata=target_metadata)
+            with context.begin_transaction():
+                context.run_migrations()
+    finally:
+        engine.dispose()
 
 
 run_migrations_online()

@@ -186,7 +186,10 @@ def test_place_and_trip_boundaries_before_provider_calls(
         elif change == "foreign_place":
             place.user_id = "another-user"
         elif change == "other_trip_place":
-            place.trip_id = 9999
+            other_trip = Trip(name="Another trip")
+            db.add(other_trip)
+            db.flush()
+            place.trip_id = other_trip.id
         elif change == "missing_place":
             ids[1] = 9999
         elif change == "unlocated":

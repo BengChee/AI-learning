@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.db import Base, get_db
+from app.db import Base, enable_sqlite_foreign_keys, get_db
 from app.deps import get_geocoder, get_llm, get_router, get_vision_factory
 from app.main import app
 from app.providers.llm import Completion, Messages, StructuredLLM, Usage
@@ -17,6 +17,7 @@ from app.providers.osrm import StraightLineRouter
 from app.seed import STOPS, seed_demo
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+enable_sqlite_foreign_keys(engine)
 db_lock = asyncio.Lock()
 Base.metadata.create_all(engine)
 with Session(engine) as db:

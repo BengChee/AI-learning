@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app.config import settings
-from app.db import DEFAULT_USER_ID, Base, get_db
+from app.db import DEFAULT_USER_ID, Base, enable_sqlite_foreign_keys, get_db
 from app.main import app
 from app.models.booking import Booking
 from app.models.expense import Expense
@@ -19,6 +19,7 @@ from app.seed import seed_demo
 
 def test_seed_is_complete_and_runs_only_once_even_after_deletion() -> None:
     engine = create_engine("sqlite://")
+    enable_sqlite_foreign_keys(engine)
     Base.metadata.create_all(engine)
     with Session(engine) as db:
         assert seed_demo(db)
@@ -39,6 +40,7 @@ def test_seed_is_complete_and_runs_only_once_even_after_deletion() -> None:
 
 def test_seed_never_adds_demo_to_existing_user_data() -> None:
     engine = create_engine("sqlite://")
+    enable_sqlite_foreign_keys(engine)
     Base.metadata.create_all(engine)
     with Session(engine) as db:
         db.add(Trip(user_id=DEFAULT_USER_ID, name="Keep my trip"))
@@ -75,6 +77,7 @@ def test_migrations_and_seed_on_fresh_database(
     config = Config("alembic.ini")
     command.upgrade(config, "head")
     engine = create_engine(url)
+    enable_sqlite_foreign_keys(engine)
     try:
         with Session(engine) as db:
             assert seed_demo(db)

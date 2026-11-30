@@ -72,6 +72,15 @@ variables or `backend\.env`, not the parent `trip-hub\.env`. Restart the API aft
 backend/configuration changes. SQLite is the local convenience path; Compose
 uses PostgreSQL.
 
+For an existing native database, stop the API and make a consistent SQLite backup
+before running `alembic upgrade head`, then restart the API. Migration `0009`
+preserves existing rows, prevents trip-ID reuse and reserves IDs still referenced
+by legacy orphan records. Application connections now enforce foreign keys, so
+future trip deletions cascade to places, runs, bookings and expenses. Historical
+orphans are retained unchanged pending an explicit recovery decision; upgrading
+does not repair or delete them. Downgrading below `0009` removes the ID-reuse
+protection.
+
 The default model-request timeout is 120 seconds. The native example explicitly
 allows 600 seconds for slow local inference; this is a per-request network timeout,
 not an end-to-end import deadline.
