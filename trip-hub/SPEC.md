@@ -1,4 +1,4 @@
-# Spec: Trip Hub — V1
+# Spec: Trip Hub — V1.1
 
 Intent: `docs/intent/trip-hub.md`
 
@@ -58,6 +58,7 @@ raw text(s) -> [1 extract] -> candidate places (per source)
 | Itinerary import | Paste N sources, run pipeline, review/edit results, resolve flagged ambiguities, save |
 | Map | Leaflet map with markers by day, click for details, ambiguity markers highlighted |
 | Transport | For consecutive stops: mode options with duration, distance, est. cost; one recommended with a short rationale |
+| Route recommendations | Select 2–8 mapped places and a starting place; compare every visit order and show up to three fastest estimated driving routes with distance/time. No itinerary changes; details in `SPEC-route-recommendations.md` |
 | Bookings | Paste/upload confirmation; extract type, provider, dates, locations, confirmation code, cost; show on timeline |
 | Expenses | Manual entries + auto-linked booking costs; totals by category/day/currency; converted to home currency |
 | Seed data | Sample trip with itineraries and bookings loaded on first start |

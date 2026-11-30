@@ -3,6 +3,7 @@ import type { Place } from '../api/imports'
 import { listLegs, type Leg } from '../api/transport'
 import type { Trip as TripType } from '../api/trips'
 import Legs from '../components/Legs'
+import RoutePlanner from '../components/RoutePlanner'
 import TripMap from '../components/TripMap'
 import Bookings from './Bookings'
 import Expenses from './Expenses'
@@ -37,6 +38,7 @@ export default function Trip({ trip }: { trip: TripType }) {
       <nav className="workspace-nav" aria-label="Trip sections">
         <a href="#itinerary">Itinerary</a>
         <a href="#trip-map">Map</a>
+        <a href="#route-planner">Best routes</a>
         <a href="#transport">Transport</a>
         <a href="#bookings">Bookings</a>
         <a href="#expenses">Expenses</a>
@@ -56,6 +58,7 @@ export default function Trip({ trip }: { trip: TripType }) {
           <p className="map-help">Select a marker for details. Dashed rings mark places that need attention.</p>
         </section>
       </div>
+      <RoutePlanner tripId={trip.id} places={places} />
       <div id="transport" className="transport-section" tabIndex={-1}>
         {canRoute && legsError && <p role="alert">{legsError}</p>}
         <Legs places={places} legs={canRoute ? legs : []} />

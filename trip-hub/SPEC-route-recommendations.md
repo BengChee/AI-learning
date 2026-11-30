@@ -1,6 +1,6 @@
 # Spec Delta: Top-three driving routes — V1
 
-Status: approved for implementation (scope confirmed in conversation on 2026-11-30).
+Status: implemented (scope confirmed in conversation on 2026-11-30).
 Inherits project conventions and boundaries from `SPEC.md`.
 
 ## Objective

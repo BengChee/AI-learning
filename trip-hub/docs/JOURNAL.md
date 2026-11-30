@@ -19,6 +19,7 @@
 | 2026-11-29 | Task 7: Live Qwen baseline | Local Ollama + Nominatim meet aggregate targets; cached rerun, label quality and wrong-location risks documented |
 | 2026-11-30 | React UI refresh | Keep React and existing APIs; introduce a consistent travel workspace with responsive layouts and visible review states |
 | 2026-11-30 | Map mouse-wheel zoom | Enable Leaflet's existing wheel handler at the user's request; preserve page scrolling outside the map |
+| 2026-11-30 | Top-three driving routes | Exhaustively rank 2–8 selected places with a fixed start using cached directed travel times; recommendations do not alter the itinerary |
 
 ---
 
@@ -553,3 +554,41 @@
 2. Does this zoom the whole webpage? - No; only the map responds while the pointer is over it.
 
 **Next steps:** Refresh `http://localhost:5173` and try the map; existing Pipeline/Features review work remains open.
+
+---
+
+## [2026-11-30] Top-three driving routes
+
+**What was done:** Added a trip-scoped route recommendation endpoint and a React **Best routes** section. Users select 2–8 mapped places and a start; the server compares every visit order and returns up to three feasible routes, ranked by driving time with distance and IDs as deterministic tie-breakers. Cards show numbered stops, estimated minutes and kilometres. Input changes clear stale results; abandoned UI requests are aborted. Existing itinerary/day records remain unchanged.
+
+**Why (problem / goal):** The user asked to try all combinations for five places and list the top three routes. The interview confirmed fastest estimated driving time, a chosen start, any finish and an eight-place cap, then the user explicitly requested implementation.
+
+**Expected output:** Five selected places produce 24 visit orders; eight produce 5,040. Only distinct, trip-owned mapped places are accepted. Unreachable legs exclude candidate orders; no feasible order produces an explicit empty result. Any straight-line fallback flags the overall comparison and affected cards.
+
+**Actual outcome:** Backend 133 tests passed / 1 live test skipped; frontend 27 passed; ruff/format/mypy and frontend lint/build passed. In isolated Chrome, the real UI called the real FastAPI endpoint backed by an in-memory test database and deterministic routing: the correct top three appeared after 24 orders and 16 directed lookups, with unchanged itinerary data. Fallback, empty, failure and retry states worked. Named controls and layouts at 320/768/1024/1440 were checked; no page overflow or JavaScript console errors/warnings. A separate live OSRM check with five public Paris landmarks returned 24 feasible orders and three road-based results, with no fallback; fastest was 2,333 seconds / 14,190.8 metres.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Greedy nearest-next stop | Cheap for many places | Can miss the globally fastest order |
+| Ask the LLM to choose an order | Easy natural-language explanation | No guarantee it considers every order or uses actual travel times |
+| Exhaustive orders over cached directed costs (chosen) | Exact top three for the given pair estimates, easy to test at this size | Factorial growth requires the eight-place cap |
+
+**Why this path:** Reuse the existing `Router` interface and cache instead of adding a paid API or solver dependency. Fetch each required directed edge once, serially to avoid sharing a SQLAlchemy session across concurrent tasks; exclude edges returning to the start, limiting eight places to 49 lookups. A 60-second deadline bounds slow provider work.
+
+**Trade-offs / risks:** These are estimates, not live traffic predictions. Pairwise road costs do not model parking, arrival/departure headings, stops, opening hours or day schedules. Straight-line fallback can cross barriers and change the ranking, so it is visibly qualified. Public OSRM has no availability guarantee. The project still uses its existing default-user scoping, not production authentication. PostgreSQL/Docker and the complete live import/booking workflow remain unverified.
+
+**Failures and corrections:** Type checking caught unsupported Testing Library `exact` options; string role names already match exactly, so the invalid options were removed. Review also reproduced a real cache race: itinerary legs and the new optimizer could fill the same edge concurrently and hit a unique-key error. The cache now rolls back the losing insert and reads the committed edge, rethrowing unrelated integrity failures when no matching row exists. A reversed-ranking mutation failed the five-place test as expected, then was restored.
+
+**Evidence:** `SPEC-route-recommendations.md`, `backend/tests/test_route_recommendations.py`, `backend/tests/test_transport.py`, `backend/tests/test_osrm.py`, `frontend/src/components/RoutePlanner.test.tsx`; backend slice `1d4b9b1`. Commands: backend `python -m pytest -q`, `python -m ruff check .`, `python -m ruff format --check .`, `python -m mypy .`; frontend `npm test`, `npm run lint`, `npm run build`. Browser screenshots are session artifacts. The existing Starlette/httpx deprecation warning remains; no dependencies were changed.
+
+**AI concepts demonstrated:** Deterministic optimization complements the LLM pipeline: the model extracts places, but code ranks orders from routing data. Uncertain geocoding and fallback estimates stay visible rather than being presented as guaranteed recommendations.
+
+**Interview talking point:** "For up to eight places I can enumerate every order, so I can prove the top three for the travel-time matrix. The expensive part is obtaining the directed costs, not the 5,040 local comparisons, so I cache costs and keep failures explicit."
+
+**Likely follow-up questions:**
+1. Why not reuse the reverse journey's time? - One-way streets and other road restrictions make driving times directional.
+2. Is the fastest result guaranteed? - Only for the supplied estimates and fixed-start model, not real traffic or opening-hour constraints.
+3. What happens beyond eight places? - The request is rejected; a heuristic or other search strategy needs a separately agreed scope.
+
+**Next steps:** With permission, restarted the existing API on 8000; its health and new endpoint are available, and the frontend on 5173 remains running. User review: refresh, open a trip, choose **Best routes**, select places/start and click **Find top 3 routes**. No user database data was changed for verification. Human Pipeline/Features reviews and Tasks 13–14 remain open.

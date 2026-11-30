@@ -82,6 +82,25 @@
 .transport-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .transport-options li { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.375rem; font-size: 0.8125rem; }
 .transport-options li[data-recommended='true'] { border-color: var(--brand); background: var(--brand-soft); }
+.route-planner { display: grid; gap: 1rem; }
+.route-planner > .section-heading { margin-bottom: 0; }
+.route-place-picker { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.route-place-picker legend { padding: 0 0.5rem; font-size: 0.875rem; font-weight: 600; }
+.route-place-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem; }
+.route-place-option { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem; border-radius: 0.375rem; background: var(--page); }
+.route-place-option input { width: 1.125rem; height: 1.125rem; min-height: 0; flex: none; accent-color: var(--brand); }
+.route-place-option span { overflow-wrap: anywhere; min-width: 0; }
+.route-place-option small { display: block; font-size: 0.75rem; color: var(--warning); font-weight: 400; }
+.route-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.route-controls label { flex: 1 1 14rem; min-width: 0; max-width: 26rem; }
+.route-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.route-result { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow-wrap: anywhere; }
+.route-result:first-child { border-color: var(--brand); }
+.route-metrics { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
+.route-metrics dt { color: var(--muted); font-size: 0.75rem; }
+.route-metrics dd { margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.route-stops { list-style: decimal; padding-left: 1.5rem; display: grid; gap: 0.5rem; font-size: 0.875rem; }
+.route-stops li::marker { color: var(--brand); font-weight: 600; }
 .trip-details { display: grid; gap: 1.5rem; }
 .booking-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 1.5rem; align-items: start; }
 .file-upload { padding: 1.5rem 1rem; border: 1px dashed var(--control-border); border-radius: 0.5rem; background: var(--page); line-height: 1.6; }
