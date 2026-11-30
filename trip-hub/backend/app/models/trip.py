@@ -19,3 +19,9 @@ class Trip(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
+
+
+class SeedState(Base):
+    __tablename__ = "seed_state"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)

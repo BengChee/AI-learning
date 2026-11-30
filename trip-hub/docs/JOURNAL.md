@@ -22,6 +22,7 @@
 | 2026-11-30 | Top-three driving routes | Exhaustively rank 2–8 selected places with a fixed start using cached directed travel times; recommendations do not alter the itinerary |
 | 2026-11-30 | Selected-route transport | Keep route selection in UI state and refresh Getting around with validated ordered IDs; ignore superseded requests |
 | 2026-11-30 | Geocoding context guard | Flag remote unqualified matches before single-result/prominence selection; include trip region in queries |
+| 2026-11-30 | Task 13a: First-start sample | Synthetic Paris trip; durable initialization marker prevents recreation after deletion |
 
 ---
 
@@ -681,3 +682,46 @@ labels to improve the score."
 
 **Next steps:** Finish seed/run history, booking gaps and release checks. Human
 review of gold labels remains open.
+
+---
+
+## [2026-11-30] Task 13a: First-start sample
+
+**What was done:** Added `python -m app.seed` to container startup after migrations.
+An additive `seed_state` migration records initialization independently of trips.
+The sample has five Paris landmarks, source provenance, two fictional bookings
+and two expenses. Existing user trips are never modified or supplemented.
+
+**Why (problem / goal):** Make a fresh checkout explorable without an LLM or keys.
+
+**Expected output:** One sample trip on first initialization; EUR 690 total;
+deleting the sample does not make it return on restart.
+
+**Actual outcome:** Four focused tests pass, including the actual expense-summary
+API and fresh SQLite migrations, downgrade/upgrade and seed. Lint, format and
+types pass after fixing test import order. Docker/Postgres: not yet verified.
+
+**Alternatives considered:** Seed on every empty database startup (surprising
+after deletion); mark initialization once (chosen).
+
+**Why this path:** A unique user-scoped marker also arbitrates concurrent seed
+attempts. Sample data is not misrepresented as a real LLM run.
+
+**Trade-offs / risks:** Native startup must run the documented seed command.
+The marker survives trip deletion; restoring a demo is intentionally not automatic.
+
+**Evidence:** `tests/test_seed.py`, `app/seed.py`, migration `0007`, `Dockerfile`.
+An initial test edit accidentally placed assertions in the migration test; the
+failure identified this and the assertions were moved to their intended test.
+
+**AI concepts demonstrated:** Reproducible demonstration data without fabricated
+model-performance evidence.
+
+**Interview talking point:** "The demo works without paid services, and startup
+never resurrects content the user deleted."
+
+**Likely follow-up questions:**
+1. Is sample booking data personal? - No; providers and confirmation codes are fictional.
+2. Is the EUR 690 estimated by an LLM? - No; it is 180 + 420 + 50 + 40.
+
+**Next steps:** Run-history API/UI and persisted cost estimates.
