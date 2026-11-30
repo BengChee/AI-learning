@@ -5,6 +5,8 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
+from app.config import Settings
+from app.providers.factory import build_llm, build_vision_llm
 from app.providers.fakes import FakeBackend
 from app.providers.llm import CachingBackend, LLMError, StructuredLLM, extract_json
 from app.providers.openai_compat import OpenAICompatBackend
@@ -141,3 +143,31 @@ async def test_provider_refusal_is_an_explicit_llm_error() -> None:
         backend = OpenAICompatBackend("http://local/v1", "vision", client=client)
         with pytest.raises(LLMError):
             await backend.complete([{"role": "user", "content": "Read image"}])
+
+
+@pytest.mark.parametrize("vision", [False, True])
+async def test_factories_honor_configured_provider_timeout(
+    vision: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client_type = httpx.AsyncClient
+    timeouts: list[float] = []
+
+    def make_client(*, timeout: float) -> httpx.AsyncClient:
+        timeouts.append(timeout)
+        return client_type(
+            timeout=timeout,
+            transport=httpx.MockTransport(
+                lambda r: httpx.Response(200, json={"choices": [{"message": {"content": GOOD}}]})
+            ),
+        )
+
+    monkeypatch.setattr("app.providers.openai_compat.httpx.AsyncClient", make_client)
+    config = Settings(
+        llm_timeout_seconds=600,
+        llm_cache_dir=str(tmp_path),
+        llm_vision_model="test-vision",
+    )
+    llm = build_vision_llm(b"image", "image/png", config) if vision else build_llm(config)
+    result = await llm.structured("Extract.", "Test.", Places)
+    assert result.value.places[0].name == "Senso-ji"
+    assert timeouts == [600]

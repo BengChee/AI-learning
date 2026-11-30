@@ -28,6 +28,7 @@
 | 2026-11-30 | Booking images | Validate and strip metadata before uncached vision calls; explicit missing-model error |
 | 2026-12-01 | Pivot: Preserve intercity geocoding | Recorded replay caught an overstrict distance guard; consistent neighbour country preserves legitimate stops |
 | 2026-12-01 | Task 14a: Recorded regression gate | Replay actual captured responses without network fallback; require original targets and no baseline drop |
+| 2026-12-01 | Pivot: Slow local inference timeout | Keep the 120-second default; allow an explicit finite timeout for slower installed models |
 
 ---
 
@@ -954,3 +955,49 @@ that returns the expected answer. Missing evidence is a failure, never a live fa
 2. Is this a fresh quality benchmark? - No; new model quality requires a live run.
 
 **Next steps:** Wire the gate into CI alongside tests, build and secret scanning.
+
+---
+
+## [2026-12-01] Pivot: Slow local inference timeout
+
+**What was done:** Added positive, finite `LLM_TIMEOUT_SECONDS` configuration to
+both text and vision factories. Kept the existing 120-second default and used
+600 seconds explicitly for the native app and real-provider check.
+
+**Why (problem / goal):** The first isolated live walkthrough failed because
+Ollama was stopped. After starting the already installed model server, two sources
+still failed. Server logs showed both requests canceled at exactly two minutes;
+the successful source took 100 seconds.
+
+**Expected output:** Slow local inference can finish without removing timeouts,
+changing models, or weakening the three-source workflow assertion.
+
+**Actual outcome:** Both factory regressions failed with 120 instead of the
+configured 600, then passed after wiring the setting. The default backend suite
+passed (168 tests, 3 opt-in skips); live rerun is recorded in the final verification
+entry. No models or machine-wide tools were installed.
+
+**Alternatives considered:** Remove timeouts (unbounded waits); shrink the test
+input (avoids the real workflow); configure the existing transport timeout (chosen).
+
+**Why this path:** A hardware-dependent inference duration should be configurable
+without changing default behavior or weakening schema checks.
+
+**Trade-offs / risks:** This is a per-request network timeout, not a whole-import
+deadline. Multiple sources or repair attempts can take longer in total.
+
+**Evidence:** `tests/test_llm_provider.py`, `app/config.py`,
+`app/providers/factory.py`; isolated live failures and local provider timings.
+
+**AI concepts demonstrated:** Local inference latency is an operational constraint,
+distinct from schema validity or model quality.
+
+**Interview talking point:** "I traced partial failures to a fixed client timeout
+instead of changing the test or blaming extraction quality."
+
+**Likely follow-up questions:**
+1. Did the default timeout increase for everyone? - No; it remains 120 seconds.
+2. Is an import now guaranteed to finish? - No; external availability and model
+   quality can still fail, and failures remain visible.
+
+**Next steps:** Finish the real-provider walkthrough and document its outcome.

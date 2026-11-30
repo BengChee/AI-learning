@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:7b-instruct"
     llm_vision_model: str = ""
     llm_api_key: str = ""
+    llm_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
     llm_cache_dir: str = ".cache/llm"
     llm_input_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     llm_output_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
