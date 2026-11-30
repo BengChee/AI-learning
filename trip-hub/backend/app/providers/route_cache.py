@@ -1,6 +1,7 @@
 import json
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.route_cache import RouteCache
@@ -33,5 +34,14 @@ class CachedRouter:
                 cache_key=key, result_json=json.dumps(result.model_dump() if result else None)
             )
         )
-        self._db.commit()
+        try:
+            self._db.commit()
+        except IntegrityError:
+            self._db.rollback()
+            # Another request may have cached this edge while we awaited the provider.
+            row = self._db.scalar(select(RouteCache).where(RouteCache.cache_key == key))
+            if row is None:
+                raise
+            data = json.loads(row.result_json)
+            return RouteResult.model_validate(data) if data else None
         return result

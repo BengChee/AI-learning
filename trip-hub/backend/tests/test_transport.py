@@ -3,6 +3,7 @@ from collections.abc import Mapping
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import get_router
@@ -151,3 +152,27 @@ async def test_cached_router_hits_db_on_repeat(client: TestClient) -> None:
     assert await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1)) is None
     assert await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1)) is None
     assert (fake.calls, cached.hits, cached.misses) == (2, 2, 2)
+
+
+async def test_cached_router_handles_another_request_filling_the_same_edge(
+    client: TestClient,
+) -> None:
+    from app.providers.route_cache import CachedRouter
+
+    session = next(app.dependency_overrides[get_db]())
+
+    class RacingRouter:
+        async def route(
+            self, profile: Profile, origin: tuple[float, float], dest: tuple[float, float]
+        ) -> RouteResult | None:
+            # The itinerary legs request can finish this edge while route ranking awaits it.
+            with Session(session.get_bind()) as other:
+                await CachedRouter(FakeRouter({"driving-car": (1000, 100)}), other).route(
+                    profile, origin, dest
+                )
+            return RouteResult(distance_m=1100, duration_s=110)
+
+    cached = CachedRouter(RacingRouter(), session)
+    first = await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1))
+    repeated = await cached.route("driving-car", (1.0, 2.0), (1.0, 2.1))
+    assert first == repeated == RouteResult(distance_m=1000, duration_s=100)
