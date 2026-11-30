@@ -1,0 +1,1 @@
+{"text":"{\"same\": false, \"reason\": \"While both locations are near each other, Aya Sofya and Sultanahmet Mosque refer to different buildings.\"}","usage":{"model":"qwen2.5:7b-instruct","prompt_tokens":232,"completion_tokens":33,"latency_ms":12273.463600082323,"cached":false,"attempts":1}}

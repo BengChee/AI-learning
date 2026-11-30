@@ -16,6 +16,7 @@
 | 2026-11-27 | Task 10: Transport recommendations | ORS for drive/walk/cycle, transit estimated and marked approximate; rule-based recommendation |
 | 2026-11-27 | Task 11: Booking parsing | One LLM call per confirmation into a typed schema; text and PDF supported, images rejected; edits mark a booking human-checked |
 | 2026-11-27 | Task 12: Expenses tab | Booking costs merged with manual expenses at read time; static USD-based rates; unknown currencies excluded and flagged |
+| 2026-11-29 | Task 7: Live Qwen baseline | Local Ollama + Nominatim meet aggregate targets; cached rerun, label quality and wrong-location risks documented |
 
 ---
 
@@ -444,3 +445,39 @@
 **Actual outcome:** I fetched the OSRM demo server directly for one Paris route: `foot` and `bike` returned the same 5179 m driving result as `driving`, so it only serves driving; hence the estimates. Backend 99 passed, 1 skipped; ruff and mypy clean; frontend 17 tests, lint and build clean. A live call from the app itself: Not yet verified.
 
 **Trade-offs / risks:** The OSRM demo server is for light use only and has no uptime guarantee. Walking and cycling times ignore terrain and foot paths. The route cache stores OSRM driving results under the same key as ORS ones.
+
+---
+
+## [2026-11-29] Task 7: Live Qwen baseline
+
+**What was done:** Stopped the previous still-running eval at the user's rerun request, then evaluated all 15 itineraries / 30 sources against local Ollama `qwen2.5:7b-instruct` and Nominatim. Preserved existing caches and enabled HTTP request logging for visible progress. Saved the generated report and added run-context caveats; updated the todo and handoff without changing application code, prompts, labels or thresholds.
+
+**Why (problem / goal):** Replace the oracle-only plumbing result with evidence from a real model and geocoder, and finish the requested run without two evaluations competing for Ollama.
+
+**Expected output:** A complete Markdown report with extraction, geocode, merge and schema metrics, usage and error analysis.
+
+**Actual outcome:** Exit code 0. Extraction F1 0.972, geocode accuracy within 500 m 0.868, merge pairwise F1 0.915 and schema-valid rate 1.000, meeting targets 0.85 / 0.85 / 0.85 / 0.98. First-try schema validity was 1.000. Reported usage: 30,515 tokens and 1801.6s summed LLM latency. The baseline report and 42 LLM recordings are included in this change at the user's request; Task 7 is marked complete, while the human Pipeline checkpoint remains open.
+
+**Alternatives considered:**
+| Option | Pros | Cons |
+|---|---|---|
+| Leave the previous run active | Avoid restarting | Does not perform the requested rerun; had no final report |
+| Restart with existing caches (chosen) | Reuses completed work, reduces CPU time and external requests | Not a cold-run latency benchmark |
+| Clear caches before restarting | Entirely fresh responses | Discards recorded evidence and repeats slow calls unnecessarily |
+
+**Why this path:** Replaying real cached responses preserves the harness's normal behaviour while finishing missing work through live services. Explicit process-local configuration kept the runtime model on Ollama, independent of the CLI assistant model.
+
+**Trade-offs / risks:** Aggregate success hides bad individual results: Nishiki Market and West Lake are marked `ok` despite errors of 11,102.2 km and 1,759.1 km. Some apparent extraction false positives (Montmartre, Sistine Chapel, Westminster) are actually present in the input but missing from the gold lists. Gold coordinates remain author-estimated. Geocode and merge scores are conditional on extraction matches. Cached calls contribute zero latency and their recorded tokens are counted; this is not total elapsed time or a cold performance measurement. Local Ollama has no per-token API charge, but electricity/hardware costs were not measured.
+
+**Evidence:** `backend/evals/results/qwen2.5_7b-instruct.md`; captured responses under `backend/evals/fixtures/`. Command from `backend`: `.\.venv\Scripts\python -m evals.run --live --model qwen2.5:7b-instruct` (executed through `runpy` with HTTP logging enabled and `LLM_BASE_URL=http://localhost:11434/v1`).
+
+**AI concepts demonstrated:** Live evaluation measures the real model/tool pipeline rather than oracle answers; per-stage metrics separate extraction, geocoding and merge failures. Error analysis also checks the labels and scorer instead of assuming every discrepancy is a model failure.
+
+**Interview talking point:** "The local-model baseline meets all four aggregate targets, but I inspected the errors and found confident wrong-location matches and incomplete labels. Passing a threshold is evidence, not a substitute for reviewing failures."
+
+**Likely follow-up questions:**
+1. Does this mean the pipeline is production-ready? - No; wrong-location matches and label quality need review, and the browser flow is not yet verified.
+2. Is the latency a clean model benchmark? - No; the rerun reused recorded responses and reports only summed uncached LLM-call latency.
+3. Why not tune the prompt immediately? - First separate label/scorer problems from actual model errors, and avoid tuning against the same evaluation set.
+
+**Next steps:** Review wrong-location matches and labels with the user. Keep the Pipeline checkpoint open until human review, then do the Features browser walkthrough.

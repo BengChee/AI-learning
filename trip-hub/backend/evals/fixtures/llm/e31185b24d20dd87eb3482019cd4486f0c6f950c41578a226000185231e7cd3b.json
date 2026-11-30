@@ -1,0 +1,1 @@
+{"text":"{\"same\": false, \"reason\": \"While both locations share similar coordinates, Aya Sofya and the Basilica Cistern are different places in Istanbul.\"}","usage":{"model":"qwen2.5:7b-instruct","prompt_tokens":233,"completion_tokens":35,"latency_ms":11534.914500080049,"cached":false,"attempts":1}}

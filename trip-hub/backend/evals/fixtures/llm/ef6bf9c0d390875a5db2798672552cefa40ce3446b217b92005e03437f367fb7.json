@@ -1,0 +1,1 @@
+{"text":"{\"same\": true, \"reason\": \"Both entries refer to the same physical place, the Trevi Fountain, though one uses the Italian name 'Fontana di Trevi'.\"}","usage":{"model":"qwen2.5:7b-instruct","prompt_tokens":233,"completion_tokens":39,"latency_ms":13292.123600142077,"cached":false,"attempts":1}}

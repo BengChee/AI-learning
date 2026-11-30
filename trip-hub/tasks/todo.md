@@ -60,17 +60,18 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - Dependencies: 4, 5
   - Files: `pipeline/merge.py`, `tests/test_merge.py`
 
-- [ ] **Task 7: Eval harness, dataset and baseline** (M)  _(harness + 15-itinerary dataset done and verified with an oracle run; live baseline report PENDING: needs Ollama + network)_
+- [x] **Task 7: Eval harness, dataset and baseline** (M)  _(live Qwen baseline recorded on 2026-11-29: extraction F1 0.972, geocode 0.868, merge F1 0.915, schema 1.000; report and LLM recordings included; human Pipeline review remains pending)_
   - Acceptance:
     - 15-25 labeled itineraries with gold places and coordinates.
     - `make eval` computes extraction F1, geocode accuracy (500 m), merge pairwise F1, schema-valid rate, cost and latency; writes a Markdown report to `evals/results/`.
     - Supports comparing two models via config.
   - Verify: `make eval` runs on fixtures without keys; baseline report committed with an error analysis.
+  - Live report: `backend/evals/results/qwen2.5_7b-instruct.md`. Reused existing caches; gold-label and wrong-location risks documented. Tokens/latency reported; electricity/hardware costs not measured.
   - Dependencies: 4, 5, 6
   - Files: `evals/data/*`, `evals/run.py`, `evals/metrics.py`, `evals/results/baseline.md`, `Makefile`
 
 ### Checkpoint: Pipeline
-- [ ] Pipeline runs end to end on fixtures; baseline eval reported; targets met or gaps documented; review with human.
+- [ ] Pipeline runs end to end on fixtures; baseline eval reported; targets met or gaps documented; review with human. _(live baseline now recorded; human review pending, especially confident wrong-location matches)_
 
 ## Phase 3: Product features
 

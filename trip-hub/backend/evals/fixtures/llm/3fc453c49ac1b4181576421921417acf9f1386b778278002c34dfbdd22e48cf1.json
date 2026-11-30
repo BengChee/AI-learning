@@ -1,0 +1,1 @@
+{"text":"{\"same\": false, \"reason\": \"While both locations are in Bangkok, the Grand Palace and the Temple of the Reclining Buddha are distinct sites.\"}","usage":{"model":"qwen2.5:7b-instruct","prompt_tokens":235,"completion_tokens":34,"latency_ms":13559.670000104234,"cached":false,"attempts":1}}
