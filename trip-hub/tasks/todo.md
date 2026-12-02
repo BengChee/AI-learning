@@ -120,7 +120,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
   - [x] Frontend: place/start selection, loading/errors, ranked stop lists with time/distance; recommendations never reorder the itinerary.
   - [x] Verify: backend 133 passed / 1 skipped; frontend 27 passed; lint/type/build checks clean. Isolated React-to-FastAPI browser flow and live OSRM smoke with five public landmarks passed; journal/handoff updated.
 - [x] **Follow-up: Selected-route transport** (2026-11-30): route-card selection refreshes Getting around with that route's ordered stops and per-leg mode recommendations; loading/error/retry, stale-request cancellation and reset to itinerary order. Backend 143 passed / 1 skipped, frontend 31 passed, lint/format/types/build clean; isolated-browser rapid switching and responsive checks passed.
-- [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human. _(automated browser and live-provider flows passed on a new trip; importing into an already populated sample appends, so the existing-place dedupe gap below remains)_
+- [ ] Full flow on the seed trip: import, map, transport, bookings, expenses; all tests and lint pass; review with human. _(automated browser and live-provider flows passed on a new trip; live re-import into a copy of the populated sample added no duplicates (#9); human review still pending)_
 - [x] React UI refresh (2026-11-30): shared visual styles, trip library, responsive itinerary/map, booking/expense presentation, accessible controls and keyboard skip link. Frontend 20 tests, lint/build and isolated-Chrome layout checks passed; browser data was synthetic, so the full live-data checkpoint above remains open.
 - [x] Map mouse-wheel zoom (2026-11-30): scroll up to zoom in and down to zoom out over the map; normal page scrolling elsewhere. Regression test, 21 frontend tests, lint/build and isolated-Chrome wheel checks passed.
 
@@ -156,8 +156,8 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [ ] Legacy orphan recovery: preserved unchanged by explicit user decision. Any restoration, reassignment or deletion needs separate approval; preventive safeguards do not recover historical trip metadata.
 
 ### Known original-spec gaps
-- [x] Full stored prompts and per-stage debugging outputs (#1). Extract, geocode and merge-adjudication traces (#6, #7; migration 0010) with manual per-run deletion (#8). End-to-end check on the sample trip is in #9.
-- [ ] Dedupe against already saved places when importing into a populated trip. Obvious duplicates join the saved place (#3); borderline pairs are adjudicated and differing days flagged (#4); runs record new vs matched counts (#5, migration 0011). End-to-end check on the sample trip remains (#9). The original seed-trip success criterion is not fully met by the new-trip walkthrough.
+- [x] Full stored prompts and per-stage debugging outputs (#1). Extract, geocode and merge-adjudication traces (#6, #7; migration 0010) with manual per-run deletion (#8). Live re-import showed all three stages (#9).
+- [x] Dedupe against already saved places when importing into a populated trip. Obvious duplicates join the saved place (#3); borderline pairs are adjudicated and differing days flagged (#4); runs record new vs matched counts (#5, migration 0011). Live re-import into a copy of the sample: 4 matched, 1 new, stops/bookings/EUR 690 kept (#9). Limit: saved-pair adjudication quality is not in the eval.
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.

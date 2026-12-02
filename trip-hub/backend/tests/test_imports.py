@@ -14,6 +14,7 @@ from app.models.place import ImportRun, RunTraceStep
 from app.models.trip import Trip
 from app.providers.llm import LLMError, StructuredLLM
 from app.providers.nominatim import GeoCandidate
+from app.seed import seed_demo
 
 
 class FakeGeocoder:
@@ -528,3 +529,73 @@ def test_run_records_how_many_places_were_new_and_matched(client: TestClient, tr
     [latest, first] = client.get(f"/trips/{trip_id}/runs").json()["items"]
     assert (latest["new_places_count"], latest["matched_places_count"]) == (1, 1)
     assert (first["new_places_count"], first["matched_places_count"]) == (1, 0)
+
+
+class SamePairsBackend(RoutedBackend):
+    """Says "same" only for adjudication prompts that mention one of the given names."""
+
+    def __init__(self, extractions: dict[str, list[dict[str, Any]]], same_names: set[str]) -> None:
+        super().__init__(extractions)
+        self.same_names = same_names
+
+    async def complete(self, messages: list[dict[str, str]]) -> Any:
+        from app.providers.llm import Completion, Usage
+
+        user = messages[1]["content"]
+        if not user.startswith("A: "):
+            return await super().complete(messages)
+        same = any(name in user for name in self.same_names)
+        return Completion(text=json.dumps({"same": same}), usage=Usage(model=self.model))
+
+
+def test_reimporting_into_the_sample_trip_keeps_its_stops_and_budget(client: TestClient) -> None:
+    for db in app.dependency_overrides[get_db]():
+        seed_demo(db)
+    [sample] = client.get("/trips").json()
+    sample_places = client.get(f"/trips/{sample['id']}/places").json()
+    itinerary = "Day 1: Tour Eiffel. Day 2: Louvre Museum, then Sainte-Chapelle."
+    backend = SamePairsBackend(
+        {
+            itinerary: [
+                place("Tour Eiffel", 1),
+                place("Louvre Museum", 2),
+                place("Sainte-Chapelle", 2),
+            ]
+        },
+        same_names={"Tour Eiffel"},
+    )
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=0)
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {
+            "Tour Eiffel": [TOWER],
+            "Louvre Museum": [LOUVRE],
+            "Sainte-Chapelle": [
+                GeoCandidate(
+                    provider_id="sc", display_name="Sainte-Chapelle", lat=48.8554, lng=2.3450
+                )
+            ],
+        }
+    )
+
+    body = client.post(
+        f"/trips/{sample['id']}/import", json={"sources": [{"label": "blog", "text": itinerary}]}
+    ).json()
+
+    outcomes = {p["name"]: p["outcome"] for p in body["places"]}
+    assert outcomes == {
+        "Eiffel Tower": "existing",
+        "Louvre Museum": "existing",
+        "Sainte-Chapelle": "new",
+    }
+    places = client.get(f"/trips/{sample['id']}/places").json()
+    assert [p["name"] for p in places[:5]] == [p["name"] for p in sample_places]
+    assert len(places) == 6
+    assert len(client.get(f"/trips/{sample['id']}/bookings").json()) == 2
+    assert client.get(f"/trips/{sample['id']}/expenses/summary").json()["total_home"] == 690
+    run = body["run"]
+    assert (run["new_places_count"], run["matched_places_count"]) == (1, 2)
+    steps = client.get(f"/trips/{sample['id']}/runs/{run['id']}/trace").json()["steps"]
+    assert {s["stage"] for s in steps} == {"extract", "geocode", "merge"}
+    verdicts = {s["subject"]: s["output"]["same"] for s in steps if s["stage"] == "merge"}
+    assert verdicts["Saved place Eiffel Tower vs Tour Eiffel"] is True
+    assert verdicts["Saved place Notre-Dame Cathedral vs Sainte-Chapelle"] is False

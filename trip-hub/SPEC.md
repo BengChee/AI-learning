@@ -147,10 +147,13 @@ Conventions: snake_case Python, PascalCase React components, no business logic i
 ## Success Criteria
 
 Implementation note (2026-12-01): the shipped frontend uses React 19 and oxlint,
-not the original React 18/eslint/prettier tooling proposal. Full stored prompts
-and per-stage traces remain incomplete; imports dedupe within a batch but append
-to existing saved places. These are recorded gaps, not changes to the success
-criteria below. Native and isolated-browser evidence is documented in
+not the original React 18/eslint/prettier tooling proposal. Update
+(2026-12-02, issues #1-#9): runs now store full prompts, replies and per-stage
+outputs (extract, geocode, merge), and re-imports match saved places (the saved
+place wins; borderline pairs adjudicated; day conflicts flagged). A live re-import
+into a copy of the sample trip added no duplicates. Remaining limits: real-model
+adjudication quality on saved pairs is not measured by the eval, and saved places
+have no city/country context. Native and isolated-browser evidence is documented in
 `docs/JOURNAL.md`; Docker/hosted CI, live vision and human sign-off remain open.
 
 1. `docker compose up --build` on a clean machine with only `.env` keys starts all services and serves a seeded sample trip.

@@ -1639,3 +1639,35 @@ rates). Sample trip 2: 5 places, EUR 690.
 **Limits:** PostgreSQL migration relies on hosted CI.
 
 **Next step:** #9 end-to-end verification on the sample trip and docs.
+
+## [2026-12-02] Sample-trip re-import verification (#9)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (preserve user
+data, journal) followed manually.
+
+**What was done:** Pushed #5 (`7383b0b`; #5 closed). Added an API regression
+test: seed the sample trip, re-import "Tour Eiffel / Louvre Museum /
+Sainte-Chapelle" with a fake model that answers per pair. Expect 2 matched, 1
+new, the original 5 stops unchanged, 2 bookings, EUR 690, and extract, geocode
+and merge trace steps. The first version used a fake that said "same" to every
+question, so Sainte-Chapelle (about 0.4 km from Notre-Dame, a borderline pair)
+joined Notre-Dame. That was a fake artefact, so the fake now answers per pair.
+Live check: to avoid changing the approved sample, a copy of `dev.db` was served
+on port 8012 with real Ollama `qwen2.5:7b-instruct` and Nominatim. Two sources
+were imported into trip 2 in 268 s. Result: 5 returned places (4 existing, 1
+new: Sainte-Chapelle); 6 stored places; bookings 2; EUR 690; 6 LLM calls,
+2802 tokens. The trace had 2 extract, 7 geocode and 4 merge steps, including
+"Saved place Notre-Dame Cathedral vs Sainte-Chapelle", which the real model
+judged different. The copy and its cache were deleted; the result JSON stays
+private in session files.
+SPEC, README, todo and handoff now mark both gaps closed, with their limits.
+
+**Actual outcome:** Backend 194 passed / 3 opt-in skips; ruff/format/mypy
+clean; recorded eval unchanged. Frontend 41 passed; lint/build clean. Native
+`dev.db` and sample were not modified by #9.
+
+**Limits:** One live run; saved-pair adjudication is not in the eval. Parent #1
+is left for the user to close.
+
+**Next step:** User review of #1.

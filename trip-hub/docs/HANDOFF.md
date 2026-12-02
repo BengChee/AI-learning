@@ -8,7 +8,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 ## Current state
 - Tasks 1-14 deliverables exist; original-spec gaps and release gates remain in todo.
 - `master` HEAD and remote `origin/master` both verified at `3a852c1`; SQLite fix is `c8650bc`. The earlier 22 local commits were also pushed. Do not create/push `main`.
-- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2, #6 and #3 pushed (`45e5cad`; #3 = obvious saved-place duplicates join the saved place, "Already in trip" label). #7 pushed (`b9d7923`). #8 pushed (`55178f3`). #4 pushed (`7a505c0`). #5 new/matched run counts implemented (nullable; earlier runs show 'not recorded'). Remaining: #9.
+- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2, #6 and #3 pushed (`45e5cad`; #3 = obvious saved-place duplicates join the saved place, "Already in trip" label). #7 pushed (`b9d7923`). #8 pushed (`55178f3`). #4 pushed (`7a505c0`). #5 pushed (`7383b0b`). #9 verified (live re-import on a copy of dev.db; regression test added). Both original-spec gaps are closed; parent #1 left open for the user.
 - Native DB is at migration 0011 (run place counts; backups `trip-hub-dev-before-0010.db` and `trip-hub-dev-before-0011.db` in session `32f295dc-75fa-4647-928d-04588e3e6c44` files). Migration 0009 added: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
 - Approved sample is trip 2: five Paris stops, two fictional bookings, EUR 690. Human itinerary/map/layout, routes/transport reset and budget review passed.
 - Last verified runtime: API 8000 (`trip-hub-api-0010`, restarted 2026-12-02), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
@@ -42,7 +42,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Existing Starlette/httpx deprecation warning remains. Session-local scanners/rehearsal/mutation scratch files were removed; private backups/reports remain.
 
 ## Next steps
-1. #9: end-to-end re-import into sample trip 2 (no duplicates; 5 places, bookings, EUR 690 kept), confirm traces show all stages, then close the gaps in SPEC/README/todo.
+1. Review and close parent issue #1 if satisfied (agents must not close parents). Optional: add saved-pair cases to the eval (gold-label changes need approval).
 2. Address branch protection and remaining human/live-vision gates separately. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
