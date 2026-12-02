@@ -44,7 +44,9 @@ The run page exposes stored metadata plus a per-run trace table
 (`run_trace_steps`, cascaded from `import_runs`) holding extract prompts, raw
 replies, validation errors and parsed output, then geocode steps (query, outcome,
 chosen and candidate locations; no model call) and merge adjudication steps
-(prompt, replies, verdict or error), stored in pipeline order. Imports also match against the trip's saved places: an obvious
+(prompt, replies, verdict or error), stored in pipeline order.
+`DELETE /trips/{id}/runs/{run_id}/trace` removes one run's steps and marks a
+captured trace `deleted`; the run row is kept. Imports also match against the trip's saved places: an obvious
 duplicate (`classify_pair == "same"`) joins the saved place (saved fields win;
 provenance appended; response `outcome: "existing"`); borderline pairs are not
 yet adjudicated against saved places (#4).

@@ -155,7 +155,9 @@ extract prompts, every raw reply and validation error, and the parsed output per
 source, then each place's geocoder query, outcome and candidates, then every
 borderline merge question with its prompt, reply and verdict, in pipeline order;
 open them from run history with **Show trace**. Traces contain pasted
-itinerary text and are deleted with their run or trip. Runs imported while capture
+itinerary text and are deleted with their run or trip; **Delete trace** (after a
+confirmation) removes one run's trace and keeps its metadata. There is no automatic
+size or age limit. Runs imported while capture
 was off, or before migration 0010, say so instead of showing an empty trace. The
 on-disk LLM reply cache (`LLM_CACHE_DIR`) is separate and is not cleared.
 

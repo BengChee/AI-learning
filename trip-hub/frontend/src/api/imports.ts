@@ -82,3 +82,6 @@ export type RunTrace = { run_id: number; trace_status: TraceStatus; steps: Trace
 
 export const getRunTrace = (tripId: number, runId: number, signal?: AbortSignal) =>
   request<RunTrace>(`/trips/${tripId}/runs/${runId}/trace`, { signal })
+
+export const deleteRunTrace = (tripId: number, runId: number) =>
+  request<void>(`/trips/${tripId}/runs/${runId}/trace`, { method: 'DELETE' })

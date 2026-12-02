@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getRunTrace, type RunTrace as Trace, type TraceStatus, type TraceStep } from '../api/imports'
+import { deleteRunTrace, getRunTrace, type RunTrace as Trace, type TraceStatus, type TraceStep } from '../api/imports'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; trace: Trace }
 
@@ -29,6 +29,22 @@ function stepSummary(step: TraceStep): string | null {
     return withReason(`Verdict: ${output.same ? 'same place' : 'different places'}`, output.reason)
   }
   return null
+}
+
+function DeleteTrace({ onDelete }: { onDelete: () => Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const [failed, setFailed] = useState(false)
+  if (!confirming) {
+    return <button type="button" className="secondary" onClick={() => setConfirming(true)}>Delete trace</button>
+  }
+  return (
+    <div className="notice" role="group" aria-label="Confirm trace deletion">
+      <p>Delete this run's stored prompts and replies? Run metadata is kept. This cannot be undone.</p>
+      {failed && <p role="alert">Could not delete the trace. Try again.</p>}
+      <button type="button" onClick={() => onDelete().catch(() => setFailed(true))}>Yes, delete trace</button>{' '}
+      <button type="button" className="secondary" onClick={() => setConfirming(false)}>Cancel</button>
+    </div>
+  )
 }
 
 function TraceStepView({ step }: { step: TraceStep }) {
@@ -77,8 +93,13 @@ export default function RunTrace({ tripId, runId }: { tripId: number; runId: num
   if (trace.trace_status !== 'captured') {
     return <p className="empty-state">{MISSING_TRACE_MESSAGES[trace.trace_status]}</p>
   }
+  async function handleDelete() {
+    await deleteRunTrace(tripId, runId)
+    setState({ status: 'ready', trace: { run_id: runId, trace_status: 'deleted', steps: [] } })
+  }
   return (
     <div className="run-trace">
+      <DeleteTrace onDelete={handleDelete} />
       {trace.steps.map((step, index) => <TraceStepView key={index} step={step} />)}
     </div>
   )

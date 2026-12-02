@@ -2,7 +2,7 @@ from collections import Counter
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db import DEFAULT_USER_ID, get_db
@@ -279,6 +279,17 @@ def get_run_trace(trip_id: int, run_id: int, db: DbSession) -> RunTraceRead:
             "steps": [TraceStepRead.model_validate(step) for step in steps],
         }
     )
+
+
+@router.delete("/runs/{run_id}/trace", status_code=status.HTTP_204_NO_CONTENT)
+def delete_run_trace(trip_id: int, run_id: int, db: DbSession) -> Response:
+    """Remove a run's stored prompts and replies; the run's metadata is kept."""
+    run = _get_run(db, trip_id, run_id)
+    db.execute(delete(RunTraceStep).where(RunTraceStep.run_id == run.id))
+    if run.trace_status == "captured":
+        run.trace_status = "deleted"
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/places", response_model=list[PlaceRead])

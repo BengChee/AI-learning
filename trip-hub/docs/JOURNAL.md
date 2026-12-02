@@ -1550,3 +1550,31 @@ exist yet; #4 should add its steps. Geocoder HTTP responses are not stored
 verbatim, only the candidates it returned.
 
 **Next step:** #8 trace deletion.
+
+## [2026-12-02] Manual per-run trace deletion (#8)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (regression first,
+journal) followed manually.
+
+**What was done:** Pushed #7 (`b9d7923`; #7 closed; API restarted). Added
+`DELETE /trips/{id}/runs/{run_id}/trace`: removes the run's trace steps, marks a
+`captured` trace `deleted` (disabled/unavailable statuses are kept so their
+explanation stays accurate) and keeps the run row; other trips' runs return 404.
+The trace panel has **Delete trace** with an inline confirmation ("cannot be
+undone", **Yes, delete trace** / **Cancel**) and then shows the existing
+"trace was deleted" message. `.env.example`, README and architecture document
+deletion, the capture toggle and that the reply cache is separate. No automatic
+retention limit, as agreed.
+
+**Tests:** Seams agreed with the user. Red first: API test (404 cross-trip,
+204, status `deleted`, steps gone, run kept) and Runs Vitest (Cancel sends
+nothing; confirm sends DELETE; message shown; run kept).
+
+**Actual outcome:** Backend 186 passed / 3 opt-in skips; ruff/format/mypy
+clean. Frontend 39 passed; lint/build clean.
+
+**Limits:** No undo. A failed delete shows an inline alert and keeps the trace.
+
+**Next step:** Agree #4 seams (borderline saved-place adjudication and day
+conflicts), then #5.

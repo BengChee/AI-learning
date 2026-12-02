@@ -341,6 +341,27 @@ def test_run_trace_is_scoped_to_its_trip_and_removed_with_the_trip(
         assert db.scalars(select(RunTraceStep)).all() == []
 
 
+def test_deleting_a_trace_keeps_the_run_and_marks_it_deleted(
+    client: TestClient, trip_id: int
+) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    run_id = client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]}).json()[
+        "run"
+    ]["id"]
+    other_trip_id = client.post("/trips", json={"name": "Rome"}).json()["id"]
+
+    assert client.delete(f"/trips/{other_trip_id}/runs/{run_id}/trace").status_code == 404
+    response = client.delete(f"/trips/{trip_id}/runs/{run_id}/trace")
+
+    assert response.status_code == 204
+    trace = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()
+    assert trace == {"run_id": run_id, "trace_status": "deleted", "steps": []}
+    [run] = client.get(f"/trips/{trip_id}/runs").json()["items"]
+    assert (run["id"], run["places_count"]) == (run_id, 1)
+    for db in app.dependency_overrides[get_db]():
+        assert db.scalars(select(RunTraceStep)).all() == []
+
+
 def test_run_history_is_scoped_and_unknown_cost_is_not_zero(
     client: TestClient, trip_id: int
 ) -> None:

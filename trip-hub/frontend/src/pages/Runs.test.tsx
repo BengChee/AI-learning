@@ -95,6 +95,30 @@ it('shows geocode lookups and merge verdicts in pipeline order', async () => {
   expect(screen.queryByText('Prompt (0 messages)')).not.toBeInTheDocument()
 })
 
+it('deletes a trace only after confirmation and keeps the run', async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(json({ items: [run], next_offset: null }))
+    .mockResolvedValueOnce(json({ run_id: 2, trace_status: 'captured', steps: [extractStep] }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', fetcher)
+  render(<Runs tripId={1} />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Show trace for run 2' }))
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete trace' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(fetcher).toHaveBeenCalledTimes(2)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Delete trace' }))
+  expect(screen.getByText(/cannot be undone/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, delete trace' }))
+
+  expect(await screen.findByText(/trace was deleted/)).toBeInTheDocument()
+  expect(fetcher.mock.calls[2][0]).toContain('/trips/1/runs/2/trace')
+  expect(fetcher.mock.calls[2][1]).toMatchObject({ method: 'DELETE' })
+  expect(screen.getByText('test-model')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Extract: blog' })).not.toBeInTheDocument()
+})
+
 it('explains when a run has no stored trace', async () => {
   vi.stubGlobal('fetch', vi.fn()
     .mockResolvedValueOnce(json({ items: [run], next_offset: null }))
