@@ -89,8 +89,11 @@ not an end-to-end import deadline.
 
 1. Open the sample to inspect its map, transport and EUR 690 budget.
 2. Create a new Paris trip and paste three overlapping itineraries. The pipeline
-   extracts, geocodes and deduplicates **within that import**. Later imports
-   append; they do not replace or deduplicate against already saved places.
+   extracts, geocodes and deduplicates. Re-importing a place that is clearly
+   already saved (same name nearby, or same name when unlocated) joins the saved
+   place: its ID, name, location, status and your resolution are kept, the new
+   source is appended to its provenance, and the review screen marks it
+   **Already in trip**. Borderline matches are still added as new places.
 3. Review ambiguous locations and day conflicts. Never trust a pin just because
    the model or geocoder assigned high confidence.
 4. Select 2–8 mapped places and a starting point in **Best routes**. Five places

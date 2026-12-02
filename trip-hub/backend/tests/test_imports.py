@@ -24,6 +24,16 @@ class FakeGeocoder:
         return self.results
 
 
+class NamedGeocoder:
+    """Returns the candidates registered for the first place name found in the query."""
+
+    def __init__(self, by_name: dict[str, list[GeoCandidate]]) -> None:
+        self.by_name = by_name
+
+    async def search(self, query: str, country_code: str | None = None) -> list[GeoCandidate]:
+        return next((found for name, found in self.by_name.items() if name in query), [])
+
+
 class RoutedBackend:
     """Replies by looking at the prompt, so call order does not matter."""
 
@@ -270,3 +280,64 @@ def test_run_history_is_scoped_and_unknown_cost_is_not_zero(
     assert page["items"][0]["cost_usd"] is None
     assert client.get(f"/trips/{other_id}/runs").status_code == 404
     assert client.get("/trips/999/runs").status_code == 404
+
+
+LOUVRE = GeoCandidate(provider_id="n/2", display_name="Louvre", lat=48.8606, lng=2.3376)
+
+
+def import_texts(client: TestClient, trip_id: int, *texts: str) -> dict[str, Any]:
+    sources = [{"label": f"source {text}", "text": text} for text in texts]
+    response = client.post(f"/trips/{trip_id}/import", json={"sources": sources})
+    assert response.status_code == 201
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_reimporting_a_saved_place_joins_it_instead_of_duplicating(
+    client: TestClient, trip_id: int
+) -> None:
+    backend = RoutedBackend(
+        {"first": [place("Eiffel Tower", 1)], "second": [place("Eiffel Tower"), place("Louvre")]}
+    )
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=0)
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {"Eiffel Tower": [TOWER], "Louvre": [LOUVRE]}
+    )
+    [saved] = import_texts(client, trip_id, "first")["places"]
+
+    second = import_texts(client, trip_id, "second")["places"]
+
+    outcomes = {p["name"]: (p["outcome"], p["id"]) for p in second}
+    assert outcomes["Eiffel Tower"] == ("existing", saved["id"])
+    assert outcomes["Louvre"][0] == "new"
+    places = client.get(f"/trips/{trip_id}/places").json()
+    assert sorted(p["name"] for p in places) == ["Eiffel Tower", "Louvre"]
+    tower = next(p for p in places if p["id"] == saved["id"])
+    assert [p["source_id"] for p in tower["provenance"]] == ["source first", "source second"]
+    assert (tower["name"], tower["day"], tower["lat"]) == ("Eiffel Tower", 1, saved["lat"])
+
+
+def test_reimport_keeps_the_users_resolved_location(client: TestClient, trip_id: int) -> None:
+    override(
+        RoutedBackend({"first": [place("Central Station")], "again": [place("Central Station")]}),
+        [AMS, SYDNEY],
+    )
+    [flagged] = import_texts(client, trip_id, "first")["places"]
+    client.post(f"/trips/{trip_id}/places/{flagged['id']}/resolve", json={"provider_id": "syd"})
+
+    [again] = import_texts(client, trip_id, "again")["places"]
+
+    assert (again["outcome"], again["id"]) == ("existing", flagged["id"])
+    [saved] = client.get(f"/trips/{trip_id}/places").json()
+    assert saved["status"] == "ok" and saved["lat"] == pytest.approx(-33.88)
+
+
+def test_reimport_never_matches_places_in_another_trip(client: TestClient, trip_id: int) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    import_texts(client, trip_id, "one")
+    other_trip_id = client.post("/trips", json={"name": "Second Paris trip"}).json()["id"]
+
+    [imported] = import_texts(client, other_trip_id, "one")["places"]
+
+    assert imported["outcome"] == "new"
+    assert len(client.get(f"/trips/{trip_id}/places").json()) == 1

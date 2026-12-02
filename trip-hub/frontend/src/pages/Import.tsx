@@ -4,11 +4,22 @@ import {
   importSources,
   listPlaces,
   resolvePlace,
+  type ImportedPlace,
   type ImportRun,
   type Place,
 } from '../api/imports'
 import type { Trip } from '../api/trips'
 import PlaceList from '../components/PlaceList'
+
+// Re-imported places replace their saved copy in place; only new places are appended.
+function applyImported(current: Place[], imported: ImportedPlace[]): Place[] {
+  const updates = new Map(imported.filter((p) => p.outcome === 'existing').map((p) => [p.id, p]))
+  const added = imported.filter((p) => p.outcome === 'new')
+  return [...current.map((p) => updates.get(p.id) ?? p), ...added]
+}
+
+const countOutcome = (imported: ImportedPlace[], outcome: ImportedPlace['outcome']) =>
+  imported.filter((p) => p.outcome === outcome).length
 
 export default function Import({
   trip,
@@ -28,6 +39,7 @@ export default function Import({
   // An array of strings: one text box per pasted source. Controlled inputs, as in Trips.
   const [sources, setSources] = useState<string[]>([''])
   const [run, setRun] = useState<ImportRun | null>(null)
+  const [lastImported, setLastImported] = useState<ImportedPlace[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -54,7 +66,8 @@ export default function Import({
       )
       setRun(result.run)
       onImported?.()
-      setPlaces((current) => [...current, ...result.places])
+      setPlaces((current) => applyImported(current, result.places))
+      setLastImported(result.places)
       setSources([''])
     } catch {
       setError('Import failed. Is the API (and the LLM) running?')
@@ -116,12 +129,18 @@ export default function Import({
       {run && (
         <p className="notice" role="status">
           Imported {run.places_count} places from {run.sources_count} sources ({run.tokens} tokens,{' '}
-          {(run.latency_ms / 1000).toFixed(1)}s).
+          {(run.latency_ms / 1000).toFixed(1)}s): {countOutcome(lastImported, 'new')} new,{' '}
+          {countOutcome(lastImported, 'existing')} already in trip.
           {run.failed_sources.length > 0 && ` Could not read: ${run.failed_sources.join(', ')}.`}
         </p>
       )}
       <div className="itinerary-results">
-        <PlaceList places={places} onResolve={handleResolve} onDelete={handleDelete} />
+        <PlaceList
+          places={places}
+          alreadyInTripIds={new Set(lastImported.filter((p) => p.outcome === 'existing').map((p) => p.id))}
+          onResolve={handleResolve}
+          onDelete={handleDelete}
+        />
       </div>
     </section>
   )

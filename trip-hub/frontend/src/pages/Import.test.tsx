@@ -45,7 +45,7 @@ describe('Import', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (_url: string, init?: RequestInit) =>
-        init?.method === 'POST' ? json({ run, places: [place] }, 201) : json([]),
+        init?.method === 'POST' ? json({ run, places: [{ ...place, outcome: 'new' }] }, 201) : json([]),
       ),
     )
     render(<Import trip={trip} />)
@@ -56,6 +56,35 @@ describe('Import', () => {
 
     expect(await screen.findByText('Louvre')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Imported 1 places from 1 sources')
+  })
+
+  it('marks re-imported places as already in the trip without listing them twice', async () => {
+    const saved = {
+      id: 5, name: 'Louvre', lat: 48.86, lng: 2.33, status: 'ok', day: 1, day_conflict: false,
+      candidates: [], provenance: [{ source_id: 'Source 1', name: 'Louvre', day: 1 }],
+    }
+    const rejoined = {
+      ...saved, outcome: 'existing',
+      provenance: [...saved.provenance, { source_id: 'Source 1', name: 'Louvre', day: null }],
+    }
+    const added = { ...saved, id: 6, name: "Musee d'Orsay", outcome: 'new', provenance: [] }
+    const run = {
+      id: 2, model: 'm', sources_count: 1, places_count: 2, llm_calls: 1, tokens: 42,
+      latency_ms: 1500, failed_sources: [],
+    }
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST' ? json({ run, places: [rejoined, added] }, 201) : json([saved])))
+    render(<Import trip={trip} />)
+    await screen.findByText('Louvre')
+
+    await userEvent.type(screen.getByLabelText('Source 1'), 'Louvre and Orsay')
+    await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
+
+    expect(await screen.findByText("Musee d'Orsay")).toBeInTheDocument()
+    expect(screen.getAllByText('Louvre')).toHaveLength(1)
+    expect(screen.getAllByText('Already in trip')).toHaveLength(1)
+    expect(screen.getByText('2 sources')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('1 new, 1 already in trip')
   })
 
   it('keeps the import button disabled while the box is empty', async () => {

@@ -1,6 +1,6 @@
 # Trip Hub: Session Handoff
 
-Updated: 2026-12-01. Read [todo](../tasks/todo.md), [plan](../tasks/plan.md), [spec](../SPEC.md), [README](../README.md) and [journal](JOURNAL.md) after this.
+Updated: 2026-12-02. Read [todo](../tasks/todo.md), [plan](../tasks/plan.md), [spec](../SPEC.md), [README](../README.md) and [journal](JOURNAL.md) after this.
 
 ## Goal
 Local travel-planning showcase: merge itineraries, review/map places, compare routes, manage bookings/expenses and inspect model usage. FastAPI + React/TypeScript; Compose PostgreSQL or native SQLite.
@@ -8,8 +8,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 ## Current state
 - Tasks 1-14 deliverables exist; original-spec gaps and release gates remain in todo.
 - `master` HEAD and remote `origin/master` both verified at `3a852c1`; SQLite fix is `c8650bc`. The earlier 22 local commits were also pushed. Do not create/push `main`.
-- Worktree was clean before compaction. Only this handoff, journal and todo status updates are now uncommitted; no new commit/push is authorized by compaction.
-- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2 done and pushed (`35de8e4`); #6 extract-stage traces implemented, uncommitted, awaiting review.
+- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2 and #6 pushed (`798b2a0`); #3 (obvious saved-place duplicates join the saved place, "Already in trip" label) implemented. Remaining order: #7, #8, #4, #5, #9.
 - Native DB is at migration 0010 (run traces; backup `trip-hub-dev-before-0010.db` in session `32f295dc-75fa-4647-928d-04588e3e6c44` files). Migration 0009 added: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
 - Approved sample is trip 2: five Paris stops, two fictional bookings, EUR 690. Human itinerary/map/layout, routes/transport reset and budget review passed.
 - Last verified runtime: API 8000 (`trip-hub-api-0010`, restarted 2026-12-02), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
@@ -19,7 +18,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Seed runs once, preserves existing trips and never recreates a deleted sample. No fabricated model run.
 - Costs use explicit token prices; unknown usage stays null. Native Ollama rates are zero; hardware/electricity costs are not measured.
 - Images are validated, metadata-stripped and uncached; require `LLM_VISION_MODEL`. Routes use 2-8 stops, fixed start/open finish; route selection never saves an itinerary reorder.
-- Imports dedupe only within one batch and then append. Run history stores metadata, not complete prompts/stage traces. New import/retention semantics and schema changes require agreement.
+- Approved re-import semantics: saved place wins (ID, name, location, status, user resolution kept); provenance appended; differing days flag a conflict (#4). Traces store full prompts/replies, on by default (`STORE_RUN_TRACES`), deleted with run/trip plus manual per-run delete (#8), no automatic limit.
 - User accepts disclosed eval limitations only for a local demo. Gold labels remain unchanged; video review was skipped because playback failed, not passed.
 - Publication was explicitly authorized to `origin/master`; this was not release sign-off or approval for orphan recovery.
 
@@ -43,9 +42,8 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Existing Starlette/httpx deprecation warning remains. Session-local scanners/rehearsal/mutation scratch files were removed; private backups/reports remain.
 
 ## Next steps
-1. Agree on saved-place dedupe rules before implementing: proposed preservation of saved IDs/user edits, added provenance and explicit conflicts is not yet approved.
-2. Define stored-prompt/stage-trace capture, retention and deletion semantics; then implement the other original-spec gap.
-3. Address branch protection and remaining human/live-vision gates separately. Keep legacy orphan recovery deferred unless explicitly authorized.
+1. Continue tickets #7 (geocode/merge traces), #8 (trace deletion), then #4 and #5 (seams must be agreed first; #5 needs migration 0011 with backup/rehearsal), then #9.
+2. Address branch protection and remaining human/live-vision gates separately. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
 - Follow `..\ideas\.github\copilot-instructions.md` (relative to repo root): incremental implementation, regression first, debugging on failures, review before checkpoints, security before publication, and journal after meaningful tasks.

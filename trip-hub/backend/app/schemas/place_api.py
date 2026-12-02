@@ -30,6 +30,13 @@ class PlaceRead(BaseModel):
     provenance: list[Provenance]
 
 
+ImportOutcome = Literal["new", "existing"]
+
+
+class ImportedPlaceRead(PlaceRead):
+    outcome: ImportOutcome
+
+
 class ImportRunRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -79,7 +86,7 @@ class RunPage(BaseModel):
 
 class ImportResponse(BaseModel):
     run: ImportRunRead
-    places: list[PlaceRead]
+    places: list[ImportedPlaceRead]
 
 
 class ResolveRequest(BaseModel):

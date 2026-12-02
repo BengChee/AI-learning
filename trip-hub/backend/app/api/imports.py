@@ -9,11 +9,13 @@ from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
 from app.models.trip import Trip
-from app.pipeline.merge import MergedPlace
+from app.pipeline.merge import MergedPlace, PlaceDescription, classify_pair
 from app.pipeline.orchestrate import PipelineResult, SourceRun, run_pipeline
 from app.providers.llm import LLMProvider
 from app.providers.nominatim import GeoCandidate, Geocoder
 from app.schemas.place_api import (
+    ImportedPlaceRead,
+    ImportOutcome,
     ImportRequest,
     ImportResponse,
     ImportRunRead,
@@ -74,6 +76,50 @@ def _cost_estimate(result: PipelineResult) -> float | None:
     )
 
 
+def _merged_description(merged: MergedPlace) -> PlaceDescription:
+    chosen = merged.chosen
+    return PlaceDescription(
+        name=merged.name, lat=chosen.lat if chosen else None, lng=chosen.lng if chosen else None
+    )
+
+
+def _saved_description(saved: Place) -> PlaceDescription:
+    return PlaceDescription(name=saved.name, lat=saved.lat, lng=saved.lng)
+
+
+def _find_saved_match(merged: MergedPlace, saved_places: list[Place]) -> Place | None:
+    """Only clear matches join a saved place; borderline pairs stay separate places."""
+    description = _merged_description(merged)
+    return next(
+        (s for s in saved_places if classify_pair(_saved_description(s), description) == "same"),
+        None,
+    )
+
+
+def _new_place(trip_id: int, merged: MergedPlace) -> Place:
+    return Place(
+        user_id=DEFAULT_USER_ID,
+        trip_id=trip_id,
+        name=merged.name,
+        lat=merged.chosen.lat if merged.chosen else None,
+        lng=merged.chosen.lng if merged.chosen else None,
+        status=merged.status,
+        day=_day_of(merged),
+        day_conflict=merged.day_conflict,
+        candidates=[c.model_dump() for c in merged.candidates],
+        provenance=[p.model_dump() for p in merged.provenance],
+    )
+
+
+def _join_saved_place(saved: Place, merged: MergedPlace) -> None:
+    """The saved place wins: only the new mentions are added to its provenance."""
+    saved.provenance = [*saved.provenance, *(p.model_dump() for p in merged.provenance)]
+
+
+def _imported_read(place: Place, outcome: ImportOutcome) -> ImportedPlaceRead:
+    return ImportedPlaceRead(**PlaceRead.model_validate(place).model_dump(), outcome=outcome)
+
+
 def _extract_step(run_id: int, position: int, source: SourceRun) -> RunTraceStep:
     trace = source.extract_trace
     return RunTraceStep(
@@ -112,27 +158,24 @@ async def import_sources(
 
     result = await run_pipeline(sources, llm, geocoder, region=trip.region)
 
-    places = [
-        Place(
-            user_id=DEFAULT_USER_ID,
-            trip_id=trip_id,
-            name=m.name,
-            lat=m.chosen.lat if m.chosen else None,
-            lng=m.chosen.lng if m.chosen else None,
-            status=m.status,
-            day=_day_of(m),
-            day_conflict=m.day_conflict,
-            candidates=[c.model_dump() for c in m.candidates],
-            provenance=[p.model_dump() for p in m.provenance],
-        )
-        for m in result.merged
-    ]
+    saved_places = list(
+        db.scalars(select(Place).where(Place.trip_id == trip_id, Place.user_id == DEFAULT_USER_ID))
+    )
+    imported: list[tuple[Place, ImportOutcome]] = []
+    for merged in result.merged:
+        saved = _find_saved_match(merged, saved_places)
+        if saved is None:
+            imported.append((_new_place(trip_id, merged), "new"))
+        else:
+            _join_saved_place(saved, merged)
+            imported.append((saved, "existing"))
+    places = [place for place, outcome in imported if outcome == "new"]
     run = ImportRun(
         user_id=DEFAULT_USER_ID,
         trip_id=trip_id,
         model=next((u.model for u in result.usages if u.model), ""),
         sources_count=len(sources),
-        places_count=len(places),
+        places_count=len(imported),
         llm_calls=sum(u.attempts for u in result.usages),
         tokens=sum(u.prompt_tokens + u.completion_tokens for u in result.usages),
         latency_ms=sum(u.latency_ms for u in result.usages),
@@ -147,7 +190,7 @@ async def import_sources(
     db.commit()
     return ImportResponse(
         run=ImportRunRead.model_validate(run),
-        places=[PlaceRead.model_validate(p) for p in places],
+        places=[_imported_read(place, outcome) for place, outcome in imported],
     )
 
 

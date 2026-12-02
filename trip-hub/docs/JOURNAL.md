@@ -1487,3 +1487,32 @@ PostgreSQL cascade relies on hosted CI.
 
 **Next step:** Review #6, then #3 (saved-place re-import) and #7 (geocode and
 merge traces). Uncommitted.
+
+## [2026-12-02] Re-imported places join saved places (#3)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (regression first,
+journal) followed manually.
+
+**What was done:** Pushed #6 (`798b2a0`). For #3, the import endpoint compares
+each merged place with the trip's saved places using the shared
+`classify_pair`; a `same` verdict joins the saved place (saved ID, name,
+location, status and resolution kept; new provenance appended) instead of adding
+a row. Response places carry `outcome: "new" | "existing"`. The Import page
+replaces matched places by ID instead of appending them, labels them
+**Already in trip** and reports "N new, M already in trip". Borderline pairs stay
+new until #4. No schema change.
+
+**Tests:** Seams agreed with the user: import API pytest and Import screen
+Vitest. Red first: rejoin, kept user resolution, and no cross-trip matching
+(backend); no duplicate row plus label (frontend, reproduced the duplicate).
+Existing Import fixture now includes `outcome`.
+
+**Actual outcome:** Backend 182 passed / 3 opt-in skips; ruff/format/mypy
+clean; recorded eval unchanged (F1 .97, geo .87, merge .92, schema 1.00).
+Frontend 37 passed; lint/build clean.
+
+**Limits:** `places_count` still counts new and matched places together (#5).
+Saved places have no city, so unlocated comparison is name-only.
+
+**Next step:** #7 geocode/merge traces, then #8.

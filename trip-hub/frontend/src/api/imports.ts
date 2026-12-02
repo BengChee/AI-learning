@@ -32,6 +32,8 @@ export type ImportRun = {
 
 export type SourceInput = { label: string; text: string }
 
+export type ImportedPlace = Place & { outcome: 'new' | 'existing' }
+
 export type RunHistory = ImportRun & { created_at: string; cost_usd: number | null }
 export type RunPage = { items: RunHistory[]; next_offset: number | null }
 
@@ -50,7 +52,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const listPlaces = (tripId: number) => request<Place[]>(`/trips/${tripId}/places`)
 
 export const importSources = (tripId: number, sources: SourceInput[]) =>
-  request<{ run: ImportRun; places: Place[] }>(`/trips/${tripId}/import`, {
+  request<{ run: ImportRun; places: ImportedPlace[] }>(`/trips/${tripId}/import`, {
     method: 'POST',
     body: JSON.stringify({ sources }),
   })

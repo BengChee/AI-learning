@@ -43,7 +43,10 @@ No background job queue, auth, live FX or transit timetable engine is implied.
 The run page exposes stored metadata plus a per-run trace table
 (`run_trace_steps`, cascaded from `import_runs`) holding extract prompts, raw
 replies, validation errors and parsed output; geocode and merge steps are not yet
-traced. Separate imports currently append; dedupe is within an import.
+traced. Imports also match against the trip's saved places: an obvious
+duplicate (`classify_pair == "same"`) joins the saved place (saved fields win;
+provenance appended; response `outcome: "existing"`); borderline pairs are not
+yet adjudicated against saved places (#4).
 
 ## Demo and live checks
 
