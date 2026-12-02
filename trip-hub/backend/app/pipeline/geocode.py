@@ -23,9 +23,13 @@ class GeocodedPlace(BaseModel):
 
 
 def haversine_km(a: GeoCandidate, lat: float, lng: float) -> float:
-    p1, p2 = math.radians(a.lat), math.radians(lat)
+    return distance_km(a.lat, a.lng, lat, lng)
+
+
+def distance_km(lat_a: float, lng_a: float, lat_b: float, lng_b: float) -> float:
+    p1, p2 = math.radians(lat_a), math.radians(lat_b)
     dphi = p2 - p1
-    dlmb = math.radians(lng - a.lng)
+    dlmb = math.radians(lng_b - lng_a)
     h = math.sin(dphi / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlmb / 2) ** 2
     return 2 * 6371 * math.asin(math.sqrt(h))
 

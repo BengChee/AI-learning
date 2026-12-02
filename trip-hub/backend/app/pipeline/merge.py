@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.pipeline.geocode import GeocodedPlace, haversine_km
+from app.pipeline.geocode import GeocodedPlace, distance_km
 from app.pipeline.prompts import SAME_PLACE_SYSTEM
 from app.providers.llm import LLMError, LLMProvider, Usage
 from app.providers.nominatim import GeoCandidate
@@ -66,22 +66,53 @@ def name_similarity(a: str, b: str) -> float:
 Decision = Literal["same", "different", "ask"]
 
 
-def _decide(a: SourcedPlace, b: SourcedPlace) -> Decision:
-    pa, pb = a.geocoded.place, b.geocoded.place
-    sim = name_similarity(pa.name, pb.name)
-    ca, cb = a.geocoded.chosen, b.geocoded.chosen
+@dataclass(frozen=True)
+class PlaceDescription:
+    """What the same-place rules compare: a name plus optional city, country and coordinates."""
 
-    if ca is None or cb is None:
-        if not _cities_compatible(pa.city, pb.city):
+    name: str
+    city: str | None = None
+    country: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+
+    @classmethod
+    def from_sourced(cls, sourced: SourcedPlace) -> "PlaceDescription":
+        place, chosen = sourced.geocoded.place, sourced.geocoded.chosen
+        return cls(
+            name=place.name,
+            city=place.city,
+            country=place.country,
+            lat=chosen.lat if chosen else None,
+            lng=chosen.lng if chosen else None,
+        )
+
+    @property
+    def is_located(self) -> bool:
+        return self.lat is not None and self.lng is not None
+
+
+@dataclass(frozen=True)
+class SamePlaceCheck:
+    same: bool
+    usage: Usage | None = None
+
+
+def classify_pair(a: PlaceDescription, b: PlaceDescription) -> Decision:
+    """Rule-based verdict; "ask" means the pair is borderline and needs adjudication."""
+    similarity = name_similarity(a.name, b.name)
+
+    if a.lat is None or a.lng is None or b.lat is None or b.lng is None:
+        if not _cities_compatible(a.city, b.city):
             return "different"
-        if sim >= NAME_WITHOUT_COORDS:
+        if similarity >= NAME_WITHOUT_COORDS:
             return "same"
-        return "ask" if sim >= NAME_WITHOUT_COORDS_BORDERLINE else "different"
+        return "ask" if similarity >= NAME_WITHOUT_COORDS_BORDERLINE else "different"
 
-    km = haversine_km(ca, cb.lat, cb.lng)
+    km = distance_km(a.lat, a.lng, b.lat, b.lng)
     if km <= CLOSE_KM:
-        return "same" if sim >= NAME_DUPLICATE else "ask"
-    if km <= NEAR_KM and sim >= NAME_NEAR_ONLY:
+        return "same" if similarity >= NAME_DUPLICATE else "ask"
+    if km <= NEAR_KM and similarity >= NAME_NEAR_ONLY:
         return "ask"
     # Far apart: identical names are chains or namesakes, not duplicates.
     return "different"
@@ -91,22 +122,28 @@ def _cities_compatible(a: str | None, b: str | None) -> bool:
     return not a or not b or normalize(a) == normalize(b)
 
 
-async def _adjudicate(
-    a: SourcedPlace, b: SourcedPlace, llm: LLMProvider, result: MergeResult
-) -> bool:
-    def describe(s: SourcedPlace) -> str:
-        p, c = s.geocoded.place, s.geocoded.chosen
-        where = f"{c.lat:.4f},{c.lng:.4f}" if c else "unknown coordinates"
-        return f"{p.name} (city: {p.city or '?'}, country: {p.country or '?'}, {where})"
+def _describe(place: PlaceDescription) -> str:
+    where = f"{place.lat:.4f},{place.lng:.4f}" if place.is_located else "unknown coordinates"
+    return f"{place.name} (city: {place.city or '?'}, country: {place.country or '?'}, {where})"
 
-    user = f"A: {describe(a)}\nB: {describe(b)}"
+
+async def adjudicate(a: PlaceDescription, b: PlaceDescription, llm: LLMProvider) -> SamePlaceCheck:
+    """Ask the model about a borderline pair. When it cannot decide, do not merge."""
+    user = f"A: {_describe(a)}\nB: {_describe(b)}"
     try:
         verdict = await llm.structured(SAME_PLACE_SYSTEM, user, SamePlaceVerdict)
     except LLMError:
-        return False  # when the model cannot decide, do not merge
-    result.llm_calls += 1
-    result.usages.append(verdict.usage)
-    return verdict.value.same
+        return SamePlaceCheck(same=False)
+    return SamePlaceCheck(same=verdict.value.same, usage=verdict.usage)
+
+
+async def is_same_place(
+    a: PlaceDescription, b: PlaceDescription, llm: LLMProvider
+) -> SamePlaceCheck:
+    decision = classify_pair(a, b)
+    if decision == "ask":
+        return await adjudicate(a, b, llm)
+    return SamePlaceCheck(same=decision == "same")
 
 
 def _build(cluster: list[SourcedPlace]) -> MergedPlace:
@@ -143,11 +180,21 @@ async def merge_places(places: list[SourcedPlace], llm: LLMProvider) -> MergeRes
         for cluster in clusters:
             if any(m.source_id == item.source_id for m in cluster):
                 continue
-            decisions = [_decide(m, item) for m in cluster]
+            item_description = PlaceDescription.from_sourced(item)
+            decisions = [
+                classify_pair(PlaceDescription.from_sourced(m), item_description) for m in cluster
+            ]
             if "same" in decisions:
                 same = True
             elif "ask" in decisions:
-                same = await _adjudicate(cluster[decisions.index("ask")], item, llm, result)
+                borderline = cluster[decisions.index("ask")]
+                check = await adjudicate(
+                    PlaceDescription.from_sourced(borderline), item_description, llm
+                )
+                if check.usage is not None:
+                    result.llm_calls += 1
+                    result.usages.append(check.usage)
+                same = check.same
             else:
                 same = False
             if same:
