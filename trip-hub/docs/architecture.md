@@ -51,7 +51,9 @@ duplicate (`classify_pair == "same"`) joins the saved place (saved fields win;
 provenance appended; response `outcome: "existing"`); the first borderline
 saved pair is adjudicated (usage counts toward the run; traced as a "Saved place"
 merge step; failure means no match). A new mention on another day sets
-`day_conflict` and keeps the saved day.
+`day_conflict` and keeps the saved day. `import_runs.new_places_count` and
+`matched_places_count` (migration 0011) split `places_count`; they are null for
+earlier runs because the split was never recorded.
 
 ## Demo and live checks
 

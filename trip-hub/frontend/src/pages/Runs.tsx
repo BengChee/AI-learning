@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import { listRuns, type RunPage } from '../api/imports'
+import { listRuns, type RunHistory, type RunPage } from '../api/imports'
 import RunTrace from '../components/RunTrace'
+
+function placeSplit(run: RunHistory): string {
+  if (run.new_places_count == null || run.matched_places_count == null) {
+    return 'New vs already in trip not recorded'
+  }
+  return `${run.new_places_count} new, ${run.matched_places_count} already in trip`
+}
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; page: RunPage }
 
@@ -45,6 +52,7 @@ export default function Runs({ tripId }: { tripId: number }) {
             <p className="muted"><time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time></p>
             <dl className="route-metrics">
               <div><dt>Result</dt><dd>{run.places_count} places / {run.sources_count} sources</dd></div>
+              <div><dt>Matching</dt><dd>{placeSplit(run)}</dd></div>
               <div><dt>Usage</dt><dd>{run.tokens} tokens</dd></div>
               <div><dt>LLM latency</dt><dd>{(run.latency_ms / 1000).toFixed(1)}s</dd></div>
               <div><dt>Estimated API cost</dt><dd>{run.cost_usd === null ? 'Not recorded' : `$${run.cost_usd.toFixed(6)} USD`}</dd></div>

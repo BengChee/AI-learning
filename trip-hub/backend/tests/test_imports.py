@@ -510,3 +510,21 @@ def test_saved_place_adjudication_appears_in_the_run_trace(
     merge = steps[-1]
     assert merge["subject"] == "Saved place Eiffel Tower vs Tour Eiffel"
     assert merge["output"]["same"] is True
+
+
+def test_run_records_how_many_places_were_new_and_matched(client: TestClient, trip_id: int) -> None:
+    backend = RoutedBackend(
+        {"first": [place("Eiffel Tower")], "second": [place("Eiffel Tower"), place("Louvre")]}
+    )
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=0)
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {"Eiffel Tower": [TOWER], "Louvre": [LOUVRE]}
+    )
+    import_texts(client, trip_id, "first")
+
+    run = import_texts(client, trip_id, "second")["run"]
+
+    assert (run["places_count"], run["new_places_count"], run["matched_places_count"]) == (2, 1, 1)
+    [latest, first] = client.get(f"/trips/{trip_id}/runs").json()["items"]
+    assert (latest["new_places_count"], latest["matched_places_count"]) == (1, 1)
+    assert (first["new_places_count"], first["matched_places_count"]) == (1, 0)

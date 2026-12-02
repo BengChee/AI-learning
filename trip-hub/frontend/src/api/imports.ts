@@ -24,6 +24,9 @@ export type ImportRun = {
   model: string
   sources_count: number
   places_count: number
+  // null for runs imported before the split was recorded
+  new_places_count?: number | null
+  matched_places_count?: number | null
   llm_calls: number
   tokens: number
   latency_ms: number

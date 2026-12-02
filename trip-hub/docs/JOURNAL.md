@@ -1609,3 +1609,33 @@ within-import merge rule. Saved places lack city/country, so the prompt shows
 `?` for them. Real-model adjudication quality on saved pairs is not measured.
 
 **Next step:** #5 counts with migration 0011 (backup and rehearsal first).
+
+## [2026-12-02] New vs matched place counts per run (#5)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (regression first,
+backed-up migration, journal) followed manually.
+
+**What was done:** Pushed #4 (`7a505c0`; #4 closed). Migration 0011 adds
+nullable `import_runs.new_places_count` and `matched_places_count`; the import
+fills them (`places_count` stays the total). Earlier runs stay null by the
+user's choice, and the Runs page shows "N new, M already in trip" or "New vs
+already in trip not recorded".
+
+**Tests:** Seams agreed. Red first: import/run-history API test (2 total, 1 new,
+1 matched; first run 1/0) and Runs Vitest. The migration test (row inserted at
+0010, readable at head with null split, survives downgrade/re-upgrade) passed on
+first run because the migration was written with the model change.
+
+**Actual outcome:** Backend 193 passed / 3 opt-in skips; ruff/format/mypy
+clean; recorded eval unchanged. Frontend 41 passed; lint/build clean. Native:
+API stopped; private backup `files\trip-hub-dev-before-0011.db` in session
+`32f295dc-75fa-4647-928d-04588e3e6c44` (never commit); rehearsal copy
+upgraded, downgraded and re-upgraded with identical table counts (5 runs, 11
+places, 1 trip, ...) and the same 11 legacy FK violations; real `dev.db`
+upgraded to 0011 with the same counts; API restarted (600-second timeout, zero
+rates). Sample trip 2: 5 places, EUR 690.
+
+**Limits:** PostgreSQL migration relies on hosted CI.
+
+**Next step:** #9 end-to-end verification on the sample trip and docs.

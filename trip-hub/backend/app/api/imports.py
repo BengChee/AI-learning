@@ -267,6 +267,8 @@ async def import_sources(
         model=next((u.model for u in usages if u.model), ""),
         sources_count=len(sources),
         places_count=len(imported),
+        new_places_count=len(places),
+        matched_places_count=len(imported) - len(places),
         llm_calls=sum(u.attempts for u in usages),
         tokens=sum(u.prompt_tokens + u.completion_tokens for u in usages),
         latency_ms=sum(u.latency_ms for u in usages),

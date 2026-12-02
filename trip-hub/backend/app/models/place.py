@@ -35,6 +35,9 @@ class ImportRun(Base):
     model: Mapped[str] = mapped_column(String(100), default="")
     sources_count: Mapped[int] = mapped_column(Integer)
     places_count: Mapped[int] = mapped_column(Integer)
+    # Null for runs imported before the split was recorded.
+    new_places_count: Mapped[int | None] = mapped_column(Integer, default=None)
+    matched_places_count: Mapped[int | None] = mapped_column(Integer, default=None)
     llm_calls: Mapped[int] = mapped_column(Integer, default=0)
     tokens: Mapped[int] = mapped_column(Integer, default=0)
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)

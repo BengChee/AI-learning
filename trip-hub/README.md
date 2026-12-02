@@ -96,7 +96,9 @@ not an end-to-end import deadline.
    **Already in trip**. Borderline matches (e.g. a different name at the same
    spot) are put to the model: "same" joins, "different" or a failed call adds a
    new place. A re-import on a different day flags the saved place's day for
-   review without changing it.
+   review without changing it. Run history shows how many places each import
+   added and how many were already in the trip (runs imported before migration
+   0011 say "not recorded").
 3. Review ambiguous locations and day conflicts. Never trust a pin just because
    the model or geocoder assigned high confidence.
 4. Select 2–8 mapped places and a starting point in **Best routes**. Five places

@@ -28,6 +28,20 @@ it('shows actual usage, unknown costs and older runs', async () => {
   expect(fetcher.mock.calls[1][0]).toContain('offset=1')
 })
 
+it('shows how many places were new and matched, or that the split was not recorded', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json({
+    items: [
+      { ...run, new_places_count: 3, matched_places_count: 2 },
+      { ...run, id: 1, new_places_count: null, matched_places_count: null },
+    ],
+    next_offset: null,
+  })))
+  render(<Runs tripId={1} />)
+
+  expect(await screen.findByText('3 new, 2 already in trip')).toBeInTheDocument()
+  expect(screen.getByText('New vs already in trip not recorded')).toBeInTheDocument()
+})
+
 it('shows an honest empty state and retries a failed request', async () => {
   vi.stubGlobal('fetch', vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 500 }))

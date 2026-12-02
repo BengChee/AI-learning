@@ -45,6 +45,9 @@ class ImportRunRead(BaseModel):
     model: str
     sources_count: int
     places_count: int
+    # None for runs imported before these counts were recorded (migration 0011).
+    new_places_count: int | None
+    matched_places_count: int | None
     llm_calls: int
     tokens: int
     latency_ms: float
