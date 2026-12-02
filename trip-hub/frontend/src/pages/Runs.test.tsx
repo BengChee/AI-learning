@@ -37,3 +37,42 @@ it('shows an honest empty state and retries a failed request', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Retry run history' }))
   expect(await screen.findByText(/No imports yet/)).toBeInTheDocument()
 })
+
+const extractStep = {
+  stage: 'extract', subject: 'blog', status: 'ok', error: null,
+  prompt: [{ role: 'system', content: 'Extract places' }, { role: 'user', content: 'Day 1: Eiffel Tower' }],
+  attempts: [
+    { reply: 'Sorry, no JSON here', error: 'no JSON object found in model reply' },
+    { reply: '{"places": []}', error: null },
+  ],
+  output: { places: [{ name: 'Eiffel Tower' }] },
+  usage: { prompt_tokens: 20, completion_tokens: 10 },
+}
+
+it('opens a run trace with prompts, every attempt and the parsed output', async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(json({ items: [run], next_offset: null }))
+    .mockResolvedValueOnce(json({ run_id: 2, trace_status: 'captured', steps: [extractStep] }))
+  vi.stubGlobal('fetch', fetcher)
+  render(<Runs tripId={1} />)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Show trace for run 2' }))
+
+  expect(fetcher.mock.calls[1][0]).toContain('/trips/1/runs/2/trace')
+  expect(await screen.findByRole('heading', { name: 'Extract: blog' })).toBeInTheDocument()
+  expect(screen.getByText('Day 1: Eiffel Tower')).toBeInTheDocument()
+  expect(screen.getByText('Sorry, no JSON here')).toBeInTheDocument()
+  expect(screen.getByText(/no JSON object found in model reply/)).toBeInTheDocument()
+  expect(screen.getByText(/"name": "Eiffel Tower"/)).toBeInTheDocument()
+})
+
+it('explains when a run has no stored trace', async () => {
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(json({ items: [run], next_offset: null }))
+    .mockResolvedValueOnce(json({ run_id: 2, trace_status: 'disabled', steps: [] })))
+  render(<Runs tripId={1} />)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Show trace for run 2' }))
+
+  expect(await screen.findByText(/Trace capture was turned off/)).toBeInTheDocument()
+})

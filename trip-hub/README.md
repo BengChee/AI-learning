@@ -147,6 +147,13 @@ not zero. Historical estimates are persisted rather than recalculated at today's
 prices. Cached replies count toward displayed tokens; mixed cached retries can
 overestimate API charges.
 
+**Run traces:** with `STORE_RUN_TRACES=true` (default), each import stores the full
+extract prompts, every raw reply and validation error, and the parsed output per
+source; open them from run history with **Show trace**. Traces contain pasted
+itinerary text and are deleted with their run or trip. Runs imported while capture
+was off, or before migration 0010, say so instead of showing an empty trace. The
+on-disk LLM reply cache (`LLM_CACHE_DIR`) is separate and is not cleared.
+
 ## Checks
 
 From `trip-hub\backend`:

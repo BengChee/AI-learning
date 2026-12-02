@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
-from app.models.place import ImportRun, Place
+from app.models.place import ImportRun, Place, RunTraceStep
 from app.models.trip import Trip
 from app.pipeline.merge import MergedPlace
-from app.pipeline.orchestrate import PipelineResult, run_pipeline
+from app.pipeline.orchestrate import PipelineResult, SourceRun, run_pipeline
 from app.providers.llm import LLMProvider
 from app.providers.nominatim import GeoCandidate, Geocoder
 from app.schemas.place_api import (
@@ -20,6 +20,8 @@ from app.schemas.place_api import (
     PlaceRead,
     ResolveRequest,
     RunPage,
+    RunTraceRead,
+    TraceStepRead,
 )
 
 router = APIRouter(prefix="/trips/{trip_id}", tags=["import"])
@@ -72,6 +74,30 @@ def _cost_estimate(result: PipelineResult) -> float | None:
     )
 
 
+def _extract_step(run_id: int, position: int, source: SourceRun) -> RunTraceStep:
+    trace = source.extract_trace
+    return RunTraceStep(
+        run_id=run_id,
+        position=position,
+        stage="extract",
+        subject=source.source_id,
+        status="failed" if source.extract_failed else "ok",
+        error=source.extract_error,
+        prompt=trace.prompt if trace else [],
+        attempts=[a.model_dump() for a in trace.attempts] if trace else [],
+        output=source.extraction.model_dump() if source.extraction else None,
+        usage=None if source.extract_failed else source.extract_usage.model_dump(),
+    )
+
+
+def _get_run(db: Session, trip_id: int, run_id: int) -> ImportRun:
+    _get_trip(db, trip_id)
+    run = db.get(ImportRun, run_id)
+    if run is None or run.trip_id != trip_id or run.user_id != DEFAULT_USER_ID:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Run not found")
+    return run
+
+
 @router.post("/import", response_model=ImportResponse, status_code=status.HTTP_201_CREATED)
 async def import_sources(
     trip_id: int,
@@ -112,8 +138,12 @@ async def import_sources(
         latency_ms=sum(u.latency_ms for u in result.usages),
         cost_usd=_cost_estimate(result),
         failed_sources=[r.source_id for r in result.sources if r.extract_failed],
+        trace_status="captured" if settings.store_run_traces else "disabled",
     )
     db.add_all([*places, run])
+    db.flush()
+    if settings.store_run_traces:
+        db.add_all(_extract_step(run.id, i, source) for i, source in enumerate(result.sources))
     db.commit()
     return ImportResponse(
         run=ImportRunRead.model_validate(run),
@@ -141,6 +171,21 @@ def list_runs(
     return RunPage(
         items=[ImportRunRead.model_validate(row) for row in rows[:limit]],
         next_offset=offset + limit if len(rows) > limit else None,
+    )
+
+
+@router.get("/runs/{run_id}/trace", response_model=RunTraceRead)
+def get_run_trace(trip_id: int, run_id: int, db: DbSession) -> RunTraceRead:
+    run = _get_run(db, trip_id, run_id)
+    steps = db.scalars(
+        select(RunTraceStep).where(RunTraceStep.run_id == run.id).order_by(RunTraceStep.position)
+    )
+    return RunTraceRead.model_validate(
+        {
+            "run_id": run.id,
+            "trace_status": run.trace_status,
+            "steps": [TraceStepRead.model_validate(step) for step in steps],
+        }
     )
 
 

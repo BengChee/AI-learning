@@ -4,12 +4,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.config import settings
 from app.db import get_db
 from app.deps import get_geocoder, get_llm
 from app.main import app
-from app.models.place import ImportRun
+from app.models.place import ImportRun, RunTraceStep
 from app.models.trip import Trip
 from app.providers.llm import LLMError, StructuredLLM
 from app.providers.nominatim import GeoCandidate
@@ -168,6 +169,90 @@ def test_run_history_paginates_and_preserves_cost_estimate(
     assert older["items"][0]["id"] < page["items"][0]["id"]
     assert older["items"][0]["cost_usd"] == pytest.approx(0.00004)
     assert client.get(f"/trips/{trip_id}/runs?limit=101").status_code == 422
+
+
+class FirstReplyInvalidBackend(RoutedBackend):
+    """Answers the first extraction request with prose, then behaves like RoutedBackend."""
+
+    def __init__(self, extractions: dict[str, list[dict[str, Any]]]) -> None:
+        super().__init__(extractions)
+        self.replied_invalid = False
+
+    async def complete(self, messages: list[dict[str, str]]) -> Any:
+        from app.providers.llm import Completion, Usage
+
+        if not self.replied_invalid:
+            self.replied_invalid = True
+            return Completion(text="Sorry, no JSON here", usage=Usage(model=self.model))
+        return await super().complete(messages)
+
+
+def test_run_trace_records_extract_prompt_attempts_and_output(
+    client: TestClient, trip_id: int
+) -> None:
+    backend = FirstReplyInvalidBackend({"one": [place("Eiffel Tower", 1)]})
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=1)
+    app.dependency_overrides[get_geocoder] = lambda: FakeGeocoder([TOWER])
+    run_id = client.post(
+        f"/trips/{trip_id}/import", json={"sources": [{"label": "blog", "text": "one"}]}
+    ).json()["run"]["id"]
+
+    trace = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()
+
+    assert trace["trace_status"] == "captured"
+    [step] = trace["steps"]
+    assert (step["stage"], step["subject"], step["status"]) == ("extract", "blog", "ok")
+    assert [m["role"] for m in step["prompt"]] == ["system", "user"]
+    assert step["prompt"][1]["content"] == "one"
+    first, second = step["attempts"]
+    assert first["reply"] == "Sorry, no JSON here" and "no JSON object" in first["error"]
+    assert second["error"] is None
+    assert step["output"]["places"][0]["name"] == "Eiffel Tower"
+
+
+def test_run_trace_keeps_failed_source_prompt_and_error(client: TestClient, trip_id: int) -> None:
+    override(RoutedBackend({}), [TOWER])
+    run_id = client.post(
+        f"/trips/{trip_id}/import", json={"sources": [{"label": "broken", "text": "unknown"}]}
+    ).json()["run"]["id"]
+
+    [step] = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+
+    assert (step["subject"], step["status"], step["output"]) == ("broken", "failed", None)
+    assert step["prompt"][1]["content"] == "unknown"
+    assert "unexpected prompt" in step["error"]
+    assert step["attempts"] == [{"reply": "", "error": "unexpected prompt"}]
+
+
+def test_run_trace_is_not_stored_when_capture_is_disabled(
+    client: TestClient, trip_id: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "store_run_traces", False)
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    run_id = client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]}).json()[
+        "run"
+    ]["id"]
+
+    trace = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()
+
+    assert trace == {"run_id": run_id, "trace_status": "disabled", "steps": []}
+
+
+def test_run_trace_is_scoped_to_its_trip_and_removed_with_the_trip(
+    client: TestClient, trip_id: int
+) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    run_id = client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]}).json()[
+        "run"
+    ]["id"]
+    other_trip_id = client.post("/trips", json={"name": "Rome"}).json()["id"]
+
+    assert client.get(f"/trips/{other_trip_id}/runs/{run_id}/trace").status_code == 404
+    assert client.get(f"/trips/{trip_id}/runs/999/trace").status_code == 404
+
+    assert client.delete(f"/trips/{trip_id}").status_code == 204
+    for db in app.dependency_overrides[get_db]():
+        assert db.scalars(select(RunTraceStep)).all() == []
 
 
 def test_run_history_is_scoped_and_unknown_cost_is_not_zero(

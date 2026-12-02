@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     llm_cache_dir: str = ".cache/llm"
     llm_input_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     llm_output_usd_per_million: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    # Store full prompts, raw replies and stage outputs per import run (includes pasted text).
+    store_run_traces: bool = True
 
     # OpenRouteService key (free from openrouteservice.org); empty disables routing.
     ors_api_key: str = ""

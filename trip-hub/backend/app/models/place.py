@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import DEFAULT_USER_ID, Base
@@ -40,3 +40,27 @@ class ImportRun(Base):
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
     cost_usd: Mapped[float | None] = mapped_column(Float, default=None)
     failed_sources: Mapped[list[str]] = mapped_column(JSON, default=list)
+    # "captured", "disabled" (capture off), "deleted" or "unavailable" (runs before traces).
+    trace_status: Mapped[str] = mapped_column(
+        String(20), default="unavailable", server_default="unavailable"
+    )
+
+
+class RunTraceStep(Base):
+    """One pipeline step of an import run, kept for debugging. Deleted with its run."""
+
+    __tablename__ = "run_trace_steps"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(
+        ForeignKey("import_runs.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    stage: Mapped[str] = mapped_column(String(20))
+    subject: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(20))
+    error: Mapped[str | None] = mapped_column(Text, default=None)
+    prompt: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list)
+    attempts: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    output: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
+    usage: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)

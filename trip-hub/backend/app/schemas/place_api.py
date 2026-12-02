@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -43,6 +43,33 @@ class ImportRunRead(BaseModel):
     latency_ms: float
     cost_usd: float | None
     failed_sources: list[str]
+
+
+TraceStatus = Literal["captured", "disabled", "deleted", "unavailable"]
+
+
+class TraceAttemptRead(BaseModel):
+    reply: str
+    error: str | None = None
+
+
+class TraceStepRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    stage: str
+    subject: str
+    status: Literal["ok", "failed"]
+    error: str | None
+    prompt: list[dict[str, str]]
+    attempts: list[TraceAttemptRead]
+    output: dict[str, Any] | None
+    usage: dict[str, Any] | None
+
+
+class RunTraceRead(BaseModel):
+    run_id: int
+    trace_status: TraceStatus
+    steps: list[TraceStepRead]
 
 
 class RunPage(BaseModel):

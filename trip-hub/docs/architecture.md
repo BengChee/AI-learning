@@ -40,8 +40,10 @@ provider results. Deleting a trip cascades its places, runs, bookings and expens
 in PostgreSQL; CI checks this on a newly started stack.
 
 No background job queue, auth, live FX or transit timetable engine is implied.
-The run page exposes stored metadata, not a complete per-stage trace or stored
-raw prompts. Separate imports currently append; dedupe is within an import.
+The run page exposes stored metadata plus a per-run trace table
+(`run_trace_steps`, cascaded from `import_runs`) holding extract prompts, raw
+replies, validation errors and parsed output; geocode and merge steps are not yet
+traced. Separate imports currently append; dedupe is within an import.
 
 ## Demo and live checks
 

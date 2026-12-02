@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listRuns, type RunPage } from '../api/imports'
+import RunTrace from '../components/RunTrace'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; page: RunPage }
 
@@ -7,6 +8,7 @@ export default function Runs({ tripId }: { tripId: number }) {
   const [offset, setOffset] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [openTraceRunId, setOpenTraceRunId] = useState<number | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     listRuns(tripId, offset, controller.signal).then(page => {
@@ -48,6 +50,12 @@ export default function Runs({ tripId }: { tripId: number }) {
               <div><dt>Estimated API cost</dt><dd>{run.cost_usd === null ? 'Not recorded' : `$${run.cost_usd.toFixed(6)} USD`}</dd></div>
             </dl>
             {run.failed_sources.length > 0 && <p className="notice">Could not read: {run.failed_sources.join(', ')}</p>}
+            <button type="button" className="secondary" aria-expanded={openTraceRunId === run.id}
+              aria-label={`${openTraceRunId === run.id ? 'Hide' : 'Show'} trace for run ${run.id}`}
+              onClick={() => setOpenTraceRunId(current => current === run.id ? null : run.id)}>
+              {openTraceRunId === run.id ? 'Hide trace' : 'Show trace'}
+            </button>
+            {openTraceRunId === run.id && <RunTrace tripId={tripId} runId={run.id} />}
           </article>)}
         </div>
         <div className="form-actions">

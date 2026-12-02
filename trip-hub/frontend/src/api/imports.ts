@@ -63,3 +63,20 @@ export const resolvePlace = (tripId: number, placeId: number, providerId: string
 
 export const deletePlace = (tripId: number, placeId: number) =>
   request<void>(`/trips/${tripId}/places/${placeId}`, { method: 'DELETE' })
+
+export type TraceStatus = 'captured' | 'disabled' | 'deleted' | 'unavailable'
+export type TraceAttempt = { reply: string; error: string | null }
+export type TraceStep = {
+  stage: string
+  subject: string
+  status: 'ok' | 'failed'
+  error: string | null
+  prompt: { role: string; content: string }[]
+  attempts: TraceAttempt[]
+  output: Record<string, unknown> | null
+  usage: Record<string, unknown> | null
+}
+export type RunTrace = { run_id: number; trace_status: TraceStatus; steps: TraceStep[] }
+
+export const getRunTrace = (tripId: number, runId: number, signal?: AbortSignal) =>
+  request<RunTrace>(`/trips/${tripId}/runs/${runId}/trace`, { signal })

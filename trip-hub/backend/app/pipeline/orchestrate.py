@@ -3,8 +3,9 @@ from dataclasses import dataclass, field
 from app.pipeline.extract import extract_places
 from app.pipeline.geocode import GeocodedPlace, geocode_place
 from app.pipeline.merge import MergedPlace, SourcedPlace, merge_places
-from app.providers.llm import LLMError, LLMProvider, Usage
+from app.providers.llm import LLMCallTrace, LLMError, LLMProvider, Usage
 from app.providers.nominatim import GeoCandidate, Geocoder
+from app.schemas.place import ExtractionResult
 
 
 @dataclass
@@ -13,6 +14,9 @@ class SourceRun:
     geocoded: list[GeocodedPlace] = field(default_factory=list)
     extract_usage: Usage = field(default_factory=lambda: Usage(attempts=0))
     extract_failed: bool = False
+    extract_error: str | None = None
+    extract_trace: LLMCallTrace | None = None
+    extraction: ExtractionResult | None = None
 
 
 @dataclass
@@ -40,10 +44,14 @@ async def run_pipeline(
         runs.append(run)
         try:
             extraction = await extract_places(text, llm)
-        except LLMError:
+        except LLMError as err:
             run.extract_failed = True
+            run.extract_error = str(err)
+            run.extract_trace = err.trace
             continue
         run.extract_usage = extraction.usage
+        run.extract_trace = extraction.trace
+        run.extraction = extraction.value
         usages.append(extraction.usage)
 
         # Resolved stops in the same source help disambiguate later ones ("Central Station").

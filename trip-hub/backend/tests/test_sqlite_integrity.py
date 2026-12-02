@@ -5,16 +5,46 @@ from pathlib import Path
 
 import pytest
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine, event, inspect, select
+from sqlalchemy import (
+    Connection,
+    Engine,
+    MetaData,
+    Table,
+    create_engine,
+    event,
+    inspect,
+    select,
+    text,
+)
 from sqlalchemy.orm import Session
 
 from alembic import command
 from app.config import settings
 from app.models.booking import Booking
 from app.models.expense import Expense
-from app.models.place import ImportRun, Place
-from app.models.trip import SeedState, Trip
+from app.models.place import Place
+from app.models.trip import Trip
 from app.seed import seed_demo
+
+PRESERVED_TABLES = ("trips", "places", "bookings", "expenses", "import_runs", "seed_state")
+
+Snapshot = dict[str, tuple[list[str], list[tuple[object, ...]]]]
+
+
+def _snapshot(connection: Connection, columns: dict[str, list[str]] | None = None) -> Snapshot:
+    """Rows per table read through reflection, optionally limited to earlier columns."""
+    metadata = MetaData()
+    snapshot: Snapshot = {}
+    for name in PRESERVED_TABLES:
+        table = Table(name, metadata, autoload_with=connection)
+        names = columns[name] if columns else [column.name for column in table.columns]
+        rows = [tuple(row) for row in connection.execute(select(*(table.c[n] for n in names)))]
+        snapshot[name] = (names, rows)
+    return snapshot
+
+
+def _columns(snapshot: Snapshot) -> dict[str, list[str]]:
+    return {name: names for name, (names, _rows) in snapshot.items()}
 
 
 def test_native_engine_rejects_orphans_on_new_connections(tmp_path: Path) -> None:
@@ -61,7 +91,6 @@ def test_migration_preserves_rows_and_reserves_orphan_ids(
     command.upgrade(config, "0008")
     # Deliberately reproduce a legacy connection without foreign-key enforcement.
     engine = create_engine(url)
-    models = (Trip, Place, Booking, Expense, ImportRun, SeedState)
     try:
         with Session(engine) as db:
             assert seed_demo(db)
@@ -76,22 +105,28 @@ def test_migration_preserves_rows_and_reserves_orphan_ids(
                         amount=10,
                         currency="EUR",
                     ),
-                    ImportRun(trip_id=103, sources_count=1, places_count=1),
                 ]
+            )
+            # Raw SQL: the ORM model already has columns added after revision 0008.
+            db.execute(
+                text(
+                    "INSERT INTO import_runs (user_id, trip_id, created_at, model, sources_count,"
+                    " places_count, llm_calls, tokens, latency_ms, failed_sources)"
+                    " VALUES ('default', 103, '2026-01-01', '', 1, 1, 0, 0, 0, '[]')"
+                )
             )
             db.commit()
             if not keep_trip:
                 db.delete(db.scalars(select(Trip)).one())
                 db.commit()
         with engine.connect() as connection:
-            before = {model: connection.execute(select(model.__table__)).all() for model in models}
+            before = _snapshot(connection)
             violations = connection.exec_driver_sql("PRAGMA foreign_key_check").all()
 
         command.upgrade(config, "head")
 
         with engine.connect() as connection:
-            for model, rows in before.items():
-                assert connection.execute(select(model.__table__)).all() == rows
+            assert _snapshot(connection, _columns(before)) == before
             assert connection.exec_driver_sql("PRAGMA foreign_key_check").all() == violations
             assert {index["name"] for index in inspect(connection).get_indexes("trips")} == {
                 "ix_trips_user_id"
@@ -114,8 +149,7 @@ def test_migration_preserves_rows_and_reserves_orphan_ids(
         command.downgrade(config, "0008")
         command.upgrade(config, "head")
         with engine.connect() as connection:
-            for model, rows in before.items():
-                assert connection.execute(select(model.__table__)).all() == rows
+            assert _snapshot(connection, _columns(before)) == before
             assert connection.exec_driver_sql("PRAGMA foreign_key_check").all() == violations
     finally:
         engine.dispose()
@@ -134,10 +168,7 @@ def test_failed_table_rebuild_rolls_back_schema_and_data(
             assert seed_demo(db)
         with engine.connect() as connection:
             tables = inspect(connection).get_table_names()
-            before = {
-                model: connection.execute(select(model.__table__)).all()
-                for model in (Trip, Place, Booking, Expense, ImportRun, SeedState)
-            }
+            before = _snapshot(connection)
 
         def fail_after_drop(
             _connection: object,
@@ -163,8 +194,7 @@ def test_failed_table_rebuild_rolls_back_schema_and_data(
                 connection.exec_driver_sql("SELECT version_num FROM alembic_version").scalar_one()
                 == "0008"
             )
-            for model, rows in before.items():
-                assert connection.execute(select(model.__table__)).all() == rows
+            assert _snapshot(connection) == before
         command.upgrade(config, "head")
     finally:
         engine.dispose()

@@ -158,3 +158,14 @@
   .expense-form, .totals-grid { grid-template-columns: minmax(0, 1fr); }
   .booking-edit { grid-template-columns: minmax(0, 1fr); }
 }
+
+.run-trace { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.trace-step { border-top: 1px solid currentColor; padding-top: 0.5rem; }
+.trace-step pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 16rem;
+  overflow: auto;
+  margin: 0.25rem 0;
+}
+.trace-attempts { padding-left: 1.25rem; }

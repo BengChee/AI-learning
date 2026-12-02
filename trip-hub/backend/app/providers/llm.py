@@ -12,8 +12,24 @@ M = TypeVar("M", bound=BaseModel)
 Messages = list[dict[str, str]]
 
 
+class LLMAttempt(BaseModel):
+    reply: str
+    error: str | None = None
+
+
+class LLMCallTrace(BaseModel):
+    """The first request sent and every reply. Retries resend these messages plus the error."""
+
+    prompt: list[dict[str, str]]
+    attempts: list[LLMAttempt] = []
+
+
 class LLMError(Exception):
     """The model call failed or never produced output matching the schema."""
+
+    def __init__(self, message: str, trace: LLMCallTrace | None = None) -> None:
+        super().__init__(message)
+        self.trace = trace
 
 
 class Usage(BaseModel):
@@ -34,6 +50,7 @@ class Completion(BaseModel):
 class LLMResult(Generic[M]):  # noqa: UP046  (reuse the shared TypeVar bound)
     value: M
     usage: Usage
+    trace: LLMCallTrace | None = None
 
 
 class ChatBackend(Protocol):
@@ -78,10 +95,15 @@ class StructuredLLM:
             {"role": "user", "content": user},
         ]
         usage = Usage(model=self._backend.model, attempts=0)
+        trace = LLMCallTrace(prompt=[dict(m) for m in messages])
         last_error: Exception | None = None
 
         for _ in range(self._max_retries + 1):
-            completion = await self._backend.complete(messages)
+            try:
+                completion = await self._backend.complete(messages)
+            except LLMError as err:
+                trace.attempts.append(LLMAttempt(reply="", error=str(err)))
+                raise LLMError(str(err), trace) from err
             usage.attempts += 1
             usage.prompt_tokens += completion.usage.prompt_tokens
             usage.completion_tokens += completion.usage.completion_tokens
@@ -92,6 +114,7 @@ class StructuredLLM:
                 value = schema.model_validate_json(extract_json(completion.text))
             except (ValidationError, ValueError) as err:
                 last_error = err
+                trace.attempts.append(LLMAttempt(reply=completion.text, error=str(err)))
                 messages = [
                     *messages,
                     {"role": "assistant", "content": completion.text},
@@ -104,9 +127,10 @@ class StructuredLLM:
                     },
                 ]
             else:
-                return LLMResult(value=value, usage=usage)
+                trace.attempts.append(LLMAttempt(reply=completion.text))
+                return LLMResult(value=value, usage=usage, trace=trace)
 
-        raise LLMError(f"No valid output after {usage.attempts} attempts: {last_error}")
+        raise LLMError(f"No valid output after {usage.attempts} attempts: {last_error}", trace)
 
 
 class CachingBackend:
