@@ -145,8 +145,9 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] Clean local checkout: fresh dependency installation, migrations, sample EUR 690, API readiness, backend/frontend checks and complete Chrome workflow passed. Browser fixture concurrency regression also passed.
 - [x] Real-provider API workflow: three-source Qwen/Nominatim import, five expected Paris locations within 500 m, all 24 route orders, three selections with matching transport, unchanged itinerary, two bookings, EUR 690 and run history; passed in 538.38 seconds with an explicit 600-second model-request timeout.
 - [x] Existing native app upgraded to migration 0008 after a verified SQLite backup; all existing trip/place/run/booking/expense values preserved. API 8000 and UI 5173 are reachable.
-- [ ] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including all container checks. Docker is unavailable; machine-wide installation was declined.
-- [ ] Hosted GitHub Actions green and required branch-protection checks. Workflow is implemented and syntax-checked; verify hosted outcomes after the authorized `origin/master` publication. Local checks do not establish this gate.
+- [x] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including container checks: passed in hosted CI run [46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1`. Docker remains unavailable locally; no machine-wide installation.
+- [x] Hosted GitHub Actions green: backend, frontend, Compose and secrets jobs all passed in run 46483495432, verified 2026-12-01.
+- [ ] Required branch-protection checks: not yet verified or configured by this session.
 - [ ] Live vision extraction. Requires an installed vision model; additional model downloads were declined.
 - [x] Human sample walkthrough (2026-12-01): itinerary/map/pins/responsive layout, route ranking/selection/reset, and booking details/EUR 690 expense presentation passed. This did not cover a new import or establish model quality.
 - [ ] Full human review of gold labels, flagged places and release readiness. The user accepts disclosed evaluation limitations for the local demo only; no gold-label edits or release approval.

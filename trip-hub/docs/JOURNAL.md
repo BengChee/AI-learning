@@ -42,6 +42,7 @@ available or infer unverified historical usage.
 | 2026-12-01 | Native SQLite integrity safeguards | Enable connection-scoped foreign keys; reserve orphan-referenced trip IDs without changing legacy rows |
 | 2026-12-01 | Journal skill tracking | Record actual skill usage per task; repository-only convention |
 | 2026-12-01 | Publication preparation | User authorized existing origin/master; separate implementation and documentation commits |
+| 2026-12-01 | Publication verification and compact handoff | Remote matches 3a852c1; all hosted CI jobs passed; preserve remaining approval gates |
 
 ---
 
@@ -1397,3 +1398,54 @@ passed / 3 opt-in skips, clean lint/format/types and the isolated browser pass.
 **Next step / limits:** Push normally to `origin/master`, verify the remote SHA
 and inspect Actions. Do not force-push, create `main`, or report hosted CI and
 Compose as passed before their runs finish.
+
+---
+
+## [2026-12-01] Publication verification and compact handoff
+
+**Skills used:** User-invoked `perform-compact`; reused `context-engineering`,
+`documentation-and-adrs` and `git-workflow-and-versioning`. Attempted
+`project-journal`, but it is unavailable in the installed skill registry; followed
+this journal's existing format manually instead of claiming the skill ran.
+
+**Actual outcome:** The worktree was clean before this handoff update. Local HEAD
+and remote `origin/master` both match `3a852c1`; implementation commit `c8650bc`
+and the earlier local commits were published. Hosted run
+[46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432)
+completed successfully: backend, frontend, Compose/PostgreSQL and secrets jobs
+all passed, including container seed/cascade smoke and container quality checks.
+Updated the corresponding task gates without claiming branch protection or human
+release approval.
+
+**Handoff:** Condensed `docs/HANDOFF.md` for a fresh session. Only handoff, journal
+and task-status documentation changed; these updates remain uncommitted. No new
+implementation, service changes, commit or push were performed during compaction.
+
+**Next step:** Agree on saved-place deduplication semantics before implementing
+that gap, then define stored-trace retention. Orphan recovery, full gold/location
+review, skipped video review, live vision and branch protection remain open.
+
+---
+
+## [2026-12-02] Spec-gap tickets and reusable same-place matching (#2)
+
+**Skills used:** User-invoked `coding-standards` (added to `.github/skills` from
+ECC, MIT), `mattpocock-skills:to-tickets` and `tdd`. Followed repository rules
+from `copilot-instructions.md` manually.
+
+**Decisions (user-approved):** Saved place wins on re-import (keeps ID, name,
+location, status and resolution; provenance appended; day conflicts flagged).
+Run traces store full prompts and raw replies, are on by default with an env
+toggle, and are deleted with their run/trip or manually; no automatic limit.
+Trace migration approved. Seams for #2 and #6 agreed before testing.
+
+**Actual outcome:** Published parent #1 and tickets #2-#9 with native
+sub-issue and blocked-by links and the new `ready-for-agent` label. Completed
+#2 as a pure prefactor: `PlaceDescription`, `classify_pair`, `adjudicate` and
+`is_same_place` now hold the same-place rules; `merge_places` uses them with an
+identical adjudication prompt. Backend 175 passed / 3 opt-in skips;
+ruff/format/mypy clean; recorded eval unchanged (F1 .97, geo .87, merge .92,
+schema 1.00). No new tests by agreement (refactor only).
+
+**Next step:** Review #2, then #6 (extract-stage traces) regression-first. No
+commit or push without approval.

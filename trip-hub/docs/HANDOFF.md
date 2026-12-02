@@ -1,70 +1,52 @@
 # Trip Hub: Session Handoff
 
-Updated: 2026-12-01. Read this, then [todo](../tasks/todo.md), [plan](../tasks/plan.md), [spec](../SPEC.md), [README](../README.md) and [journal](JOURNAL.md).
+Updated: 2026-12-01. Read [todo](../tasks/todo.md), [plan](../tasks/plan.md), [spec](../SPEC.md), [README](../README.md) and [journal](JOURNAL.md) after this.
 
 ## Goal
-Local travel-planning showcase: merge messy itineraries, review locations, map stops, compare routes, manage bookings/expenses and inspect model usage. FastAPI + React/TypeScript; Compose PostgreSQL or native SQLite.
+Local travel-planning showcase: merge itineraries, review/map places, compare routes, manage bookings/expenses and inspect model usage. FastAPI + React/TypeScript; Compose PostgreSQL or native SQLite.
 
 ## Current state
-- Tasks 1-14 implementation deliverables are present. Complete/release checkpoints remain open; see explicit gates and original-spec gaps in `tasks/todo.md`.
-- Completion work includes guarded geocoding, one-time Paris sample, paginated run history/cost estimates, validated opt-in booking images, immediate expense refresh, recorded eval gate, CI, browser smoke, README/architecture and `docs/demo.webm`.
-- Latest code/test checkpoint: `c8650bc` (SQLite integrity safeguards), following `efd7379` and browser fix `1ff5fc2`. Documentation follows it; use Git for the current HEAD and working-tree state.
-- User explicitly authorized committing and pushing this session's changes and accumulated local commits to existing `origin/master` on 2026-12-01, correcting an initial `origin/main` request. Do not create or push `main`.
-- Publication authorization is not release sign-off. Check `git status`, the remote branch SHA and hosted Actions for publication/CI status rather than inferring it from local checks.
-- Last verified runtime: API 8000 (detached `trip-hub-api-0009`), UI 5173, existing Ollama 11434 (`trip-hub-ollama`). API restarted with current code and migration 0009; health and sample endpoints passed. Recheck availability after a session restart.
-- `backend/dev.db` was consistently backed up before migration; every old trip/place/run/booking/expense value was preserved. Private backup: session `a8e77e26-5cf0-4d3d-a5a2-bd2db6f559f7`, `files\trip-hub-dev-before-0008.db`; never commit it.
-- Partial human review completed: the user passed the sample itinerary/map/layout, route ranking/selection/reset, and booking/budget presentation. Full gold/location review and release sign-off remain open. The video could not be played and the user chose to skip it; do not record a video pass.
-- The sample was initially absent: the live API listed no trips and the native initialization marker already existed. With explicit user approval, added `Paris weekend (sample)` as trip 2; live API confirms exactly five Paris stops, two bookings and EUR 690.
-- Review preparation exposed orphan child rows and reused trip IDs. The root cause is now fixed: application SQLite connections enable foreign keys; migration 0009 adds non-reusing trip IDs and reserves all orphan-referenced IDs. All eight application tables and 11 legacy orphan rows were preserved. Orphan recovery remains open; do not delete or reattach those rows automatically.
-- Private pre-review backup: session `676515a4-be24-4286-a122-81c0e148a00a`, `files\trip-hub-dev-before-human-review.db`. Backup integrity passed; never commit it.
-- Private pre-0009 backup: the same session, `files\trip-hub-dev-before-0009.db`. Rehearsal and live migration matched every existing application row and the original foreign-key violations; integrity passed. Rehearsal/mutation scratch files were removed.
+- Tasks 1-14 deliverables exist; original-spec gaps and release gates remain in todo.
+- `master` HEAD and remote `origin/master` both verified at `3a852c1`; SQLite fix is `c8650bc`. The earlier 22 local commits were also pushed. Do not create/push `main`.
+- Worktree was clean before compaction. Only this handoff, journal and todo status updates are now uncommitted; no new commit/push is authorized by compaction.
+- Native DB is at migration 0009: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
+- Approved sample is trip 2: five Paris stops, two fictional bookings, EUR 690. Human itinerary/map/layout, routes/transport reset and budget review passed.
+- Last verified runtime: API 8000 (`trip-hub-api-0009`), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
 
 ## Decisions made
-- User approved CI/dependencies and additive seed/cost migrations. Do not install machine-wide tools or download models. A session-local video encoder was explicitly approved.
-- Installed runtime model: `qwen2.5:7b-instruct`, OpenAI-compatible `http://localhost:11434/v1`; separate from the CLI assistant model.
-- `LLM_TIMEOUT_SECONDS` defaults to 120; native app explicitly uses 600 after real local requests exceeded two minutes. This is per-request, not an import deadline.
-- One-time seed preserves existing trips and does not recreate a deleted sample. Five Paris stops, fictional bookings and EUR 690 total; no fabricated model run.
-- Costs use explicitly configured token prices; unknown historical/failed-source usage stays null. Native API uses zero Ollama API rates; hardware costs are not measured.
-- Images: validated single-frame PNG/JPEG/WebP, 5 MB input/output, 20 megapixels, metadata stripped, uncached vision. Requires `LLM_VISION_MODEL`; scanned PDFs still need text or conversion.
-- Routes: 2-8 mapped stops, fixed start/open finish, exhaustively rank up to 5,040 orders. Choosing a route refreshes transport but never persists an itinerary reorder. Existing mode/estimate labels remain.
-- Imports dedupe within one batch and append to existing saved places. Run history is metadata, not full stored prompts/per-stage traces; both original-spec gaps remain explicit.
-- Default-user scoping is not authentication. Use synthetic data; text responses can remain in the local model cache after deleting a trip.
-- The user accepts the disclosed evaluation limitations for the local demo only. No gold-label edits were authorized. Video review is deferred, not approved.
-- User explicitly approved the SQLite schema safeguard, backed-up local migration and API restart, with all orphan records preserved. No schema approval extends to the separate import/trace gaps.
+- Local model: `qwen2.5:7b-instruct` at `http://localhost:11434/v1`; native request timeout 600 seconds (default 120). No machine-wide tools or additional model downloads.
+- Seed runs once, preserves existing trips and never recreates a deleted sample. No fabricated model run.
+- Costs use explicit token prices; unknown usage stays null. Native Ollama rates are zero; hardware/electricity costs are not measured.
+- Images are validated, metadata-stripped and uncached; require `LLM_VISION_MODEL`. Routes use 2-8 stops, fixed start/open finish; route selection never saves an itinerary reorder.
+- Imports dedupe only within one batch and then append. Run history stores metadata, not complete prompts/stage traces. New import/retention semantics and schema changes require agreement.
+- User accepts disclosed eval limitations only for a local demo. Gold labels remain unchanged; video review was skipped because playback failed, not passed.
+- Publication was explicitly authorized to `origin/master`; this was not release sign-off or approval for orphan recovery.
 
 ## Verified vs not verified
-- Backend after integrity fix: 175 passed, 3 opt-in skips; ruff/format/mypy clean. Isolated Chrome workflow passed with enforced foreign keys. Previous unchanged frontend baseline: 34 passed, lint/build clean, npm audit zero findings. Existing Starlette/httpx deprecation warning remains.
-- Integrity regressions failed before the fix. Coverage includes scoped cascades, stale-place inheritance, non-reused IDs, native new connections, preservation of legacy rows with/without live trips, downgrade/re-upgrade, and rollback after an injected table-drop failure. Inverted enforcement guard failed its test; source restoration was hash-verified. Direct code review found no remaining significant issue.
-- Recorded replay: extraction F1 .972, geocode .868, merge F1 .915, schema 1.000. Gate requires original targets and no baseline drop. Missing recordings fail closed; gold labels/historical live report unchanged.
-- Real-provider API flow passed in 538.38 seconds: three sources, five expected Paris locations within 500 m, 24 orders/top three, selected-route transport, unchanged itinerary, two bookings, EUR 690 and run history.
-- Real Chrome flow passed in the main and clean checkout, including six concurrent fixture creates, 320/768/1024/1440 layouts and no console warnings/errors. Fixtures are synthetic; the 9.8-second demo uses live OSM tiles.
-- Clean native checkout passed dependency install, migrations, sample seed, API readiness and all backend/frontend gates. A fixture-only shared-connection rollback race was reproduced and fixed with async session serialization; no retries/sleeps hide it.
-- Independent code review found no significant issues in the completion pass. A deliberately inverted geocode condition failed its regression; file restoration was hash-verified.
-- Actionlint and staged/full-history Gitleaks checks passed. Hosted CI/branch protection, Docker/Postgres, live vision and human release review remain unverified. No machine-wide tools/models were installed.
+- Local backend: 175 passed / 3 opt-in skips; ruff/format/mypy clean. Frontend baseline: 34 passed, lint/build clean, audit zero findings. Isolated Chrome workflow passed.
+- [Hosted CI 46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1`: backend, frontend, Compose/PostgreSQL and secrets jobs all succeeded. Container seed/cascade smoke and quality checks passed; Docker remains unavailable locally.
+- Recorded eval: extraction .972, geocode .868, merge .915, schema 1.000; original targets/no-drop gate passed. Real-provider API flow passed in 538.38 seconds; details in journal.
+- SQLite regression-first checks, legacy-row preservation, downgrade/re-upgrade, injected-failure rollback and mutation checks passed. Native migration was backed up/rehearsed; sample remained intact.
+- Full-history/staged Gitleaks scans passed. Not yet verified: branch protection, live vision, full human gold/location review, video playback and release sign-off.
 
 ## Commands
-- Backend from `trip-hub\backend`: `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
-- Frontend from `trip-hub\frontend`: `npm test`; `npm run lint`; `npm run build`; set `TRIPHUB_PYTHON` to the backend venv Python, then `npm run test:e2e`. Installed Chrome required; test ports 8011/5181 must be free.
-- Native API: `DATABASE_URL=sqlite:///./dev.db`, `alembic upgrade head`, `python -m app.seed`, `python -m uvicorn app.main:app`. Use PowerShell env syntax; full commands are in README.
-- Opt-in synthetic live flow: `RUN_LIVE_WORKFLOW=1`, `LLM_TIMEOUT_SECONDS=600`, then `pytest -q tests\test_live_workflow.py`.
+- Backend (`trip-hub\backend`): `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
+- Frontend (`trip-hub\frontend`): `npm test`; `npm run lint`; `npm run build`; `npm run dev`. For `npm run test:e2e`, set `TRIPHUB_PYTHON` to backend venv Python; installed Chrome and free ports 8011/5181 required.
+- Native backend: `$env:DATABASE_URL = "sqlite:///./dev.db"`; use venv `alembic upgrade head`, `python -m app.seed`, `python -m uvicorn app.main:app`. Stop API/back up before upgrades; full environment commands are in README.
 
 ## Gotchas
-- Never commit `.env`, databases, caches, browser outputs or personal confirmations. Notes were previously committed at the user's explicit request.
-- Native settings read `backend\.env`, not parent `trip-hub\.env`; restart the non-reloading API after backend/config changes.
-- Keep default tests/replay offline. Oracle eval is plumbing, not model-quality evidence. Do not edit gold labels or lower targets to make checks pass.
-- Do not import one test module from another. Browser fixture serialization is test-only; PostgreSQL concurrency is not verified by it.
-- Keep SQLite FK listeners engine-scoped. Alembic uses a separate FK-off connection for parent-table copies, inside explicit `BEGIN IMMEDIATE`; a global listener could cascade-delete children during a rebuild. Downgrade below 0009 removes non-reuse protection.
-- Temporary test servers were stopped. The clean-checkout copy, downloaded session-local tools and mutation scratch file were removed; scan reports, screenshots and the private database backup remain.
+- Never commit `.env`, databases/backups, caches, browser outputs or personal confirmations. Private pre-review/pre-0009 backups are in session `676515a4-be24-4286-a122-81c0e148a00a` files; exact names are in journal.
+- Native config reads `backend\.env`, not parent `.env`; restart the non-reloading API after code/config changes. Default-user scoping is not authentication; use synthetic data.
+- SQLite FK hooks must be engine-scoped. Alembic needs separate FK-off connections and explicit `BEGIN IMMEDIATE` for safe parent-table copies. Downgrading below 0009 removes ID-reuse protection.
+- Keep default tests/replay offline; oracle eval is plumbing, not model quality. Never change gold labels or weaken gates to pass. Text cache can outlive trip deletion.
+- Existing Starlette/httpx deprecation warning remains. Session-local scanners/rehearsal/mutation scratch files were removed; private backups/reports remain.
 
 ## Next steps
-1. Native orphan prevention/ID reuse is fixed and deployed locally. Existing orphan recovery is deferred by the user's preservation decision. Full gold/location review, video playback review and release sign-off remain open.
-2. Address the tracked stored-trace and existing-place dedupe gaps with explicit data-retention/import semantics before claiming every original success criterion.
-3. Verify the authorized `origin/master` publication and inspect hosted CI/Compose results. Required branch checks still need configuration; live vision requires a separately approved installed model.
+1. Agree on saved-place dedupe rules before implementing: proposed preservation of saved IDs/user edits, added provenance and explicit conflicts is not yet approved.
+2. Define stored-prompt/stage-trace capture, retention and deletion semantics; then implement the other original-spec gap.
+3. Address branch protection and remaining human/live-vision gates separately. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
-Follow `C:\Users\bengchee\AI_learning\ideas\.github\copilot-instructions.md`: incremental implementation, failing regression first, debugging on failures, code review before checkpoints, security before publishing and project-journal after meaningful tasks. Completed work is already journaled. Preserve user data, use the Copilot co-author trailer and report unverified gates plainly.
-
-Repository-only journaling convention: include **Skills used** in every new journal
-entry, naming skills actually invoked or applied. Distinguish newly invoked skills
-from previously loaded skills reused for the task; never infer unverified historical
-usage. This session's human-review and SQLite-integrity entries have been backfilled.
+- Follow `..\ideas\.github\copilot-instructions.md` (relative to repo root): incremental implementation, regression first, debugging on failures, review before checkpoints, security before publication, and journal after meaningful tasks.
+- Every repository journal entry needs **Skills used**, distinguishing invoked vs reused skills; never infer old usage. `project-journal` is unavailable in the installed registry; use the existing journal format manually.
+- Preserve user data; ask before schema/dependency/CI/gold-label changes. Do not infer new commit/push approval; authorized commits include the Copilot co-author trailer.
