@@ -93,7 +93,10 @@ not an end-to-end import deadline.
    already saved (same name nearby, or same name when unlocated) joins the saved
    place: its ID, name, location, status and your resolution are kept, the new
    source is appended to its provenance, and the review screen marks it
-   **Already in trip**. Borderline matches are still added as new places.
+   **Already in trip**. Borderline matches (e.g. a different name at the same
+   spot) are put to the model: "same" joins, "different" or a failed call adds a
+   new place. A re-import on a different day flags the saved place's day for
+   review without changing it.
 3. Review ambiguous locations and day conflicts. Never trust a pin just because
    the model or geocoder assigned high confidence.
 4. Select 2–8 mapped places and a starting point in **Best routes**. Five places

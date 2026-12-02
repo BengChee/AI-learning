@@ -1,4 +1,5 @@
 from collections import Counter
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -10,9 +11,15 @@ from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
 from app.models.trip import Trip
 from app.pipeline.geocode import GeocodedPlace
-from app.pipeline.merge import Adjudication, MergedPlace, PlaceDescription, classify_pair
+from app.pipeline.merge import (
+    Adjudication,
+    MergedPlace,
+    PlaceDescription,
+    adjudicate,
+    classify_pair,
+)
 from app.pipeline.orchestrate import PipelineResult, SourceRun, run_pipeline
-from app.providers.llm import LLMProvider
+from app.providers.llm import LLMProvider, Usage
 from app.providers.nominatim import GeoCandidate, Geocoder
 from app.schemas.place_api import (
     ImportedPlaceRead,
@@ -59,10 +66,10 @@ def _source_ids(labels: list[str]) -> list[str]:
     return [f"{sid} ({i + 1})" if ids.count(sid) > 1 else sid for i, sid in enumerate(ids)]
 
 
-def _cost_estimate(result: PipelineResult) -> float | None:
+def _cost_estimate(result: PipelineResult, usages: list[Usage]) -> float | None:
     if any(r.extract_failed for r in result.sources):
         return None  # Failed calls may have consumed tokens that were not reported.
-    uncached = [u for u in result.usages if not u.cached]
+    uncached = [u for u in usages if not u.cached]
     if not uncached:
         return 0.0
     input_rate, output_rate = (
@@ -88,12 +95,31 @@ def _saved_description(saved: Place) -> PlaceDescription:
     return PlaceDescription(name=saved.name, lat=saved.lat, lng=saved.lng)
 
 
-def _find_saved_match(merged: MergedPlace, saved_places: list[Place]) -> Place | None:
-    """Only clear matches join a saved place; borderline pairs stay separate places."""
+@dataclass(frozen=True)
+class SavedMatch:
+    place: Place | None
+    adjudication: Adjudication | None = None
+
+
+async def _find_saved_match(
+    merged: MergedPlace, saved_places: list[Place], llm: LLMProvider
+) -> SavedMatch:
+    """A clear match joins; the first borderline pair is put to the model; otherwise no match."""
     description = _merged_description(merged)
-    return next(
-        (s for s in saved_places if classify_pair(_saved_description(s), description) == "same"),
-        None,
+    decisions = [
+        (saved, classify_pair(_saved_description(saved), description)) for saved in saved_places
+    ]
+    clear = next((saved for saved, decision in decisions if decision == "same"), None)
+    if clear is not None:
+        return SavedMatch(place=clear)
+    borderline = next((saved for saved, decision in decisions if decision == "ask"), None)
+    if borderline is None:
+        return SavedMatch(place=None)
+    saved_description = _saved_description(borderline)
+    check = await adjudicate(saved_description, description, llm)
+    return SavedMatch(
+        place=borderline if check.same else None,
+        adjudication=Adjudication(a=saved_description, b=description, check=check),
     )
 
 
@@ -113,8 +139,11 @@ def _new_place(trip_id: int, merged: MergedPlace) -> Place:
 
 
 def _join_saved_place(saved: Place, merged: MergedPlace) -> None:
-    """The saved place wins: only the new mentions are added to its provenance."""
+    """The saved place wins: new mentions join its provenance; a different day is flagged."""
     saved.provenance = [*saved.provenance, *(p.model_dump() for p in merged.provenance)]
+    new_days = {p.day for p in merged.provenance if p.day is not None}
+    if saved.day is not None and new_days - {saved.day}:
+        saved.day_conflict = True
 
 
 def _imported_read(place: Place, outcome: ImportOutcome) -> ImportedPlaceRead:
@@ -156,14 +185,19 @@ def _geocode_step(
     )
 
 
-def _merge_step(run_id: int, position: int, adjudication: Adjudication) -> RunTraceStep:
+SAVED_PLACE_SUBJECT_PREFIX = "Saved place "
+
+
+def _merge_step(
+    run_id: int, position: int, adjudication: Adjudication, subject_prefix: str = ""
+) -> RunTraceStep:
     check, trace = adjudication.check, adjudication.check.trace
     failed = check.error is not None
     return RunTraceStep(
         run_id=run_id,
         position=position,
         stage="merge",
-        subject=f"{adjudication.a.name} vs {adjudication.b.name}",
+        subject=f"{subject_prefix}{adjudication.a.name} vs {adjudication.b.name}",
         status="failed" if failed else "ok",
         error=check.error,
         prompt=trace.prompt if trace else [],
@@ -173,8 +207,10 @@ def _merge_step(run_id: int, position: int, adjudication: Adjudication) -> RunTr
     )
 
 
-def _trace_steps(run_id: int, result: PipelineResult) -> list[RunTraceStep]:
-    """Steps in pipeline order: each source's extract then geocode steps, then merge steps."""
+def _trace_steps(
+    run_id: int, result: PipelineResult, saved_adjudications: list[Adjudication]
+) -> list[RunTraceStep]:
+    """Pipeline order: per source extract then geocode; merge steps; saved-place questions."""
     steps: list[RunTraceStep] = []
     for source in result.sources:
         steps.append(_extract_step(run_id, len(steps), source))
@@ -182,6 +218,8 @@ def _trace_steps(run_id: int, result: PipelineResult) -> list[RunTraceStep]:
             steps.append(_geocode_step(run_id, len(steps), source.source_id, geocoded))
     for adjudication in result.adjudications:
         steps.append(_merge_step(run_id, len(steps), adjudication))
+    for adjudication in saved_adjudications:
+        steps.append(_merge_step(run_id, len(steps), adjudication, SAVED_PLACE_SUBJECT_PREFIX))
     return steps
 
 
@@ -211,31 +249,35 @@ async def import_sources(
         db.scalars(select(Place).where(Place.trip_id == trip_id, Place.user_id == DEFAULT_USER_ID))
     )
     imported: list[tuple[Place, ImportOutcome]] = []
+    saved_adjudications: list[Adjudication] = []
     for merged in result.merged:
-        saved = _find_saved_match(merged, saved_places)
-        if saved is None:
+        match = await _find_saved_match(merged, saved_places, llm)
+        if match.adjudication is not None:
+            saved_adjudications.append(match.adjudication)
+        if match.place is None:
             imported.append((_new_place(trip_id, merged), "new"))
         else:
-            _join_saved_place(saved, merged)
-            imported.append((saved, "existing"))
+            _join_saved_place(match.place, merged)
+            imported.append((match.place, "existing"))
     places = [place for place, outcome in imported if outcome == "new"]
+    usages = [*result.usages, *(a.check.usage for a in saved_adjudications if a.check.usage)]
     run = ImportRun(
         user_id=DEFAULT_USER_ID,
         trip_id=trip_id,
-        model=next((u.model for u in result.usages if u.model), ""),
+        model=next((u.model for u in usages if u.model), ""),
         sources_count=len(sources),
         places_count=len(imported),
-        llm_calls=sum(u.attempts for u in result.usages),
-        tokens=sum(u.prompt_tokens + u.completion_tokens for u in result.usages),
-        latency_ms=sum(u.latency_ms for u in result.usages),
-        cost_usd=_cost_estimate(result),
+        llm_calls=sum(u.attempts for u in usages),
+        tokens=sum(u.prompt_tokens + u.completion_tokens for u in usages),
+        latency_ms=sum(u.latency_ms for u in usages),
+        cost_usd=_cost_estimate(result, usages),
         failed_sources=[r.source_id for r in result.sources if r.extract_failed],
         trace_status="captured" if settings.store_run_traces else "disabled",
     )
     db.add_all([*places, run])
     db.flush()
     if settings.store_run_traces:
-        db.add_all(_trace_steps(run.id, result))
+        db.add_all(_trace_steps(run.id, result, saved_adjudications))
     db.commit()
     return ImportResponse(
         run=ImportRunRead.model_validate(run),

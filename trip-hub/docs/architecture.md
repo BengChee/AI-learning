@@ -48,8 +48,10 @@ chosen and candidate locations; no model call) and merge adjudication steps
 `DELETE /trips/{id}/runs/{run_id}/trace` removes one run's steps and marks a
 captured trace `deleted`; the run row is kept. Imports also match against the trip's saved places: an obvious
 duplicate (`classify_pair == "same"`) joins the saved place (saved fields win;
-provenance appended; response `outcome: "existing"`); borderline pairs are not
-yet adjudicated against saved places (#4).
+provenance appended; response `outcome: "existing"`); the first borderline
+saved pair is adjudicated (usage counts toward the run; traced as a "Saved place"
+merge step; failure means no match). A new mention on another day sets
+`day_conflict` and keeps the saved day.
 
 ## Demo and live checks
 

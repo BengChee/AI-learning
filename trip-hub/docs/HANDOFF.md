@@ -8,7 +8,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 ## Current state
 - Tasks 1-14 deliverables exist; original-spec gaps and release gates remain in todo.
 - `master` HEAD and remote `origin/master` both verified at `3a852c1`; SQLite fix is `c8650bc`. The earlier 22 local commits were also pushed. Do not create/push `main`.
-- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2, #6 and #3 pushed (`45e5cad`; #3 = obvious saved-place duplicates join the saved place, "Already in trip" label). #7 pushed (`b9d7923`). #8 trace deletion implemented. Remaining order: #4, #5, #9.
+- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2, #6 and #3 pushed (`45e5cad`; #3 = obvious saved-place duplicates join the saved place, "Already in trip" label). #7 pushed (`b9d7923`). #8 pushed (`55178f3`). #4 saved-place adjudication + day conflicts implemented. Remaining: #5 (approved: nullable counts, existing runs show 'not recorded'), then #9.
 - Native DB is at migration 0010 (run traces; backup `trip-hub-dev-before-0010.db` in session `32f295dc-75fa-4647-928d-04588e3e6c44` files). Migration 0009 added: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
 - Approved sample is trip 2: five Paris stops, two fictional bookings, EUR 690. Human itinerary/map/layout, routes/transport reset and budget review passed.
 - Last verified runtime: API 8000 (`trip-hub-api-0010`, restarted 2026-12-02), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
@@ -42,7 +42,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Existing Starlette/httpx deprecation warning remains. Session-local scanners/rehearsal/mutation scratch files were removed; private backups/reports remain.
 
 ## Next steps
-1. Continue tickets #4 and #5 (seams must be agreed first; #5 needs migration 0011 with backup/rehearsal), then #9.
+1. Continue #5 (seams agreed; needs migration 0011 with backup/rehearsal), then #9.
 2. Address branch protection and remaining human/live-vision gates separately. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow

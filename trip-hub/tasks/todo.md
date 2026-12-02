@@ -157,7 +157,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ### Known original-spec gaps
 - [x] Full stored prompts and per-stage debugging outputs (#1). Extract, geocode and merge-adjudication traces (#6, #7; migration 0010) with manual per-run deletion (#8). End-to-end check on the sample trip is in #9.
-- [ ] Dedupe against already saved places when importing into a populated trip. Obvious duplicates now join the saved place (#3); borderline adjudication and day conflicts (#4) and new-vs-matched run counts (#5) remain. The original seed-trip success criterion is not fully met by the new-trip walkthrough.
+- [ ] Dedupe against already saved places when importing into a populated trip. Obvious duplicates join the saved place (#3); borderline pairs are adjudicated and differing days flagged (#4); new-vs-matched run counts (#5) remain. The original seed-trip success criterion is not fully met by the new-trip walkthrough.
 
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.

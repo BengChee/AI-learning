@@ -87,6 +87,32 @@ describe('Import', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 new, 1 already in trip')
   })
 
+  it('shows a day conflict when a re-import puts a saved place on another day', async () => {
+    const saved = {
+      id: 5, name: 'Louvre', lat: 48.86, lng: 2.33, status: 'ok', day: 1, day_conflict: false,
+      candidates: [], provenance: [{ source_id: 'Source 1', name: 'Louvre', day: 1 }],
+    }
+    const rejoined = {
+      ...saved, outcome: 'existing', day_conflict: true,
+      provenance: [...saved.provenance, { source_id: 'Source 1', name: 'Louvre', day: 3 }],
+    }
+    const run = {
+      id: 2, model: 'm', sources_count: 1, places_count: 1, llm_calls: 1, tokens: 42,
+      latency_ms: 1500, failed_sources: [],
+    }
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST' ? json({ run, places: [rejoined] }, 201) : json([saved])))
+    render(<Import trip={trip} />)
+    await screen.findByText('Louvre')
+    expect(screen.queryByText(/sources disagree on the day/)).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('Source 1'), 'Day 3: Louvre')
+    await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
+
+    expect(await screen.findByText(/sources disagree on the day/)).toBeInTheDocument()
+    expect(screen.getByText('Already in trip')).toBeInTheDocument()
+  })
+
   it('keeps the import button disabled while the box is empty', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json([])))
     render(<Import trip={trip} />)

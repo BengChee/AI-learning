@@ -438,3 +438,75 @@ def test_reimport_never_matches_places_in_another_trip(client: TestClient, trip_
 
     assert imported["outcome"] == "new"
     assert len(client.get(f"/trips/{trip_id}/places").json()) == 1
+
+
+def test_borderline_reimport_joins_saved_place_when_model_says_same(
+    client: TestClient, trip_id: int
+) -> None:
+    override(
+        RoutedBackend({"first": [place("Eiffel Tower")], "second": [place("Tour Eiffel")]}, True),
+        [TOWER],
+    )
+    [saved] = import_texts(client, trip_id, "first")["places"]
+
+    body = import_texts(client, trip_id, "second")
+
+    [joined] = body["places"]
+    assert (joined["outcome"], joined["id"], joined["name"]) == (
+        "existing",
+        saved["id"],
+        "Eiffel Tower",
+    )
+    assert (body["run"]["llm_calls"], body["run"]["tokens"]) == (2, 30)
+    assert len(client.get(f"/trips/{trip_id}/places").json()) == 1
+
+
+@pytest.mark.parametrize("backend_type", [RoutedBackend, AdjudicationFailsBackend])
+def test_borderline_reimport_adds_a_new_place_when_model_says_different_or_fails(
+    client: TestClient, trip_id: int, backend_type: type[RoutedBackend]
+) -> None:
+    override(
+        backend_type({"first": [place("Eiffel Tower")], "second": [place("Tour Eiffel")]}),
+        [TOWER],
+    )
+    import_texts(client, trip_id, "first")
+
+    [added] = import_texts(client, trip_id, "second")["places"]
+
+    assert (added["outcome"], added["name"]) == ("new", "Tour Eiffel")
+    assert len(client.get(f"/trips/{trip_id}/places").json()) == 2
+
+
+def test_reimport_on_another_day_flags_conflict_and_keeps_saved_day(
+    client: TestClient, trip_id: int
+) -> None:
+    override(
+        RoutedBackend({"first": [place("Eiffel Tower", 1)], "second": [place("Eiffel Tower", 3)]}),
+        [TOWER],
+    )
+    [saved] = import_texts(client, trip_id, "first")["places"]
+    assert saved["day_conflict"] is False
+
+    [joined] = import_texts(client, trip_id, "second")["places"]
+
+    assert (joined["id"], joined["day"], joined["day_conflict"]) == (saved["id"], 1, True)
+    [stored] = client.get(f"/trips/{trip_id}/places").json()
+    assert (stored["day"], stored["day_conflict"]) == (1, True)
+
+
+def test_saved_place_adjudication_appears_in_the_run_trace(
+    client: TestClient, trip_id: int
+) -> None:
+    override(
+        RoutedBackend({"first": [place("Eiffel Tower")], "second": [place("Tour Eiffel")]}, True),
+        [TOWER],
+    )
+    import_texts(client, trip_id, "first")
+    run_id = import_texts(client, trip_id, "second")["run"]["id"]
+
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+
+    assert [s["stage"] for s in steps] == ["extract", "geocode", "merge"]
+    merge = steps[-1]
+    assert merge["subject"] == "Saved place Eiffel Tower vs Tour Eiffel"
+    assert merge["output"]["same"] is True

@@ -1578,3 +1578,34 @@ clean. Frontend 39 passed; lint/build clean.
 
 **Next step:** Agree #4 seams (borderline saved-place adjudication and day
 conflicts), then #5.
+
+## [2026-12-02] Borderline saved-place matches and day conflicts (#4)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (regression first,
+journal) followed manually.
+
+**What was done:** Pushed #8 (`55178f3`; #8 closed; API restarted). Seams for #4
+and #5 agreed; for #5 the user chose nullable counts so existing runs show "not
+recorded". For #4, `_find_saved_match` returns a `SavedMatch`: a clear match
+joins; otherwise the first borderline saved pair goes to `adjudicate` (same
+joins; different or a failed call adds a new place). Adjudication usage is added
+to the run's calls, tokens, latency and cost; each question is traced as a
+merge step with subject "Saved place A vs B". Joining a saved place with a dated
+mention on another day sets `day_conflict` without changing the saved day.
+
+**Tests:** Red first: borderline same joins and counts the call (2 calls, 30
+tokens); day conflict keeps the saved day; saved-place question in the trace.
+Guard tests passed on first run because the behaviour already held: different
+or failed adjudication adds a new place (parametrised), and the Import page
+shows the day-conflict notice on a re-imported place.
+
+**Actual outcome:** Backend 191 passed / 3 opt-in skips; ruff/format/mypy
+clean; recorded eval unchanged (F1 .97, geo .87, merge .92, schema 1.00).
+Frontend 40 passed; lint/build clean.
+
+**Limits:** Only the first borderline saved place is asked, mirroring the
+within-import merge rule. Saved places lack city/country, so the prompt shows
+`?` for them. Real-model adjudication quality on saved pairs is not measured.
+
+**Next step:** #5 counts with migration 0011 (backup and rehearsal first).
