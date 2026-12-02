@@ -1516,3 +1516,37 @@ Frontend 37 passed; lint/build clean.
 Saved places have no city, so unlocated comparison is name-only.
 
 **Next step:** #7 geocode/merge traces, then #8.
+
+## [2026-12-02] Geocode and merge stages in run traces (#7)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards`;
+ticket from `mattpocock-skills:to-tickets`. Repository rules (regression first,
+journal) followed manually.
+
+**What was done:** Pushed #3 (`45e5cad`; #3 closed; API restarted on 8000 with
+the new code, sample trip 2 still 5 places / EUR 690). For #7, `GeocodedPlace`
+records the geocoder query; `adjudicate` returns the reason, error and LLM call
+trace; `merge_places` keeps each borderline pair as an `Adjudication`. Imports
+store steps in pipeline order: each source's extract step, its geocode steps
+(subject `source: place`; output query, outcome, reason, chosen, candidates),
+then merge steps (subject `A vs B`; prompt, replies, verdict, usage; status
+`failed` with the error when the model call fails). The trace view shows a
+one-line summary for geocode and merge steps and hides empty prompt/reply
+sections. No schema change (geocode outcome lives in step output because step
+status stays `ok`/`failed`).
+
+**Tests:** Seams agreed with the user (trace endpoint pytest; RunTrace Vitest).
+Red first: geocode step per place, merge adjudication step, trace view stage
+summaries. The pipeline-order + failed-adjudication test passed on first run
+because ordering came with the step builder. The extract-trace test now selects
+extract steps instead of assuming a single step.
+
+**Actual outcome:** Backend 185 passed / 3 opt-in skips; ruff/format/mypy
+clean; recorded eval unchanged (F1 .97, geo .87, merge .92, schema 1.00).
+Frontend 38 passed; lint/build clean.
+
+**Limits:** Saved-place adjudication (#4) is not yet traced because it does not
+exist yet; #4 should add its steps. Geocoder HTTP responses are not stored
+verbatim, only the candidates it returned.
+
+**Next step:** #8 trace deletion.

@@ -13,24 +13,44 @@ const STAGE_LABELS: Record<string, string> = { extract: 'Extract', geocode: 'Geo
 
 const formatJson = (value: unknown) => JSON.stringify(value, null, 2)
 
+const GEOCODE_OUTCOMES: Record<string, string> = { ok: 'located', needs_review: 'needs review', not_found: 'not found' }
+
+const withReason = (text: string, reason: unknown) => (reason ? `${text} (${String(reason)})` : text)
+
+// One-line reading of a step's result; the full output stays available below it.
+function stepSummary(step: TraceStep): string | null {
+  const output = step.output
+  if (!output) return null
+  if (step.stage === 'geocode') {
+    const outcome = GEOCODE_OUTCOMES[String(output.outcome)] ?? String(output.outcome)
+    return withReason(`Query "${String(output.query)}": ${outcome}`, output.reason)
+  }
+  if (step.stage === 'merge') {
+    return withReason(`Verdict: ${output.same ? 'same place' : 'different places'}`, output.reason)
+  }
+  return null
+}
+
 function TraceStepView({ step }: { step: TraceStep }) {
+  const summary = stepSummary(step)
   return (
     <article className="trace-step">
       <h4>{STAGE_LABELS[step.stage] ?? step.stage}: {step.subject}</h4>
       {step.status === 'failed' && <p className="notice">Failed: {step.error}</p>}
-      <details>
+      {summary && <p>{summary}</p>}
+      {step.prompt.length > 0 && <details>
         <summary>Prompt ({step.prompt.length} messages)</summary>
         {step.prompt.map((message, index) => <div key={index}>
           <p className="muted">{message.role}</p>
           <pre>{message.content}</pre>
         </div>)}
-      </details>
-      <ol className="trace-attempts">
+      </details>}
+      {step.attempts.length > 0 && <ol className="trace-attempts">
         {step.attempts.map((attempt, index) => <li key={index}>
           <pre>{attempt.reply}</pre>
           {attempt.error && <p className="notice">Rejected: {attempt.error}</p>}
         </li>)}
-      </ol>
+      </ol>}
       {step.output && <details>
         <summary>Parsed output</summary>
         <pre>{formatJson(step.output)}</pre>

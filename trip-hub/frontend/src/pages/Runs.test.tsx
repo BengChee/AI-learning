@@ -66,6 +66,35 @@ it('opens a run trace with prompts, every attempt and the parsed output', async 
   expect(screen.getByText(/"name": "Eiffel Tower"/)).toBeInTheDocument()
 })
 
+const geocodeStep = {
+  stage: 'geocode', subject: 'blog: Central Station', status: 'ok', error: null,
+  prompt: [], attempts: [], usage: null,
+  output: { query: 'Central Station, Paris', outcome: 'needs_review', reason: '2 plausible locations', chosen: null, candidates: [] },
+}
+const mergeStep = {
+  stage: 'merge', subject: 'Eiffel Tower vs Tour Eiffel', status: 'ok', error: null,
+  prompt: [{ role: 'system', content: 'Same place?' }, { role: 'user', content: 'A: Eiffel Tower' }],
+  attempts: [{ reply: '{"same": true}', error: null }],
+  output: { same: true, reason: 'same landmark' }, usage: { prompt_tokens: 10, completion_tokens: 5 },
+}
+
+it('shows geocode lookups and merge verdicts in pipeline order', async () => {
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(json({ items: [run], next_offset: null }))
+    .mockResolvedValueOnce(json({ run_id: 2, trace_status: 'captured', steps: [extractStep, geocodeStep, mergeStep] })))
+  render(<Runs tripId={1} />)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Show trace for run 2' }))
+
+  const headings = await screen.findAllByRole('heading', { level: 4 })
+  expect(headings.map((h) => h.textContent)).toEqual([
+    'Extract: blog', 'Geocode: blog: Central Station', 'Merge: Eiffel Tower vs Tour Eiffel',
+  ])
+  expect(screen.getByText('Query "Central Station, Paris": needs review (2 plausible locations)')).toBeInTheDocument()
+  expect(screen.getByText('Verdict: same place (same landmark)')).toBeInTheDocument()
+  expect(screen.queryByText('Prompt (0 messages)')).not.toBeInTheDocument()
+})
+
 it('explains when a run has no stored trace', async () => {
   vi.stubGlobal('fetch', vi.fn()
     .mockResolvedValueOnce(json({ items: [run], next_offset: null }))

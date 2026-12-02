@@ -210,7 +210,7 @@ def test_run_trace_records_extract_prompt_attempts_and_output(
     trace = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()
 
     assert trace["trace_status"] == "captured"
-    [step] = trace["steps"]
+    [step] = [s for s in trace["steps"] if s["stage"] == "extract"]
     assert (step["stage"], step["subject"], step["status"]) == ("extract", "blog", "ok")
     assert [m["role"] for m in step["prompt"]] == ["system", "user"]
     assert step["prompt"][1]["content"] == "one"
@@ -218,6 +218,82 @@ def test_run_trace_records_extract_prompt_attempts_and_output(
     assert first["reply"] == "Sorry, no JSON here" and "no JSON object" in first["error"]
     assert second["error"] is None
     assert step["output"]["places"][0]["name"] == "Eiffel Tower"
+
+
+def test_run_trace_records_a_geocode_step_per_place(client: TestClient, trip_id: int) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower", 1), place("Central Station")]}), [])
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {"Eiffel Tower": [TOWER], "Central Station": [SYDNEY, AMS]}
+    )
+    run_id = client.post(
+        f"/trips/{trip_id}/import", json={"sources": [{"label": "blog", "text": "one"}]}
+    ).json()["run"]["id"]
+
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+
+    tower, station = (s for s in steps if s["stage"] == "geocode")
+    assert (tower["subject"], tower["status"]) == ("blog: Eiffel Tower", "ok")
+    assert tower["output"]["query"] == "Eiffel Tower, Paris"
+    assert tower["output"]["outcome"] == "ok"
+    assert tower["output"]["chosen"]["provider_id"] == "n/1"
+    assert station["output"]["outcome"] == "needs_review"
+    assert station["output"]["chosen"] is None
+    assert [c["provider_id"] for c in station["output"]["candidates"]] == ["syd", "ams"]
+    assert (tower["prompt"], tower["attempts"], tower["usage"]) == ([], [], None)
+
+
+def test_run_trace_records_merge_adjudication(client: TestClient, trip_id: int) -> None:
+    override(
+        RoutedBackend({"one": [place("Eiffel Tower")], "two": [place("Tour Eiffel")]}, same=True),
+        [TOWER],
+    )
+    run_id = client.post(
+        f"/trips/{trip_id}/import",
+        json={"sources": [{"label": "blog", "text": "one"}, {"label": "friend", "text": "two"}]},
+    ).json()["run"]["id"]
+
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+
+    [merge] = [s for s in steps if s["stage"] == "merge"]
+    assert (merge["subject"], merge["status"]) == ("Eiffel Tower vs Tour Eiffel", "ok")
+    assert merge["prompt"][1]["content"].startswith("A: Eiffel Tower")
+    assert merge["attempts"] == [{"reply": '{"same": true}', "error": None}]
+    assert merge["output"]["same"] is True
+    assert merge["usage"]["prompt_tokens"] == 10
+
+
+class AdjudicationFailsBackend(RoutedBackend):
+    async def complete(self, messages: list[dict[str, str]]) -> Any:
+        if messages[1]["content"].startswith("A: "):
+            raise LLMError("model unavailable")
+        return await super().complete(messages)
+
+
+def test_run_trace_follows_pipeline_order_and_keeps_failed_adjudication(
+    client: TestClient, trip_id: int
+) -> None:
+    override(
+        AdjudicationFailsBackend({"one": [place("Eiffel Tower")], "two": [place("Tour Eiffel")]}),
+        [TOWER],
+    )
+    run_id = client.post(
+        f"/trips/{trip_id}/import",
+        json={"sources": [{"label": "blog", "text": "one"}, {"label": "friend", "text": "two"}]},
+    ).json()["run"]["id"]
+
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+
+    assert [(s["stage"], s["subject"]) for s in steps] == [
+        ("extract", "blog"),
+        ("geocode", "blog: Eiffel Tower"),
+        ("extract", "friend"),
+        ("geocode", "friend: Tour Eiffel"),
+        ("merge", "Eiffel Tower vs Tour Eiffel"),
+    ]
+    merge = steps[-1]
+    assert (merge["status"], merge["output"]) == ("failed", None)
+    assert "model unavailable" in merge["error"]
+    assert merge["prompt"][1]["content"].startswith("A: Eiffel Tower")
 
 
 def test_run_trace_keeps_failed_source_prompt_and_error(client: TestClient, trip_id: int) -> None:

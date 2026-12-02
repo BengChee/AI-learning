@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from app.pipeline.geocode import GeocodedPlace, distance_km
 from app.pipeline.prompts import SAME_PLACE_SYSTEM
-from app.providers.llm import LLMError, LLMProvider, Usage
+from app.providers.llm import LLMCallTrace, LLMError, LLMProvider, Usage
 from app.providers.nominatim import GeoCandidate
 
 # Same-place thresholds. Untuned starting points; the Task 7 eval is what tunes them.
@@ -44,13 +44,6 @@ class MergedPlace(BaseModel):
 class SamePlaceVerdict(BaseModel):
     same: bool
     reason: str = ""
-
-
-@dataclass
-class MergeResult:
-    places: list[MergedPlace]
-    llm_calls: int = 0
-    usages: list[Usage] = field(default_factory=list)
 
 
 def normalize(name: str) -> str:
@@ -96,6 +89,26 @@ class PlaceDescription:
 class SamePlaceCheck:
     same: bool
     usage: Usage | None = None
+    reason: str = ""
+    error: str | None = None
+    trace: LLMCallTrace | None = None
+
+
+@dataclass(frozen=True)
+class Adjudication:
+    """One borderline pair the model was asked about, kept for the run trace."""
+
+    a: PlaceDescription
+    b: PlaceDescription
+    check: SamePlaceCheck
+
+
+@dataclass
+class MergeResult:
+    places: list[MergedPlace]
+    llm_calls: int = 0
+    usages: list[Usage] = field(default_factory=list)
+    adjudications: list[Adjudication] = field(default_factory=list)
 
 
 def classify_pair(a: PlaceDescription, b: PlaceDescription) -> Decision:
@@ -132,9 +145,14 @@ async def adjudicate(a: PlaceDescription, b: PlaceDescription, llm: LLMProvider)
     user = f"A: {_describe(a)}\nB: {_describe(b)}"
     try:
         verdict = await llm.structured(SAME_PLACE_SYSTEM, user, SamePlaceVerdict)
-    except LLMError:
-        return SamePlaceCheck(same=False)
-    return SamePlaceCheck(same=verdict.value.same, usage=verdict.usage)
+    except LLMError as err:
+        return SamePlaceCheck(same=False, error=str(err), trace=err.trace)
+    return SamePlaceCheck(
+        same=verdict.value.same,
+        usage=verdict.usage,
+        reason=verdict.value.reason,
+        trace=verdict.trace,
+    )
 
 
 async def is_same_place(
@@ -188,8 +206,10 @@ async def merge_places(places: list[SourcedPlace], llm: LLMProvider) -> MergeRes
                 same = True
             elif "ask" in decisions:
                 borderline = cluster[decisions.index("ask")]
-                check = await adjudicate(
-                    PlaceDescription.from_sourced(borderline), item_description, llm
+                borderline_description = PlaceDescription.from_sourced(borderline)
+                check = await adjudicate(borderline_description, item_description, llm)
+                result.adjudications.append(
+                    Adjudication(a=borderline_description, b=item_description, check=check)
                 )
                 if check.usage is not None:
                     result.llm_calls += 1

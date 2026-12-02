@@ -9,7 +9,8 @@ from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
 from app.models.trip import Trip
-from app.pipeline.merge import MergedPlace, PlaceDescription, classify_pair
+from app.pipeline.geocode import GeocodedPlace
+from app.pipeline.merge import Adjudication, MergedPlace, PlaceDescription, classify_pair
 from app.pipeline.orchestrate import PipelineResult, SourceRun, run_pipeline
 from app.providers.llm import LLMProvider
 from app.providers.nominatim import GeoCandidate, Geocoder
@@ -136,6 +137,54 @@ def _extract_step(run_id: int, position: int, source: SourceRun) -> RunTraceStep
     )
 
 
+def _geocode_step(
+    run_id: int, position: int, source_id: str, geocoded: GeocodedPlace
+) -> RunTraceStep:
+    return RunTraceStep(
+        run_id=run_id,
+        position=position,
+        stage="geocode",
+        subject=f"{source_id}: {geocoded.place.name}",
+        status="ok",
+        output={
+            "query": geocoded.query,
+            "outcome": geocoded.status,
+            "reason": geocoded.reason,
+            "chosen": geocoded.chosen.model_dump() if geocoded.chosen else None,
+            "candidates": [c.model_dump() for c in geocoded.candidates],
+        },
+    )
+
+
+def _merge_step(run_id: int, position: int, adjudication: Adjudication) -> RunTraceStep:
+    check, trace = adjudication.check, adjudication.check.trace
+    failed = check.error is not None
+    return RunTraceStep(
+        run_id=run_id,
+        position=position,
+        stage="merge",
+        subject=f"{adjudication.a.name} vs {adjudication.b.name}",
+        status="failed" if failed else "ok",
+        error=check.error,
+        prompt=trace.prompt if trace else [],
+        attempts=[a.model_dump() for a in trace.attempts] if trace else [],
+        output=None if failed else {"same": check.same, "reason": check.reason},
+        usage=check.usage.model_dump() if check.usage else None,
+    )
+
+
+def _trace_steps(run_id: int, result: PipelineResult) -> list[RunTraceStep]:
+    """Steps in pipeline order: each source's extract then geocode steps, then merge steps."""
+    steps: list[RunTraceStep] = []
+    for source in result.sources:
+        steps.append(_extract_step(run_id, len(steps), source))
+        for geocoded in source.geocoded:
+            steps.append(_geocode_step(run_id, len(steps), source.source_id, geocoded))
+    for adjudication in result.adjudications:
+        steps.append(_merge_step(run_id, len(steps), adjudication))
+    return steps
+
+
 def _get_run(db: Session, trip_id: int, run_id: int) -> ImportRun:
     _get_trip(db, trip_id)
     run = db.get(ImportRun, run_id)
@@ -186,7 +235,7 @@ async def import_sources(
     db.add_all([*places, run])
     db.flush()
     if settings.store_run_traces:
-        db.add_all(_extract_step(run.id, i, source) for i, source in enumerate(result.sources))
+        db.add_all(_trace_steps(run.id, result))
     db.commit()
     return ImportResponse(
         run=ImportRunRead.model_validate(run),

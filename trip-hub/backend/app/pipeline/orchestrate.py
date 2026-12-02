@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 
 from app.pipeline.extract import extract_places
 from app.pipeline.geocode import GeocodedPlace, geocode_place
-from app.pipeline.merge import MergedPlace, SourcedPlace, merge_places
+from app.pipeline.merge import Adjudication, MergedPlace, SourcedPlace, merge_places
 from app.providers.llm import LLMCallTrace, LLMError, LLMProvider, Usage
 from app.providers.nominatim import GeoCandidate, Geocoder
 from app.schemas.place import ExtractionResult
@@ -25,6 +25,7 @@ class PipelineResult:
     merged: list[MergedPlace]
     merge_llm_calls: int
     usages: list[Usage]
+    adjudications: list[Adjudication] = field(default_factory=list)
 
 
 async def run_pipeline(
@@ -66,5 +67,9 @@ async def run_pipeline(
     merge = await merge_places(sourced, llm)
     usages.extend(merge.usages)
     return PipelineResult(
-        sources=runs, merged=merge.places, merge_llm_calls=merge.llm_calls, usages=usages
+        sources=runs,
+        merged=merge.places,
+        merge_llm_calls=merge.llm_calls,
+        usages=usages,
+        adjudications=merge.adjudications,
     )

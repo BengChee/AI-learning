@@ -152,7 +152,9 @@ overestimate API charges.
 
 **Run traces:** with `STORE_RUN_TRACES=true` (default), each import stores the full
 extract prompts, every raw reply and validation error, and the parsed output per
-source; open them from run history with **Show trace**. Traces contain pasted
+source, then each place's geocoder query, outcome and candidates, then every
+borderline merge question with its prompt, reply and verdict, in pipeline order;
+open them from run history with **Show trace**. Traces contain pasted
 itinerary text and are deleted with their run or trip. Runs imported while capture
 was off, or before migration 0010, say so instead of showing an empty trace. The
 on-disk LLM reply cache (`LLM_CACHE_DIR`) is separate and is not cleared.
@@ -206,7 +208,6 @@ confirmed after publication; local checks do not prove CI green.
   costs and straight-line fallbacks are estimates, visibly labeled.
 - Static illustrative FX, not live exchange rates or accounting-grade money.
 - Single-user/local showcase, not a hardened public service.
-- Run history is metadata, not a complete stored-prompt/per-stage debugging trace.
 - Docker/PostgreSQL execution, live vision and human release sign-off remain open.
 
 Map/geocoding data: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

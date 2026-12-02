@@ -156,7 +156,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [ ] Legacy orphan recovery: preserved unchanged by explicit user decision. Any restoration, reassignment or deletion needs separate approval; preventive safeguards do not recover historical trip metadata.
 
 ### Known original-spec gaps
-- [ ] Full stored prompts and per-stage debugging outputs (#1). Extract-stage traces done (#6, migration 0010); geocode/merge stages (#7) and deletion (#8) remain.
+- [ ] Full stored prompts and per-stage debugging outputs (#1). Extract, geocode and merge-adjudication traces done (#6, #7; migration 0010); manual trace deletion (#8) remains.
 - [ ] Dedupe against already saved places when importing into a populated trip. Obvious duplicates now join the saved place (#3); borderline adjudication and day conflicts (#4) and new-vs-matched run counts (#5) remain. The original seed-trip success criterion is not fully met by the new-trip walkthrough.
 
 ### Checkpoint: Complete

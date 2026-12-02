@@ -20,6 +20,7 @@ class GeocodedPlace(BaseModel):
     chosen: GeoCandidate | None = None
     candidates: list[GeoCandidate] = []
     reason: str = ""
+    query: str = ""
 
 
 def haversine_km(a: GeoCandidate, lat: float, lng: float) -> float:
@@ -70,7 +71,18 @@ async def geocode_place(
     region: str | None = None,
 ) -> GeocodedPlace:
     """Resolve one place. Ambiguity is flagged for review, never silently resolved."""
-    found = await geocoder.search(_query(place, region), country_code)
+    query = _query(place, region)
+    found = await geocoder.search(query, country_code)
+    resolved = _resolve(place, found, country_code, neighbours)
+    return resolved.model_copy(update={"query": query})
+
+
+def _resolve(
+    place: PlaceCandidate,
+    found: list[GeoCandidate],
+    country_code: str | None,
+    neighbours: list[GeoCandidate] | None,
+) -> GeocodedPlace:
     if not found:
         return GeocodedPlace(place=place, status="not_found", reason="no geocoder results")
 
