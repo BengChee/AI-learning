@@ -9,9 +9,10 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Tasks 1-14 deliverables exist; original-spec gaps and release gates remain in todo.
 - `master` HEAD and remote `origin/master` both verified at `3a852c1`; SQLite fix is `c8650bc`. The earlier 22 local commits were also pushed. Do not create/push `main`.
 - Worktree was clean before compaction. Only this handoff, journal and todo status updates are now uncommitted; no new commit/push is authorized by compaction.
-- Native DB is at migration 0009: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
+- Spec-gap work is tracked in GitHub issue #1 (tickets #2-#9). #2 done and pushed (`35de8e4`); #6 extract-stage traces implemented, uncommitted, awaiting review.
+- Native DB is at migration 0010 (run traces; backup `trip-hub-dev-before-0010.db` in session `32f295dc-75fa-4647-928d-04588e3e6c44` files). Migration 0009 added: application FK enforcement, atomic migrations and non-reused trip IDs. All eight application tables and 11 legacy orphan rows were preserved; do not delete or reattach orphans.
 - Approved sample is trip 2: five Paris stops, two fictional bookings, EUR 690. Human itinerary/map/layout, routes/transport reset and budget review passed.
-- Last verified runtime: API 8000 (`trip-hub-api-0009`), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
+- Last verified runtime: API 8000 (`trip-hub-api-0010`, restarted 2026-12-02), UI 5173, Ollama 11434. Availability was not rechecked during compaction.
 
 ## Decisions made
 - Local model: `qwen2.5:7b-instruct` at `http://localhost:11434/v1`; native request timeout 600 seconds (default 120). No machine-wide tools or additional model downloads.

@@ -1449,3 +1449,41 @@ schema 1.00). No new tests by agreement (refactor only).
 
 **Next step:** Review #2, then #6 (extract-stage traces) regression-first. No
 commit or push without approval.
+
+---
+
+## [2026-12-02] Extract-stage run traces (#6)
+
+**Skills used:** Continued the user-invoked `tdd` and `coding-standards` from
+this session; ticket from `mattpocock-skills:to-tickets`. Repository rules
+(regression first, backed-up migration, journal) followed manually.
+
+**What was done:** Pushed #2 (`35de8e4`; #2 closed). For #6, `StructuredLLM`
+now records an `LLMCallTrace` (first prompt messages plus every reply and its
+validation/transport error) on success and on `LLMError`. Imports write one
+`run_trace_steps` row per source (stage, subject, status, error, prompt,
+attempts, parsed output, usage) when `STORE_RUN_TRACES` is true (default);
+`import_runs.trace_status` is `captured`, `disabled` or `unavailable` (older
+runs). New `GET /trips/{id}/runs/{run_id}/trace`; Runs page has **Show trace**.
+Migration 0010 adds the table (cascade from runs) and column.
+
+**Tests:** Regression-first API test failed before implementation; failed source,
+capture disabled, cross-trip 404 and trip-delete cascade tests added. The 0009
+SQLite integrity tests used current ORM models at revision 0008, so they now
+snapshot reflected tables and compare pre-existing columns; guarantees unchanged.
+Two Vitest cases cover trace display and missing-trace messages.
+
+**Actual outcome:** Backend 179 passed / 3 opt-in skips; ruff/format/mypy
+clean. Frontend 36 passed; lint/build clean. Rehearsal on a copy of `dev.db`
+(upgrade, downgrade to 0009, re-upgrade) preserved all counts. Live: API
+stopped, private backup `files\trip-hub-dev-before-0010.db` in session
+`32f295dc-75fa-4647-928d-04588e3e6c44` (never commit), upgraded to 0010 with all
+rows and the same 11 legacy FK violations preserved; API restarted on 8000
+(600-second timeout, zero rates). Sample trip 2: 5 places, 2 bookings, EUR 690.
+
+**Limits:** Retry correction messages are not stored verbatim (derivable from
+the error). Pasted text is stored in traces; reply cache remains separate.
+PostgreSQL cascade relies on hosted CI.
+
+**Next step:** Review #6, then #3 (saved-place re-import) and #7 (geocode and
+merge traces). Uncommitted.
